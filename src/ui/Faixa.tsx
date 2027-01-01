@@ -42,6 +42,9 @@ export function descreverFaixa(d: Pick<DesenhoFaixa, 'nome' | 'grausMaximo'>, gr
   return `Faixa ${d.nome}, ${g}`;
 }
 
+/** O que a pessoa recebeu: a faixa, ou o grau nela. Sem grau, só o nome da faixa. */
+export const nomeGraduacao = (d: Pick<DesenhoFaixa, 'nome' | 'grausMaximo'>, graus: number) => (graus === 0 ? `Faixa ${d.nome}` : descreverFaixa(d, graus));
+
 export function Faixa({ desenho: d, graus, progresso, altura = 44, sangrada }: Props) {
   const { cores } = useTema();
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');

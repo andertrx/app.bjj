@@ -1,10 +1,11 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 
 import type { Acesso, Consentimento, Documento, SituacaoSaude } from './familia';
+import type { Nivel } from './graduacao';
 import { chamar } from './supabase';
 
 export type SituacaoAluno = 'ativo' | 'trancado' | 'inativo';
-export type AlunoLista = { id: string; matricula: number; situacao: SituacaoAluno; nome: string; nascimento: string; unidade: string };
+export type AlunoLista = { id: string; matricula: number; situacao: SituacaoAluno; nome: string; nascimento: string; unidade: string; faixa: (Nivel & { grau: number }) | null };
 export type Contagem = Record<SituacaoAluno, number>;
 export type Privado = {
   cpf: string | null;

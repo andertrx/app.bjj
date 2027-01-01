@@ -12,6 +12,7 @@ import { emailValido, idade, mascaraCpf, mascaraTelefone, mostrarData, telefoneV
 import { ConvidarPessoa } from '@/telas/ConvidarPessoa';
 import { Consentimentos, Documentos } from '@/telas/Documentos';
 import { BotoesFoto, FotoAluno } from '@/telas/FotoAluno';
+import { Jornada } from '@/telas/Jornada';
 import { Linha } from '@/telas/Linha';
 import { Presencas } from '@/telas/Presencas';
 import { Saude } from '@/telas/Saude';
@@ -93,6 +94,8 @@ function Ficha({ f }: { f: MinhaFicha }) {
         </View>
         {f.cuida && <BotoesFoto aluno={f.id} foto={f.foto} />}
       </Cartao>
+
+      <Jornada aluno={f.id} nome={nome} />
 
       <Presencas aluno={f.id} />
 

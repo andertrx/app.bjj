@@ -19,6 +19,7 @@ import { Botao, BotaoIcone } from '@/ui/Botao';
 import { Consulta } from '@/ui/Consulta';
 import { Erro, Mensagem, SemPermissao } from '@/ui/Estados';
 import { Check, Clock, HeartPulse, QrCodeIcone, Undo2, UserPlus, X } from '@/ui/icones';
+import { descreverFaixa, Faixa } from '@/ui/Faixa';
 import { Pagina, Secao } from '@/ui/Pagina';
 import { Confirmacao, Folha } from '@/ui/Sobreposicao';
 import { Texto } from '@/ui/Texto';
@@ -32,13 +33,13 @@ function LinhaAluno({ a, ultimo, aoAbrir, children }: { a: AlunoChamada; ultimo:
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 68, paddingRight: espaco.xs, borderBottomWidth: ultimo ? 0 : 1, borderColor: cores.borda }}>
       <Toque onPress={aoAbrir} aria-label={`Ver ${a.nome}`} fundoSobre={cores.elevado} style={{ flex: 1, minWidth: 0, minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: espaco.sm, paddingVertical: espaco.sm, paddingLeft: espaco.md }}>
-        <FotoAluno nome={a.nome} foto={a.foto} />
+        <FotoAluno nome={a.nome} foto={a.foto} corFaixa={a.faixa?.cor} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Texto variante="destaque" numberOfLines={2}>
             {a.nome}
           </Texto>
           <Texto variante="legenda" cor="textoSuave">
-            {[...notas, frequencia(a)].join('. ')}
+            {[...notas, ...(a.faixa ? [descreverFaixa(a.faixa, a.faixa.grau)] : []), frequencia(a)].join('. ')}
           </Texto>
           {a.alerta && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
@@ -63,11 +64,13 @@ function FichaRapida({ a, aoFechar }: { a: AlunoChamada; aoFechar: () => void })
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: espaco.md }}>
         <FotoAluno nome={a.nome} foto={a.foto} tamanho={72} />
         <View style={{ flex: 1, gap: espaco.xxs }}>
+          {a.faixa && <Texto variante="destaque">{descreverFaixa(a.faixa, a.faixa.grau)}</Texto>}
           {a.nascimento && <Texto>{idade(a.nascimento)} anos</Texto>}
           <Texto cor="textoSuave">{frequencia(a)}</Texto>
           {a.ultimo && <Texto cor="textoSuave">Último treino: {mostrarData(a.ultimo)}</Texto>}
         </View>
       </View>
+      {a.faixa && <Faixa desenho={a.faixa} graus={a.faixa.grau} />}
       <Texto cor={a.alerta ? 'alerta' : 'textoSuave'}>{a.alerta ? `Saúde: ${a.alerta}` : 'Nenhum aviso de saúde disponível aqui.'}</Texto>
       <Botao
         titulo="Abrir ficha e observações"

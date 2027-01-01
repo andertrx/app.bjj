@@ -50,7 +50,7 @@ Check-in por QR e botão, chamada (também sem internet), regras de atraso e lim
 | Etapa | O que entra | Situação |
 |---|---|---|
 | 3.1 | check-in por botão e QR, chamada com e sem internet, regras de presença, limite por semana, calendário, presenças do dia | pronta e testada no ambiente local; falta testar em Android e iPhone |
-| 3.2 | graduação: faixas e exigências, aptos, registro, certificado, jornada; plano e resumo da aula | a seguir |
+| 3.2 | graduação: faixas e exigências, aptos, registro, certificado, jornada; plano e resumo da aula | pronta e testada no ambiente local; falta testar em Android e iPhone e conferir os modelos de faixas com a federação |
 
 - *Pronto quando:* check-in em até 2 toques, chamada em até 3, e a presença confirmada aproxima o aluno da próxima faixa.
 - *Observação:* o limite por plano entra aqui como regra e passa a valer com os planos da fase 4.
@@ -96,7 +96,7 @@ O que testar, passo a passo por perfil; acesso à versão web; resultado dos tes
 ## Riscos e pontos não confirmados
 
 - **Menores (ECA Digital, Lei 15.211/2025).** Em vigor desde 17/03/2026. Vale para aplicativos direcionados a crianças e adolescentes ou de "acesso provável" por eles. O art. 24 pede vínculo da conta de menores de até 16 anos com a do responsável. O texto deixa dúvida se isso se limita a redes sociais. O plano adota o caminho mais protetivo, mas a interpretação precisa de advogado.
-- **Graduação.** O site da IBJJF não está acessível neste ambiente. Os valores dos modelos ainda **não foram conferidos na fonte oficial**.
+- **Graduação.** O site da IBJJF não está acessível neste ambiente. Buscas na internet confirmam idades mínimas (azul e roxa 16, marrom 18, preta 19) e tempos mínimos (azul 2 anos, roxa 1 ano e meio, marrom 1 ano), mas o regulamento não foi lido inteiro. Faixas infantis, graus da preta e faixas acima dela **não foram conferidos**. A quantidade de aulas é sugestão nossa. O app mostra o aviso até a academia marcar que conferiu.
 - **Asaas.** A documentação e os preços não puderam ser abertos neste ambiente; usei só resultados de busca. Eles indicam que um aviso pode chegar mais de uma vez (já tratado) e que criar subcontas passa por avaliação regulatória. Tarifas, liberação do cartão tokenizado e Pix Automático precisam ser confirmados antes da F4.
 - **Para a F4** será preciso liberar os endereços do provedor na rede deste ambiente.
 

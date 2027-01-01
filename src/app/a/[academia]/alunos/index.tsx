@@ -14,6 +14,7 @@ import { Botao } from '@/ui/Botao';
 import { Campo } from '@/ui/Campo';
 import { CarregandoLista, Mensagem, SemPermissao } from '@/ui/Estados';
 import { CircleAlert, ClipboardList, FileUp, GraduationCap, Search, UserPlus } from '@/ui/icones';
+import { descreverFaixa } from '@/ui/Faixa';
 import { Pagina } from '@/ui/Pagina';
 import { Filtro } from '@/ui/Selecao';
 import { useEspera } from '@/ui/useEspera';
@@ -81,8 +82,8 @@ export default function Alunos() {
               <Item
                 key={a.id}
                 titulo={a.nome}
-                detalhe={`${idade(a.nascimento)} anos. Matrícula ${a.matricula}${(unidades.data?.length ?? 0) > 1 ? `. ${a.unidade}` : ''}`}
-                inicio={<Avatar nome={a.nome} />}
+                detalhe={`${idade(a.nascimento)} anos. ${a.faixa ? `${descreverFaixa(a.faixa, a.faixa.grau)}. ` : ''}Matrícula ${a.matricula}${(unidades.data?.length ?? 0) > 1 ? `. ${a.unidade}` : ''}`}
+                inicio={<Avatar nome={a.nome} corFaixa={a.faixa?.cor} />}
                 fim={a.situacao === 'ativo' ? undefined : <Selo titulo={nomeSituacao[a.situacao]} tom={a.situacao === 'trancado' ? 'alerta' : 'neutro'} />}
                 aoTocar={() => router.push(`${base}/${a.id}` as Href)}
                 ultimo={i === lista.length - 1}

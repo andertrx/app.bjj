@@ -5,6 +5,7 @@ import { useAcademia } from '@/dados/Academia';
 import { listarPapeis, useAcesso } from '@/dados/acesso';
 import { useAlunos } from '@/dados/alunos';
 import { useEquipe, useUnidades } from '@/dados/consultas';
+import { noGrupo, useGraduacao } from '@/dados/graduacao';
 import { usePendencias } from '@/dados/matricula';
 import { usePresencasDoDia } from '@/dados/presenca';
 import { useAgenda, useTurmas } from '@/dados/turmas';
@@ -101,6 +102,8 @@ function InicioAcademia() {
   const agenda = useAgenda(academia.id, hojeIso(), 1);
   const router = useRouter();
   const doDia = usePresencasDoDia(academia.id, hojeIso(), pode('presenca.chamada'));
+  const graduacao = useGraduacao(academia.id, pode('graduacao.ver'));
+  const aptos = graduacao.data?.filter((a) => noGrupo(a, 'aptos')).length;
   const contar = (s: string) => doDia.data?.reduce((n, a) => n + a.alunos.filter((x) => x.situacao === s).length, 0);
   const presentes = contar('confirmada');
   const esperando = contar('pendente') ?? 0;
@@ -141,9 +144,10 @@ function InicioAcademia() {
           </Consulta>
         </Cartao>
       </Secao>
-      {(contagem || presentes !== undefined) && (
+      {(contagem || presentes !== undefined || aptos !== undefined) && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.sm }}>
           {presentes !== undefined && <Indicador titulo="Presenças hoje" valor={`${presentes}`} detalhe={esperando > 0 ? `${esperando} esperando confirmação` : undefined} tom="alerta" aoTocar={() => router.push(`${base}/presencas` as Href)} />}
+          {aptos !== undefined && <Indicador titulo="Aptos a graduar" valor={`${aptos}`} aoTocar={() => router.push(`${base}/graduacao` as Href)} />}
           {contagem && <Indicador titulo="Alunos ativos" valor={`${contagem.ativo}`} aoTocar={() => router.push(`${base}/alunos` as Href)} />}
           {contagem && <Indicador titulo="Trancados" valor={`${contagem.trancado}`} aoTocar={() => router.push(`${base}/alunos?situacao=trancado` as Href)} />}
         </View>

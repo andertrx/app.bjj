@@ -22,10 +22,10 @@ export default function Permissoes() {
   if (!pode('permissoes.gerenciar')) return <SemPermissao voltar={() => router.replace(`/a/${academia.id}`)} />;
 
   return (
-    <Pagina estreita titulo="Permissões" texto="As mudanças valem na hora. O dono tem acesso a tudo, sempre. Para tratar só uma pessoa de forma diferente, abra a ficha dela em Equipe." voltarPara={`/a/${academia.id}/ajustes`}>
+    <Pagina estreita titulo="Permissões" texto="As mudanças valem na hora. O dono tem acesso a tudo, menos graduar: isso é do professor, e o dono liga se também der aula. Para tratar só uma pessoa de forma diferente, abra a ficha dela em Equipe." voltarPara={`/a/${academia.id}/ajustes`}>
       <Consulta consulta={permissoes}>
         {({ catalogo, padroes, ligada }) =>
-          PAPEIS.map((papel) => {
+          (ehDono ? (['dono', ...PAPEIS] as Papel[]) : PAPEIS).map((papel) => {
             const itens = catalogo.filter((c) => padroes.some((d) => d.papel === papel && d.permissao === c.codigo && d.modo !== 'sempre'));
             const proprio = !ehDono && academia.papeis.includes(papel);
             return (

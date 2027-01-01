@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { comCopia, criarLoja } from './aparelho';
 import { mensagemDoErro, semInternet } from './erros';
+import type { Nivel } from './graduacao';
 import { chamar } from './supabase';
 import type { Aula } from './turmas';
 
@@ -22,6 +23,7 @@ export type AlunoChamada = {
   treinos30: number | null;
   ultimo: string | null;
   alerta: string | null;
+  faixa?: (Nivel & { grau: number }) | null;
 };
 export type Chamada = Aula & { abre: string; abre_em: string; encerrada_por: string | null; idade_min: number | null; idade_max: number | null; alunos: AlunoChamada[] };
 

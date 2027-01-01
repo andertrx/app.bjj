@@ -45,7 +45,7 @@ Se qualquer resposta for não, a ação é negada. A tela usa a mesma resposta p
 | **Graduação** | | | | | | |
 | Configurar níveis e exigências | ✅ | ✅ | ❌ | ⚙️ | ❌ | ❌ |
 | Ver aptos a graduar | ✅ | ✅ | ❌ | 🔸 suas turmas | 🔸 próprio | 🔸 dependentes |
-| Registrar faixa ou grau | ⚙️ | ⚙️ | ❌ | 🔸 suas turmas | ❌ | ❌ |
+| Registrar faixa ou grau | ⚙️ liga para si | ⚙️ | ❌ | 🔸 suas turmas | ❌ | ❌ |
 | Anular graduação | ✅ | ⚙️ | ❌ | ⚙️ | ❌ | ❌ |
 | **Financeiro** | | | | | | |
 | Painel, despesas, fluxo, relatórios | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |

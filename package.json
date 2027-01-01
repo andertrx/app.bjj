@@ -52,7 +52,7 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "test:banco": "supabase test db && bash supabase/tests/ultima-vaga.sh",
-    "test:navegador": "node testes/navegador/acesso.js && node testes/navegador/alunos.js && node testes/navegador/agenda.js && node testes/navegador/matricula.js && node testes/navegador/presenca.js"
+    "test:navegador": "node testes/navegador/acesso.js && node testes/navegador/alunos.js && node testes/navegador/agenda.js && node testes/navegador/matricula.js && node testes/navegador/presenca.js && node testes/navegador/graduacao.js"
   },
   "private": true,
   "jest": {

@@ -20,6 +20,7 @@ import { Texto } from '@/ui/Texto';
 import { AulasFamilia } from './AulasFamilia';
 import { CheckinHoje } from './CheckinHoje';
 import { FotoAluno } from './FotoAluno';
+import { FaixaNoInicio } from './Jornada';
 import { Pedidos } from './Pedidos';
 
 const DIAS_A_FRENTE = 7;
@@ -87,6 +88,11 @@ export function PainelFamilia() {
                   </View>
                   <Botao titulo="Responder" rotulo={`Responder saúde de ${p.nome}`} aoTocar={() => router.push(`/a/${academia.id}/familia/${p.id}` as Href)} />
                 </Cartao>
+              ))}
+            {pessoas
+              .filter((p) => p.situacao === 'ativo')
+              .map((p) => (
+                <FaixaNoInicio key={p.id} aluno={p.id} nome={pessoas.length > 1 ? p.nome : undefined} />
               ))}
             {pessoas.length > 0 && <Proximas />}
             <Secao titulo={pessoas.length === 1 && pessoas[0].eu ? 'Sua ficha' : 'Quem treina'}>

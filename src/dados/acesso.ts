@@ -5,7 +5,7 @@ import { useSessao } from './Sessao';
 import { chamar, supabase } from './supabase';
 
 export type Papel = 'dono' | 'gestor' | 'recepcao' | 'professor' | 'aluno' | 'responsavel';
-export type Permissao = 'academia.editar' | 'unidades.gerenciar' | 'equipe.gerenciar' | 'permissoes.gerenciar' | 'auditoria.ver' | 'alunos.ver' | 'alunos.contato' | 'alunos.editar' | 'alunos.situacao' | 'turmas.gerenciar' | 'aulas.gerenciar' | 'reservas.gerenciar' | 'presenca.chamada' | 'presenca.corrigir' | 'saude.alerta' | 'saude.ver';
+export type Permissao = 'academia.editar' | 'unidades.gerenciar' | 'equipe.gerenciar' | 'permissoes.gerenciar' | 'auditoria.ver' | 'alunos.ver' | 'alunos.contato' | 'alunos.editar' | 'alunos.situacao' | 'turmas.gerenciar' | 'aulas.gerenciar' | 'reservas.gerenciar' | 'presenca.chamada' | 'presenca.corrigir' | 'saude.alerta' | 'saude.ver' | 'aulas.planejar' | 'graduacao.ver' | 'graduacao.registrar' | 'graduacao.anular' | 'graduacao.configurar';
 export type Situacao = 'ativa' | 'suspensa' | 'encerrada';
 
 export const nomePapel: Record<Papel, string> = {
@@ -17,7 +17,7 @@ export const nomePapel: Record<Papel, string> = {
   responsavel: 'Responsável',
 };
 export const descricaoPapel: Partial<Record<Papel, string>> = {
-  dono: 'Acesso a tudo, sempre',
+  dono: 'Acesso a tudo. Para graduar, libere em Permissões',
   gestor: 'Cuida da academia, conforme as permissões',
   recepcao: 'Matrícula, presença e cobrança',
   professor: 'Turmas, chamada e graduação',

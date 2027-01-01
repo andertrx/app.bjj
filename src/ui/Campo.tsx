@@ -46,8 +46,8 @@ export function Campo({ rotulo, valor, aoMudar, ajuda, erro, tipo = 'texto', ...
           {...resto}
           value={valor}
           onChangeText={aoMudar}
-          aria-label={rotulo}
-          aria-labelledby={busca ? undefined : id}
+          aria-label={resto['aria-label'] ?? rotulo}
+          aria-labelledby={busca || resto['aria-label'] ? undefined : id}
           accessibilityHint={erro ?? ajuda}
           placeholder={busca ? rotulo : resto.placeholder}
           placeholderTextColor={cores.textoSuave}

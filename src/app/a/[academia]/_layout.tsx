@@ -7,7 +7,7 @@ import { EnvioChamadas } from '@/telas/EnvioChamadas';
 import { Porta } from '@/telas/Porta';
 import { TemaAcademia, useFormato } from '@/tema/Tema';
 import { espaco } from '@/tema/tokens';
-import { CalendarDays, ClipboardList, Ellipsis, GraduationCap, HeartHandshake, House, LayoutGrid, Settings, UserRound, Users } from '@/ui/icones';
+import { Award, CalendarDays, ClipboardList, Ellipsis, GraduationCap, HeartHandshake, House, LayoutGrid, Settings, UserRound, Users } from '@/ui/icones';
 import { Marca } from '@/ui/Marca';
 import { Navegacao, type ItemMenu } from '@/ui/Navegacao';
 import { Texto } from '@/ui/Texto';
@@ -24,6 +24,7 @@ export default function AreaAcademia() {
         const pode = (p: Permissao) => academia.permissoes.includes(p);
         const equipe = pode('equipe.gerenciar') ? [{ href: `${base}/equipe`, titulo: 'Equipe', icone: Users }] : [];
         const turmas = { href: `${base}/turmas`, titulo: 'Turmas', icone: LayoutGrid };
+        const graduacao = { href: `${base}/graduacao`, titulo: 'Graduação', icone: Award };
         const conta = { href: `${base}/conta`, titulo: 'Conta', icone: UserRound };
         const familia = daFamilia(academia.papeis) ? [{ href: `${base}/familia`, titulo: 'Minha área', icone: HeartHandshake }] : [];
         const matriculas = pode('alunos.editar') ? [{ href: `${base}/matriculas`, titulo: 'Matrículas', icone: ClipboardList }] : [];
@@ -38,8 +39,8 @@ export default function AreaAcademia() {
           ...(pode('alunos.ver') || academia.papeis.includes('professor') ? [{ href: `${base}/alunos`, titulo: 'Alunos', icone: GraduationCap, tambem: celular ? [`${base}/matriculas`] : undefined }] : []),
           // No celular cabem poucas abas: o resto fica em Mais.
           ...(celular
-            ? [turmas, { href: `${base}/ajustes`, titulo: 'Mais', icone: Ellipsis, tambem: [`${base}/equipe`, `${base}/familia`, conta.href] }]
-            : [...matriculas, turmas, ...equipe, ...familia, { href: `${base}/ajustes`, titulo: 'Ajustes', icone: Settings }, conta]),
+            ? [pode('graduacao.registrar') ? graduacao : turmas, { href: `${base}/ajustes`, titulo: 'Mais', icone: Ellipsis, tambem: [pode('graduacao.registrar') ? turmas.href : graduacao.href, `${base}/equipe`, `${base}/familia`, conta.href] }]
+            : [...matriculas, turmas, ...(pode('graduacao.ver') ? [graduacao] : []), ...equipe, ...familia, { href: `${base}/ajustes`, titulo: 'Ajustes', icone: Settings }, conta]),
         ];
         return (
           <AcademiaProvider academia={academia}>

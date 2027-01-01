@@ -38,8 +38,7 @@ erDiagram
   modalidades ||--o{ trilhas : define
   trilhas ||--o{ niveis : ordena
   niveis ||--o{ exigencias : pede
-  alunos ||--o{ aluno_modalidades : treina
-  aluno_modalidades ||--o{ graduacoes : conquista
+  alunos ||--o{ graduacoes : conquista
   planos ||--o{ contratos : vende
   alunos ||--o{ contratos : assina
   cobrancas ||--|{ cobranca_itens : detalha
@@ -135,6 +134,16 @@ Como ficou na etapa 3.1:
 | `modelos_graduacao` | modelos iniciais da plataforma | copiados para a academia, que edita a própria cópia |
 
 O nível atual é a última graduação não anulada. Mudar uma exigência afeta o próximo cálculo, nunca o histórico. O professor pode graduar quem ainda não está apto, mas precisa justificar.
+
+Como ficou na etapa 3.2:
+
+- `aluno_modalidades` e `certificados` não viraram tabelas. A faixa de chegada, com as aulas de antes do sistema, é a primeira linha de `graduacoes` (tipo `inicial`); o código do certificado é uma coluna da própria graduação. O certificado é uma página, que imprime ou salva em PDF.
+- Para receber uma faixa, aulas e meses contam desde a faixa anterior. Para um grau, desde a última graduação. A aula do dia da promoção conta para o passo anterior.
+- Só a última graduação pode ser anulada, para a sequência continuar fazendo sentido. Ela continua no histórico.
+- Lote é tudo ou nada: se um aluno não puder, ninguém é graduado pela metade.
+- Ninguém informa a própria faixa nem gradua a si, nem quem é professor ou dono.
+- No certificado público, menor de idade aparece só com o primeiro nome e a inicial do último. Ao excluir os dados do aluno, o certificado deixa de existir.
+- Faixa usada por alguém não se apaga: sai da lista de novas graduações e continua no histórico.
 
 ### Financeiro (F4)
 

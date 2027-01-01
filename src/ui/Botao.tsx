@@ -68,14 +68,15 @@ export function Botao({ titulo, aoTocar, variante = 'primario', icone: Icone, ca
   );
 }
 
-export function BotaoIcone({ icone: Icone, rotulo, aoTocar }: { icone: TipoIcone; rotulo: string; aoTocar: () => void }) {
+export function BotaoIcone({ icone: Icone, rotulo, aoTocar, desativado }: { icone: TipoIcone; rotulo: string; aoTocar: () => void; desativado?: boolean }) {
   const { cores } = useTema();
   return (
     <Toque
       onPress={aoTocar}
+      disabled={desativado}
       aria-label={rotulo}
       fundoSobre={cores.elevado}
-      style={{ width: TOQUE_MINIMO, height: TOQUE_MINIMO, borderRadius: raio.md, alignItems: 'center', justifyContent: 'center' }}>
+      style={{ width: TOQUE_MINIMO, height: TOQUE_MINIMO, borderRadius: raio.md, alignItems: 'center', justifyContent: 'center', opacity: desativado ? 0.4 : 1 }}>
       <View aria-hidden>
         <Icone size={22} color={cores.texto} />
       </View>

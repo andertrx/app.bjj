@@ -57,3 +57,5 @@ export { default as QrCodeIcone } from 'lucide-react-native/icons/qr-code';
 export { default as Undo2 } from 'lucide-react-native/icons/undo-2';
 export { default as CalendarCheck } from 'lucide-react-native/icons/calendar-check';
 export { default as HeartHandshake } from 'lucide-react-native/icons/heart-handshake';
+export { default as Award } from 'lucide-react-native/icons/award';
+export { default as Printer } from 'lucide-react-native/icons/printer';

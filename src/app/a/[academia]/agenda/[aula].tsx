@@ -11,6 +11,7 @@ import { agoraIso, diaDaSemana, idade, mostrarData } from '@/dados/validar';
 import { AulasFamilia } from '@/telas/AulasFamilia';
 import { EscolherAluno } from '@/telas/EscolherAluno';
 import { seloDaAula } from '@/telas/LinhaAula';
+import { PlanoAula } from '@/telas/PlanoAula';
 import { espaco } from '@/tema/tokens';
 import { Avatar, Cartao, Item, Progresso } from '@/ui/Basicos';
 import { Botao } from '@/ui/Botao';
@@ -40,6 +41,7 @@ function Detalhe({ aula }: { aula: AulaCompleta }) {
   const comecou = `${aula.data} ${aula.hora}` <= agoraIso();
   const confirmados = aula.alunos?.filter((a) => a.tipo !== 'espera') ?? [];
   const fila = aula.alunos?.filter((a) => a.tipo === 'espera') ?? [];
+  const planeja = pode('aulas.planejar') && (aula.minha || academia.papeis.some((p) => p === 'dono' || p === 'gestor'));
   const lotada = aula.ocupadas >= aula.vagas;
 
   const sair = async (a: AlunoAula) => {
@@ -99,6 +101,8 @@ function Detalhe({ aula }: { aula: AulaCompleta }) {
           {aula.pendentes > 0 ? `, ${aula.pendentes} esperando confirmação` : ''}.
         </Texto>
       )}
+
+      {planeja && aula.situacao === 'agendada' && <PlanoAula aula={aula.id} comecou={comecou} />}
 
       {aula.familia.length > 0 && (
         <Secao titulo="Sua família nesta aula">

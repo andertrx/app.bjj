@@ -98,6 +98,20 @@ export function descrever(r: Registro, permissoes: Record<string, string>): stri
         .filter((k) => regras[k])
         .map((k) => regras[k])
         .join(', ')}`;
+    case 'graduacoes': {
+      const g = Number(novo.grau);
+      const faixa = `faixa ${novo.faixa}${Number(novo.graus) === 0 ? '' : g === 0 ? '' : `, ${g} ${g === 1 ? 'grau' : 'graus'}`}`;
+      const quando = String(novo.data).split('-').reverse().join('/');
+      if (r.acao === 'delete') return `Anulou a graduação de ${alvo}: ${faixa}, de ${quando}`;
+      return novo.tipo === 'inicial' ? `Informou a faixa atual de ${alvo}: ${faixa}` : `Graduou ${alvo}: ${faixa}, em ${quando}${novo.fora ? '. Fora das exigências, com justificativa' : ''}`;
+    }
+    case 'trilhas':
+      if (r.acao !== 'update') return `${r.acao === 'insert' ? 'Criou' : 'Apagou'} a trilha de graduação ${alvo}`;
+      return `${'conferida_em' in novo ? 'Conferiu' : 'Alterou'} a trilha de graduação ${alvo}`;
+    case 'niveis':
+      return `${r.acao === 'insert' ? 'Criou' : r.acao === 'delete' ? 'Apagou' : 'Alterou'} a faixa ${alvo}`;
+    case 'exigencias':
+      return `Mudou as exigências da faixa ${alvo}`;
     case 'feriados':
       return `${r.acao === 'delete' ? 'Retirou' : 'Marcou'} o feriado ${alvo}`;
     case 'matriculas':
