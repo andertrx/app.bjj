@@ -105,6 +105,9 @@ export function descrever(r: Registro, permissoes: Record<string, string>): stri
       const ligados = ((novo.ligados as string[] | undefined) ?? []).map((t) => tipos.find((x) => x.tipo === t)?.titulo.toLowerCase());
       return `Mudou os lembretes. ${ligados.length > 0 ? `Ligados: ${ligados.join(', ')}` : 'Todos desligados'}. Envios das ${novo.das}h às ${novo.ate}h`;
     }
+    case 'videos':
+      if (r.acao === 'delete') return `Apagou o vídeo ${alvo}`;
+      return `${r.acao === 'insert' ? 'Cadastrou' : 'Alterou'} o vídeo ${alvo}. ${novo.publicado ? `Publicado para ${novo.para}` : 'Está como rascunho'}`;
     case 'lojas':
       return `${novo.aberta ? 'Deixou a loja aberta' : 'Deixou a loja fechada'} no app. Prazo para pagar: ${novo.prazo} ${Number(novo.prazo) === 1 ? 'dia' : 'dias'}`;
     case 'produtos':

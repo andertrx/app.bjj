@@ -23,6 +23,7 @@ import { AulasFamilia } from './AulasFamilia';
 import { CheckinHoje } from './CheckinHoje';
 import { FotoAluno } from './FotoAluno';
 import { FaixaNoInicio } from './Jornada';
+import { VideosNoInicio } from './Videos';
 import { Pedidos } from './Pedidos';
 
 const DIAS_A_FRENTE = 7;
@@ -148,6 +149,7 @@ export function PainelFamilia() {
               ))}
             {pessoas.length > 0 && <Treinos />}
             {pessoas.length > 0 && <Proximas />}
+            {pessoas.length > 0 && <VideosNoInicio />}
             <Secao titulo={pessoas.length === 1 && pessoas[0].eu ? 'Sua ficha' : 'Quem treina'}>
               <Cartao semPreenchimento>
                 {pessoas.length === 0 && <Mensagem icone={Users} titulo="Ninguém por aqui" texto="Quando um aluno estiver ligado à sua conta, ele aparece aqui." />}

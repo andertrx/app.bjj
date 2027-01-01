@@ -70,3 +70,4 @@ export { default as Megaphone } from 'lucide-react-native/icons/megaphone';
 export { default as LifeBuoy } from 'lucide-react-native/icons/life-buoy';
 export { default as BellRing } from 'lucide-react-native/icons/bell-ring';
 export { default as ShoppingBag } from 'lucide-react-native/icons/shopping-bag';
+export { default as SquarePlay } from 'lucide-react-native/icons/square-play';

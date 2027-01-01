@@ -249,7 +249,16 @@ Criança: a mensagem é sempre para o responsável. O telefone só chega a quem 
 
 *Dinheiro de volta:* devolver o valor inteiro cancela o pedido que ainda não foi entregue. Se já foi entregue, a equipe registra a volta das peças. Dívida da loja não bloqueia treino.
 
-Ainda por fazer: `videos`, `video_niveis`, `eventos`, `evento_inscricoes`, `competicoes`, `competicao_resultados`. Pedidos e inscrições pagas usam as mesmas `cobrancas`.
+| Tabela (6.2) | O que guarda | Cuidado |
+|---|---|---|
+| `videos` | título, assunto, descrição, código no YouTube ou Vimeo, se está publicado e se é para todas as faixas | o arquivo não fica aqui; só endereços desses dois serviços são aceitos |
+| `video_niveis` | faixas que podem ver | apagar uma faixa da academia não abre o vídeo para todos |
+
+*Quem vê:* aluno ativo, da faixa atual, das anteriores na mesma trilha e das que já recebeu, inclusive infantis. Sem faixa informada, vale a primeira da trilha da idade. A equipe vê os publicados; rascunho, só quem publica. O endereço de um vídeo de outra faixa nunca sai do servidor.
+
+*Privacidade:* a capa vem do YouTube ao abrir a lista; o vídeo só é pedido depois do toque, na versão sem cookies de propaganda. Isso precisa constar na política de privacidade (fase 7).
+
+Ainda por fazer: `eventos`, `evento_inscricoes`, `competicoes`, `competicao_resultados`. Pedidos e inscrições pagas usam as mesmas `cobrancas`.
 
 ## Arquivos
 

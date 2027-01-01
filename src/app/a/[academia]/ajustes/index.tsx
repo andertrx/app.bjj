@@ -3,9 +3,10 @@ import { useRouter, type Href } from 'expo-router';
 import { useAcademia } from '@/dados/Academia';
 import type { Permissao } from '@/dados/acesso';
 import { useLojaAberta } from '@/dados/loja';
+import { useVideos } from '@/dados/videos';
 import { useFormato, useTema } from '@/tema/Tema';
 import { Cartao, Item } from '@/ui/Basicos';
-import { Award, BellRing, CalendarCheck, ClipboardList, CreditCard, HeartHandshake, History, LayoutGrid, LifeBuoy, MapPin, Megaphone, Palette, PartyPopper, ShieldCheck, ShoppingBag, UserRound, Users, Wallet, type Icone } from '@/ui/icones';
+import { Award, BellRing, CalendarCheck, ClipboardList, CreditCard, HeartHandshake, History, LayoutGrid, LifeBuoy, MapPin, Megaphone, Palette, PartyPopper, ShieldCheck, ShoppingBag, SquarePlay, UserRound, Users, Wallet, type Icone } from '@/ui/icones';
 import { Pagina } from '@/ui/Pagina';
 
 const opcoes: { rota: string; titulo: string; detalhe: string; icone: Icone; permissao?: Permissao }[] = [
@@ -22,6 +23,7 @@ const opcoes: { rota: string; titulo: string; detalhe: string; icone: Icone; per
   { rota: 'permissoes', titulo: 'Permissões', detalhe: 'O que cada função pode fazer', icone: ShieldCheck, permissao: 'permissoes.gerenciar' },
   { rota: 'historico', titulo: 'Histórico de alterações', detalhe: 'Quem mudou o quê, e quando', icone: History, permissao: 'auditoria.ver' },
 ];
+const videos: (typeof opcoes)[number] = { rota: '../videos', titulo: 'Vídeos', detalhe: 'Aulas para estudar, por faixa', icone: SquarePlay };
 /** No celular, estas telas não têm aba própria. */
 const soCelular: typeof opcoes = [
   { rota: '../matriculas', titulo: 'Matrículas', detalhe: 'Link da academia e pedidos recebidos', icone: ClipboardList, permissao: 'alunos.editar' },
@@ -42,13 +44,14 @@ export default function Ajustes() {
   const { academia, pode, ehFamilia } = useAcademia();
   const celular = useFormato() === 'celular';
   const lojaAberta = useLojaAberta(academia.id, ehFamilia);
+  const temVideos = (useVideos(academia.id).data?.videos.length ?? 0) > 0;
   // O que não coube na barra depende da função; a ordem de preferência é a mesma do menu.
   const veFinanceiro = pode('cobrancas.ver') || pode('financeiro.ver');
   const semAba: typeof opcoes = [
     ...(veFinanceiro || pode('graduacao.registrar') ? [{ rota: '../turmas', titulo: 'Turmas', detalhe: 'Horários, vagas e alunos de cada turma', icone: LayoutGrid }] : []),
     ...(veFinanceiro || !pode('graduacao.registrar') ? [{ rota: '../graduacao', titulo: 'Graduação', detalhe: 'Quem está apto e quem está perto', icone: Award, permissao: 'graduacao.ver' as const }] : []),
   ];
-  const visiveis = [...(ehFamilia ? [...(celular ? [minhaArea] : []), meusPagamentos, ...(lojaAberta ? [comprar] : [])] : []), ...(celular ? [...semAba, ...soCelular] : []), ...opcoes].filter((o) => !o.permissao || pode(o.permissao));
+  const visiveis = [...(ehFamilia ? [...(celular ? [minhaArea] : []), meusPagamentos, ...(lojaAberta ? [comprar] : [])] : []), ...(celular ? [...semAba, ...(temVideos || pode('videos.publicar') ? [videos] : []), ...soCelular] : []), ...opcoes].filter((o) => !o.permissao || pode(o.permissao));
   return (
     <Pagina titulo={celular ? 'Mais' : 'Ajustes'} texto={academia.nome}>
       <Cartao semPreenchimento>

@@ -34,4 +34,4 @@ Situação: **aprovado, fase 1 em andamento.** Etapa 1.1 (design system) pronta 
 - Limite do plano contado por semana, de segunda a domingo; editável.
 - Confirmação automática de presença desligada.
 - Excluir conta remove ou anonimiza dados pessoais, mas mantém os registros financeiros exigidos por lei.
-- Vídeos por link de um serviço externo; hospedagem própria seria decidida na F6.
+- Vídeos por link do YouTube ou do Vimeo, sem custo (feito assim na 6.2). Hospedagem própria continua possível, com custo mensal.
