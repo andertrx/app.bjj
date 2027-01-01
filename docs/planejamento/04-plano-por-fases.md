@@ -33,8 +33,8 @@ Alunos, responsáveis, documentos, saúde, importação por planilha, matrícula
 | Etapa | Conteúdo | Situação |
 |---|---|---|
 | 2.1 | alunos, responsáveis, situação da matrícula, observações, permissões por função | pronta e testada no ambiente local |
-| 2.2 | turmas, professores, grade semanal, aulas, reservas e lista de espera; professor passa a ver os alunos das turmas dele | próxima |
-| 2.3 | matrícula online com consentimento, saúde (PAR-Q), documentos, foto, importação por planilha, acesso do aluno e do responsável | depois |
+| 2.2 | turmas, professores, grade semanal, aulas, reservas e lista de espera; professor passa a ver os alunos das turmas dele | pronta e testada no ambiente local |
+| 2.3 | matrícula online com consentimento, saúde (PAR-Q), documentos, foto, importação por planilha, acesso do aluno e do responsável, reserva feita por eles | próxima |
 
 A saúde ficou para a 2.3 porque esse dado exige autorização do aluno ou do responsável, colhida na própria matrícula.
 

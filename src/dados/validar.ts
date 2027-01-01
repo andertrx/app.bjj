@@ -67,6 +67,22 @@ export function lerData(v: string): string | null {
   const d = new Date(`${iso}T00:00:00Z`);
   return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(iso) && Number(m[3]) > 1900 ? iso : null;
 }
+export const mascaraHora = (v: string) =>
+  so(v)
+    .slice(0, 4)
+    .replace(/^(\d{2})(\d)/, '$1:$2');
+export const horaValida = (v: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+
+/** Contas com datas sem hora, longe de problemas de fuso. */
+export function somarDias(iso: string, dias: number): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + dias);
+  return d.toISOString().slice(0, 10);
+}
+export const diaDaSemana = (iso: string) => new Date(`${iso}T00:00:00Z`).getUTCDay();
+/** A semana começa na segunda. */
+export const inicioDaSemana = (iso: string) => somarDias(iso, -((diaDaSemana(iso) + 6) % 7));
+
 export const mostrarData = (iso: string) => iso.slice(0, 10).split('-').reverse().join('/');
 export const hojeIso = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 

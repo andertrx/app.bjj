@@ -412,9 +412,9 @@ begin
         from public.responsabilidades r join public.pessoas rp on rp.id = r.responsavel_id where r.aluno_id = a.id), '[]'),
       'dependentes', coalesce((select jsonb_agg(jsonb_build_object('id', dp.id, 'nome', coalesce(dp.nome_social, dp.nome)) order by dp.nome)
         from public.responsabilidades r join public.pessoas dp on dp.id = r.aluno_id where r.responsavel_id = a.id), '[]'),
-      'situacoes', (select jsonb_agg(jsonb_build_object('id', s.id, 'situacao', s.situacao, 'motivo', s.motivo, 'criado_em', s.criado_em,
+      'situacoes', coalesce((select jsonb_agg(jsonb_build_object('id', s.id, 'situacao', s.situacao, 'motivo', s.motivo, 'criado_em', s.criado_em,
           'por', coalesce(c.nome, 'Conta excluída')) order by s.id desc)
-        from public.aluno_situacoes s left join public.contas c on c.id = s.por where s.aluno_id = a.id),
+        from public.aluno_situacoes s left join public.contas c on c.id = s.por where s.aluno_id = a.id), '[]'),
       'observacoes', coalesce((select jsonb_agg(jsonb_build_object('id', o.id, 'texto', o.texto, 'criado_em', o.criado_em,
           'autor', coalesce(c.nome, 'Conta excluída'), 'pode_apagar', o.autor is not distinct from auth.uid() or privado.tem_papel(a.academia_id, 'dono')) order by o.criado_em desc)
         from public.aluno_observacoes o left join public.contas c on c.id = o.autor where o.aluno_id = a.id), '[]')

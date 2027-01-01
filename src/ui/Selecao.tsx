@@ -42,13 +42,13 @@ export function Segmentado<T extends string>({ rotulo, opcoes, valor, aoMudar }:
 }
 
 /** Filtro que liga e desliga. */
-export function Filtro({ titulo, ativo, aoMudar, quantidade }: { titulo: string; ativo: boolean; aoMudar: (v: boolean) => void; quantidade?: number }) {
+export function Filtro({ titulo, rotulo = titulo, ativo, aoMudar, quantidade }: { titulo: string; /** Nome completo para o leitor de tela. */ rotulo?: string; ativo: boolean; aoMudar: (v: boolean) => void; quantidade?: number }) {
   const { cores } = useTema();
   return (
     <Toque
       role="checkbox"
       aria-checked={ativo}
-      aria-label={quantidade === undefined ? titulo : `${titulo}, ${quantidade}`}
+      aria-label={quantidade === undefined ? rotulo : `${rotulo}, ${quantidade}`}
       onPress={() => aoMudar(!ativo)}
       style={{
         flexDirection: 'row',

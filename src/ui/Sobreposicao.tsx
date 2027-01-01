@@ -64,12 +64,12 @@ export function Folha({ aberta, titulo, aoFechar, children }: { aberta: boolean;
 }
 
 /** Confirmação de ação destrutiva. O botão diz o que vai acontecer. */
-export function Confirmacao({ aberta, titulo, texto, acao, aoConfirmar, aoFechar }: { aberta: boolean; titulo: string; texto: string; acao: string; aoConfirmar: () => void; aoFechar: () => void }) {
+export function Confirmacao({ aberta, titulo, texto, acao, tom = 'perigo', aoConfirmar, aoFechar }: { aberta: boolean; titulo: string; texto: string; acao: string; tom?: 'perigo' | 'primario'; aoConfirmar: () => void; aoFechar: () => void }) {
   return (
     <Folha aberta={aberta} titulo={titulo} aoFechar={aoFechar}>
       <Texto cor="textoSuave">{texto}</Texto>
       <View style={{ gap: espaco.xs }}>
-        <Botao titulo={acao} variante="perigo" largo aoTocar={aoConfirmar} />
+        <Botao titulo={acao} variante={tom} largo aoTocar={aoConfirmar} />
         <Botao titulo="Voltar" variante="secundario" largo aoTocar={aoFechar} />
       </View>
     </Folha>

@@ -7,6 +7,7 @@ import { useEquipe, usePermissoes, type Convite, type Pessoa } from '@/dados/con
 import { chamar } from '@/dados/supabase';
 import { useAcao } from '@/dados/useAcao';
 import { emailValido } from '@/dados/validar';
+import { useFormato } from '@/tema/Tema';
 import { espaco } from '@/tema/tokens';
 import { Avatar, Cartao, Item, Selo } from '@/ui/Basicos';
 import { Botao } from '@/ui/Botao';
@@ -195,6 +196,7 @@ const semAcento = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, 
 export default function Equipe() {
   const router = useRouter();
   const { academia, pode, ehDono } = useAcademia();
+  const celular = useFormato() === 'celular';
   const { data: eu } = useAcesso();
   const equipe = useEquipe(academia.id, pode('equipe.gerenciar'));
   const { executar } = useAcao();
@@ -208,7 +210,7 @@ export default function Equipe() {
   const pessoa = equipe.data?.pessoas.find((p) => p.id === aberta);
 
   return (
-    <Pagina titulo="Equipe" acao={<Botao titulo="Convidar" icone={UserPlus} aoTocar={() => setConvidar(true)} />}>
+    <Pagina titulo="Equipe" voltarPara={celular ? `/a/${academia.id}/ajustes` : undefined} acao={<Botao titulo="Convidar" icone={UserPlus} aoTocar={() => setConvidar(true)} />}>
       <Consulta consulta={equipe}>
         {({ pessoas, convites }) => {
           const achadas = pessoas.filter((p) => semAcento(`${p.conta.nome} ${p.conta.email}`).includes(semAcento(busca.trim())));

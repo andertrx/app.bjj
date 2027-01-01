@@ -1,6 +1,7 @@
 import { mensagemDoErro } from '@/dados/erros';
+import { juntarBlocos, resumoHorarios, separarBlocos } from '@/dados/horarios';
 import { descrever, type Registro } from '@/dados/historico';
-import { cnpjValido, cpfValido, emailValido, formatarCnpj, idade, lerData, limparCnpj, mascaraCpf, mascaraData, mascaraTelefone } from '@/dados/validar';
+import { cnpjValido, cpfValido, emailValido, formatarCnpj, horaValida, idade, inicioDaSemana, lerData, limparCnpj, mascaraCpf, mascaraData, mascaraTelefone, somarDias } from '@/dados/validar';
 
 describe('CNPJ', () => {
   it('aceita números e o formato novo com letras', () => {
@@ -67,4 +68,27 @@ describe('CPF, telefone e datas', () => {
 it('histórico de aluno cita o campo, nunca o valor', () => {
   const r: Registro = { id: 1, quem: 'Ana', tabela: 'pessoa_privado', acao: 'update', alvo: 'Léo', antes: null, depois: { campos: ['cpf', 'telefone'] }, criado_em: '' };
   expect(descrever(r, {})).toBe('Alterou de Léo: CPF, telefone');
+});
+
+describe('agenda', () => {
+  it('a semana começa na segunda, inclusive na virada do ano', () => {
+    expect(inicioDaSemana('2027-01-01')).toBe('2026-12-28');
+    expect(inicioDaSemana('2027-01-03')).toBe('2026-12-28');
+    expect(inicioDaSemana('2027-01-04')).toBe('2027-01-04');
+    expect(somarDias('2028-02-28', 1)).toBe('2028-02-29');
+  });
+  it('confere a hora', () => {
+    expect(horaValida('19:30')).toBe(true);
+    for (const h of ['24:00', '9:00', '12:60', '']) expect(horaValida(h)).toBe(false);
+  });
+  it('agrupa e separa horários da turma', () => {
+    const h = [
+      { dia: 3, hora: '19:00', duracao: 60 },
+      { dia: 1, hora: '19:00', duracao: 60 },
+      { dia: 6, hora: '10:00', duracao: 90 },
+    ];
+    expect(resumoHorarios(h)).toBe('Seg, Qua 19:00; Sáb 10:00');
+    expect(separarBlocos(juntarBlocos(h))).toEqual(expect.arrayContaining(h));
+    expect(juntarBlocos(h)).toHaveLength(2);
+  });
 });

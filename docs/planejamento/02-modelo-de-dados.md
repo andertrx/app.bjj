@@ -92,13 +92,13 @@ erDiagram
 | Tabela | Guarda | Observações |
 |---|---|---|
 | `modalidades` | nome, ícone, situação | |
-| `turmas` | nome, modalidade, unidade, vagas, faixa etária, nível | |
-| `turma_professores` | titular ou auxiliar | define o que o professor enxerga |
-| `turma_horarios` | dia da semana, início, duração, vigência | mudar horário não altera o passado |
+| `turmas` | nome, modalidade, unidade, vagas, faixa etária, se exige reserva | sem reserva, o inscrito tem lugar fixo em toda aula; com reserva, cada aula é pedida. O nível fica no nome da turma |
+| `turma_professores` | quem dá a turma | define o que o professor enxerga |
+| `turma_horarios` | dia da semana, início, duração | mudar horário não altera o passado |
 | `turma_alunos` | inscrição e período | |
-| `aulas` | data, hora, professor, situação, vagas | criadas com 4 semanas de antecedência; únicas por turma e horário |
+| `aulas` | data, hora, duração, substituto, situação e motivo | criadas com 4 semanas de antecedência; únicas por turma e horário |
 | `aula_planos` | plano e resumo | F3 |
-| `reservas` | aluno, situação, posição na espera | vaga controlada com trava no banco: sem excesso em toques simultâneos |
+| `reservas` | aluno, situação, hora do pedido (ordem da fila) | vaga controlada com trava no banco: sem excesso em toques simultâneos |
 | `feriados` | data, unidade | cancela as aulas do dia |
 
 ### Presença (F3)

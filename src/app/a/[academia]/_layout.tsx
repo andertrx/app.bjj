@@ -2,28 +2,36 @@ import { Redirect, Stack, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
 import { AcademiaProvider } from '@/dados/Academia';
+import type { Permissao } from '@/dados/acesso';
 import { Porta } from '@/telas/Porta';
-import { TemaAcademia } from '@/tema/Tema';
+import { TemaAcademia, useFormato } from '@/tema/Tema';
 import { espaco } from '@/tema/tokens';
-import { GraduationCap, House, Settings, UserRound, Users } from '@/ui/icones';
+import { CalendarDays, Ellipsis, GraduationCap, House, LayoutGrid, Settings, UserRound, Users } from '@/ui/icones';
 import { Marca } from '@/ui/Marca';
 import { Navegacao, type ItemMenu } from '@/ui/Navegacao';
 import { Texto } from '@/ui/Texto';
 
 export default function AreaAcademia() {
   const { academia: id } = useLocalSearchParams<{ academia: string }>();
+  const celular = useFormato() === 'celular';
   return (
     <Porta>
       {(acesso) => {
         const academia = acesso.academias.find((a) => a.id === id && a.situacao === 'ativa');
         if (!academia) return <Redirect href="/" />;
         const base = `/a/${id}`;
+        const pode = (p: Permissao) => academia.permissoes.includes(p);
+        const equipe = pode('equipe.gerenciar') ? [{ href: `${base}/equipe`, titulo: 'Equipe', icone: Users }] : [];
+        const turmas = { href: `${base}/turmas`, titulo: 'Turmas', icone: LayoutGrid };
+        const conta = { href: `${base}/conta`, titulo: 'Conta', icone: UserRound };
         const itens: ItemMenu[] = [
           { href: base, titulo: 'Início', icone: House, exato: true },
-          ...(academia.permissoes.includes('alunos.ver') ? [{ href: `${base}/alunos`, titulo: 'Alunos', icone: GraduationCap }] : []),
-          ...(academia.permissoes.includes('equipe.gerenciar') ? [{ href: `${base}/equipe`, titulo: 'Equipe', icone: Users }] : []),
-          { href: `${base}/ajustes`, titulo: 'Ajustes', icone: Settings },
-          { href: `${base}/conta`, titulo: 'Conta', icone: UserRound },
+          { href: `${base}/agenda`, titulo: 'Agenda', icone: CalendarDays },
+          ...(pode('alunos.ver') || academia.papeis.includes('professor') ? [{ href: `${base}/alunos`, titulo: 'Alunos', icone: GraduationCap }] : []),
+          // No celular cabem poucas abas: o resto fica em Mais.
+          ...(celular
+            ? [turmas, { href: `${base}/ajustes`, titulo: 'Mais', icone: Ellipsis, tambem: [`${base}/equipe`, conta.href] }]
+            : [turmas, ...equipe, { href: `${base}/ajustes`, titulo: 'Ajustes', icone: Settings }, conta]),
         ];
         return (
           <AcademiaProvider academia={academia}>

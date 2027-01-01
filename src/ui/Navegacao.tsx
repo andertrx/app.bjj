@@ -8,7 +8,7 @@ import { espaco, raio } from '@/tema/tokens';
 import type { Icone as TipoIcone } from './icones';
 import { Texto } from './Texto';
 
-export type ItemMenu = { href: string; titulo: string; icone: TipoIcone; /** Só ativo no endereço exato. */ exato?: boolean };
+export type ItemMenu = { href: string; titulo: string; icone: TipoIcone; /** Só ativo no endereço exato. */ exato?: boolean; /** Outros endereços que também acendem esta aba. */ tambem?: string[] };
 
 function Aba({ href, titulo, icone: Icone, ativo }: ItemMenu & { ativo: boolean }) {
   const { cores } = useTema();
@@ -69,7 +69,7 @@ export function Navegacao({ itens, topo, children }: { itens: ItemMenu[]; topo?:
         }}>
         {formato === 'computador' && topo}
         {itens.map((i) => (
-          <Aba key={i.href} {...i} ativo={i.exato ? caminho === i.href : caminho === i.href || caminho.startsWith(`${i.href}/`)} />
+          <Aba key={i.href} {...i} ativo={i.exato ? caminho === i.href : [i.href, ...(i.tambem ?? [])].some((h) => caminho === h || caminho.startsWith(`${h}/`))} />
         ))}
       </View>
     </View>

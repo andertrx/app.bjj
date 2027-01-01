@@ -21,17 +21,17 @@ const SITUACOES: SituacaoAluno[] = ['ativo', 'trancado', 'inativo'];
 
 export default function Alunos() {
   const router = useRouter();
-  const { academia, pode } = useAcademia();
+  const { academia, pode, veAlunos } = useAcademia();
   const inicial = useLocalSearchParams<{ situacao?: SituacaoAluno }>().situacao;
   const [busca, setBusca] = useState('');
   const [situacao, setSituacao] = useState<SituacaoAluno | null>(inicial && SITUACOES.includes(inicial) ? inicial : 'ativo');
   const [unidade, setUnidade] = useState<string | null>(null);
   const procurado = useEspera(busca.trim());
   const unidades = useUnidades(academia.id);
-  const consulta = useAlunos(academia.id, { busca: procurado, situacao, unidade }, pode('alunos.ver'));
+  const consulta = useAlunos(academia.id, { busca: procurado, situacao, unidade }, veAlunos);
   const base = `/a/${academia.id}/alunos`;
 
-  if (!pode('alunos.ver')) return <SemPermissao voltar={() => router.replace(`/a/${academia.id}`)} />;
+  if (!veAlunos) return <SemPermissao voltar={() => router.replace(`/a/${academia.id}`)} />;
 
   const lista = consulta.data?.pages.flatMap((p) => p.alunos);
   const contagem = consulta.data?.pages[0].contagem;
@@ -39,12 +39,12 @@ export default function Alunos() {
   const novo = () => router.push(`${base}/novo` as Href);
 
   return (
-    <Pagina titulo="Alunos" acao={pode('alunos.editar') ? <Botao titulo="Novo aluno" icone={UserPlus} aoTocar={novo} /> : undefined}>
+    <Pagina titulo="Alunos" texto={pode('alunos.ver') ? undefined : 'Alunos das suas turmas.'} acao={pode('alunos.editar') ? <Botao titulo="Novo aluno" icone={UserPlus} aoTocar={novo} /> : undefined}>
       {nenhumCadastrado ? (
         <Mensagem
           icone={GraduationCap}
           titulo="Nenhum aluno ainda"
-          texto="Cadastre o primeiro. Leva menos de um minuto."
+          texto={pode('alunos.editar') ? 'Cadastre o primeiro. Leva menos de um minuto.' : 'Quando alguém entrar nas suas turmas, aparece aqui.'}
           acao={pode('alunos.editar') ? { titulo: 'Cadastrar aluno', aoTocar: novo } : undefined}
         />
       ) : (

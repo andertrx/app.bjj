@@ -5,6 +5,7 @@ import { Linking, View } from 'react-native';
 import { useAcademia } from '@/dados/Academia';
 import { nomeSituacao, useAluno, type Aluno, type Privado, type Responsavel, type SituacaoAluno } from '@/dados/alunos';
 import { chamar } from '@/dados/supabase';
+import { resumoHorarios, useTurmasDoAluno } from '@/dados/turmas';
 import { useAcao } from '@/dados/useAcao';
 import { idade, mascaraCpf, mascaraTelefone, mostrarData } from '@/dados/validar';
 import { CamposResponsavel, conferirResponsavel, deResponsavel, enviarResponsavel, responsavelVazio } from '@/telas/CamposResponsavel';
@@ -116,9 +117,9 @@ function FichaResponsavel({ aluno, responsavel, aoFechar }: { aluno: Aluno; resp
 
 const acaoPara: Record<SituacaoAluno, string> = { ativo: 'Reativar matrícula', trancado: 'Trancar matrícula', inativo: 'Inativar aluno' };
 const efeito: Record<SituacaoAluno, string> = {
-  ativo: 'O aluno volta a aparecer entre os ativos.',
-  trancado: 'Pausa temporária. O cadastro e o histórico continuam guardados.',
-  inativo: 'Para quem saiu da academia. O cadastro e o histórico continuam guardados, e dá para reativar.',
+  ativo: 'O aluno volta a aparecer entre os ativos. Inclua de novo nas turmas.',
+  trancado: 'Pausa temporária. O aluno sai das turmas e reservas, e a vaga fica livre. O cadastro e o histórico continuam guardados.',
+  inativo: 'Para quem saiu da academia. O aluno sai das turmas e reservas. O cadastro e o histórico continuam guardados, e dá para reativar.',
 };
 
 function MudarSituacao({ aluno, para, aoFechar }: { aluno: Aluno; para: SituacaoAluno; aoFechar: () => void }) {
@@ -137,6 +138,38 @@ function MudarSituacao({ aluno, para, aoFechar }: { aluno: Aluno; para: Situacao
         aoTocar={() => void executar(() => mudar(para, motivo), { sucesso: `Situação: ${nomeSituacao[para].toLowerCase()}.` }).then((ok) => ok && aoFechar())}
       />
     </>
+  );
+}
+
+function TurmasDoAluno({ aluno }: { aluno: Aluno }) {
+  const router = useRouter();
+  const { academia } = useAcademia();
+  const turmas = useTurmasDoAluno(aluno.id);
+  return (
+    <Secao titulo="Turmas">
+      <Cartao semPreenchimento>
+        <Consulta consulta={turmas} linhas={1}>
+          {(lista) =>
+            lista.length === 0 ? (
+              <View style={{ padding: espaco.md }}>
+                <Texto cor="textoSuave">Ainda não está em nenhuma turma. Abra a turma para incluir o aluno.</Texto>
+              </View>
+            ) : (
+              lista.map((t, i) => (
+                <Item
+                  key={t.id}
+                  titulo={t.nome}
+                  detalhe={`${resumoHorarios(t.horarios)}. Desde ${mostrarData(t.desde)}`}
+                  fim={t.situacao === 'espera' ? <Selo titulo="Na espera" tom="alerta" /> : undefined}
+                  aoTocar={() => router.push(`/a/${academia.id}/turmas/${t.id}` as Href)}
+                  ultimo={i === lista.length - 1}
+                />
+              ))
+            )
+          }
+        </Consulta>
+      </Cartao>
+    </Secao>
   );
 }
 
@@ -185,6 +218,8 @@ function Ficha({ aluno }: { aluno: Aluno }) {
           <Contato p={aluno.privado} nome={aluno.nome} />
         </Cartao>
       </Secao>
+
+      <TurmasDoAluno aluno={aluno} />
 
       {(aluno.menor || aluno.responsaveis.length > 0 || pode('alunos.editar')) && (
         <Secao titulo="Responsáveis">
@@ -273,10 +308,10 @@ function Ficha({ aluno }: { aluno: Aluno }) {
 
 export default function FichaAluno() {
   const router = useRouter();
-  const { academia, pode } = useAcademia();
+  const { academia, pode, veAlunos } = useAcademia();
   const { aluno: id } = useLocalSearchParams<{ aluno: string }>();
   const aluno = useAluno(id);
-  if (!pode('alunos.ver')) return <SemPermissao voltar={() => router.replace(`/a/${academia.id}`)} />;
+  if (!veAlunos) return <SemPermissao voltar={() => router.replace(`/a/${academia.id}`)} />;
   return (
     <Pagina
       titulo={aluno.data ? (aluno.data.nome_social ?? aluno.data.nome) : 'Aluno'}

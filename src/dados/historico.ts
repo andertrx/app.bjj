@@ -11,7 +11,7 @@ export type Registro = {
   criado_em: string;
 };
 
-const campos: Record<string, string> = { nome: 'nome', cidade: 'cidade', cnpj: 'CNPJ', cor: 'cor', logo: 'logo', endereco: 'endereço' };
+const campos: Record<string, string> = { vagas: 'vagas', idade_min: 'idade mínima', idade_max: 'idade máxima', exige_reserva: 'modo de reserva', unidade_id: 'unidade', nome: 'nome', cidade: 'cidade', cnpj: 'CNPJ', cor: 'cor', logo: 'logo', endereco: 'endereço' };
 const camposPessoa: Record<string, string> = {
   nome: 'nome',
   nome_social: 'nome social',
@@ -36,7 +36,7 @@ export function descrever(r: Registro, permissoes: Record<string, string>): stri
   const mudancas = () =>
     Object.keys(novo)
       .filter((k) => campos[k])
-      .map((k) => (k === 'logo' ? 'logo' : `${campos[k]} de "${r.antes?.[k] ?? 'vazio'}" para "${novo[k] ?? 'vazio'}"`))
+      .map((k) => (k === 'logo' || k === 'unidade_id' || k === 'exige_reserva' ? campos[k] : `${campos[k]} de "${r.antes?.[k] ?? 'vazio'}" para "${novo[k] ?? 'vazio'}"`))
       .join(', ');
 
   // Dado pessoal não entra no histórico: só o nome do campo que mudou.
@@ -73,6 +73,21 @@ export function descrever(r: Registro, permissoes: Record<string, string>): stri
       return `Alterou de ${alvo}: ${pessoais()}`;
     case 'responsabilidades':
       return `${r.acao === 'insert' ? 'Incluiu' : r.acao === 'delete' ? 'Retirou' : 'Alterou'} responsável de ${alvo}`;
+    case 'turmas':
+      if (r.acao === 'insert') return `Criou a turma ${alvo}`;
+      if ('ativa' in novo) return `${novo.ativa ? 'Reativou' : 'Desativou'} a turma ${alvo}`;
+      return `Na turma ${alvo}, alterou ${mudancas()}`;
+    case 'turma_grade':
+      return `Mudou horários ou professores da turma ${alvo}`;
+    case 'turma_alunos':
+      if (r.acao === 'delete') return `Retirou ${alvo} da turma ${novo.turma}`;
+      return `${novo.situacao === 'espera' ? 'Colocou na espera' : 'Incluiu'} ${alvo} na turma ${novo.turma}`;
+    case 'aulas': {
+      const aula = `a aula de ${alvo} em ${String(novo.data).split('-').reverse().join('/')}, ${novo.hora}`;
+      return novo.professor ? `Mudou o professor d${aula}` : `${novo.cancelada ? 'Cancelou' : 'Reabriu'} ${aula}`;
+    }
+    case 'feriados':
+      return `${r.acao === 'delete' ? 'Retirou' : 'Marcou'} o feriado ${alvo}`;
     default:
       return 'Fez uma alteração';
   }

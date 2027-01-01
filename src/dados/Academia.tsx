@@ -9,5 +9,7 @@ export const AcademiaProvider = ({ academia, children }: { academia: AcademiaAce
 export function useAcademia() {
   const academia = use(Contexto);
   if (!academia) throw new Error('useAcademia precisa estar dentro de uma academia');
-  return { academia, pode: (p: Permissao) => academia.permissoes.includes(p), ehDono: academia.papeis.includes('dono') };
+  const ehProfessor = academia.papeis.includes('professor');
+  // Professor sem a permissão geral recebe do servidor só os alunos das turmas dele.
+  return { academia, pode: (p: Permissao) => academia.permissoes.includes(p), ehDono: academia.papeis.includes('dono'), ehProfessor, veAlunos: ehProfessor || academia.permissoes.includes('alunos.ver') };
 }

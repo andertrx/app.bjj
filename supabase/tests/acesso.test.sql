@@ -55,6 +55,21 @@ select t.entrar(t.id('donoB'));
 insert into t.v (n, id) values ('alunoB', t.aluno('B', 'Bia Rocha', '2018-05-01', '{}', '{"nome":"Rui Rocha","parentesco":"Pai","cpf":"529.982.247-25","telefone":"(13) 99999-0000"}'));
 select anotar_aluno(t.id('alunoB'), 'Nota da B');
 select t.sair();
+-- Turma todos os dias às 23:59, para sempre existir aula futura.
+create function t.turma(ac text, nome text, extra jsonb default '{}') returns uuid language sql as $$
+  select salvar_turma(t.id(ac), null, jsonb_build_object('nome', nome, 'vagas', 2, 'unidade_id', (select id from unidades where academia_id = t.id(ac) order by criado_em limit 1),
+    'horarios', (select jsonb_agg(jsonb_build_object('dia', d, 'hora', '23:59', 'duracao', 60)) from generate_series(0, 6) d)) || extra) $$;
+create function t.aula(tu text, dias int default 1) returns uuid language sql security definer as $$
+  select id from public.aulas where turma_id = t.id(tu) and data = (now() at time zone 'America/Sao_Paulo')::date + dias $$;
+grant execute on all functions in schema t to authenticated;
+select t.entrar(t.id('donoB'));
+select definir_papeis((select id from vinculos where academia_id = t.id('B')), '{dono,professor}');
+insert into t.v (n, id) values ('turmaB', t.turma('B', 'Kids', jsonb_build_object('professores', (select jsonb_agg(id) from vinculos where academia_id = t.id('B')))));
+select inscrever_aluno(t.id('turmaB'), t.id('alunoB'));
+insert into t.v (n, id) values ('adultoB', t.aluno('B', 'Beto B', '1990-05-01'));
+select reservar_aula(t.aula('turmaB'), t.id('adultoB'));
+select salvar_feriado(t.id('B'), current_date + 20, 'Folga');
+select t.sair();
 
 -- ------------------------------------------------------------ isolamento, tabela por tabela
 select is_empty($$ select c.relname from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r' and not (c.relrowsecurity and c.relforcerowsecurity) $$,
@@ -120,7 +135,7 @@ select is(jsonb_array_length(meu_acesso() -> 'academias'), 1, 'meu_acesso traz s
 select t.sair();
 insert into t.v (n, id) select 'vB', id from vinculos where academia_id = t.id('B');
 select is((select count(*)::int from academias where nome = 'Invadida') + (select count(*)::int from unidades where nome = 'Invadida'), 0, 'nada mudou na academia B');
-select throws_ok(format($$ insert into vinculo_papeis values (%L, %L, 'professor') $$, t.id('A'), t.id('vB')), '23503', null, 'o banco recusa ligar registros de academias diferentes');
+select throws_ok(format($$ insert into vinculo_papeis values (%L, %L, 'gestor') $$, t.id('A'), t.id('vB')), '23503', null, 'o banco recusa ligar registros de academias diferentes');
 select t.entrar(t.id('donoA'));
 select throws_ok(format($$ select definir_papeis(%L, '{professor}') $$, t.id('vB')), '42501', null, 'não muda função de pessoa da outra academia');
 select throws_ok(format($$ select definir_acesso(%L, false) $$, t.id('vB')), '42501', null, 'não retira acesso na outra academia');
@@ -140,6 +155,30 @@ select t.entrar(t.id('donoA'));
 select throws_ok(format('select remover_responsavel(%L, %L)', t.id('alunoB'), t.id('respB')), '42501', null, 'não remove responsável da outra academia');
 select throws_ok(format('select apagar_anotacao(%L)', t.id('notaB')), '42501', null, 'não apaga anotação da outra academia');
 select throws_ok(format($$ select t.aluno('A', 'Criança', '2018-01-01', '{}', jsonb_build_object('id', %L, 'parentesco', 'Pai')) $$, t.id('respB')), 'P0001', 'Responsável não encontrado.', 'não usa responsável da outra academia');
+
+-- Turmas e agenda da outra academia
+select t.sair();
+insert into t.v (n, id) values ('aulaB', t.aula('turmaB')), ('feriadoB', (select id from feriados where academia_id = t.id('B')));
+select t.entrar(t.id('donoA'));
+create function pg_temp.negado(cmd text, d text) returns text language sql as $$ select throws_ok(cmd, '42501', null, d) $$;
+select pg_temp.negado(format('select listar_turmas(%L)', t.id('B')), 'não lista turmas da outra academia');
+select pg_temp.negado(format('select ver_turma(%L)', t.id('turmaB')), 'não abre turma da outra academia');
+select pg_temp.negado(format('select ver_agenda(%L, current_date)', t.id('B')), 'não vê a agenda da outra academia');
+select pg_temp.negado(format('select ver_aula(%L)', t.id('aulaB')), 'não abre aula da outra academia');
+select pg_temp.negado(format('select ver_feriados(%L)', t.id('B')), 'não vê feriados da outra academia');
+select pg_temp.negado(format('select listar_professores(%L)', t.id('B')), 'não lista professores da outra academia');
+select pg_temp.negado(format('select turmas_do_aluno(%L)', t.id('alunoB')), 'não vê turmas de aluno da outra academia');
+select pg_temp.negado(format('select inscrever_aluno(%L, %L)', t.id('turmaB'), t.id('alunoB')), 'não inscreve na outra academia');
+select pg_temp.negado(format('select retirar_da_turma(%L, %L)', t.id('turmaB'), t.id('alunoB')), 'não retira na outra academia');
+select pg_temp.negado(format('select reservar_aula(%L, %L)', t.id('aulaB'), t.id('alunoB')), 'não reserva na outra academia');
+select pg_temp.negado(format('select cancelar_reserva(%L, %L)', t.id('aulaB'), t.id('adultoB')), 'não cancela reserva na outra academia');
+select pg_temp.negado(format('select mudar_aula(%L, true)', t.id('aulaB')), 'não cancela aula da outra academia');
+select pg_temp.negado(format('select trocar_professor(%L, null)', t.id('aulaB')), 'não troca professor na outra academia');
+select pg_temp.negado(format('select ativar_turma(%L, false)', t.id('turmaB')), 'não desativa turma da outra academia');
+select pg_temp.negado(format('select remover_feriado(%L)', t.id('feriadoB')), 'não remove feriado da outra academia');
+select pg_temp.negado(format($$ select salvar_feriado(%L, current_date + 1, 'x y') $$, t.id('B')), 'não cria feriado na outra academia');
+select throws_ok(format($$ select t.turma('A', 'Invasora', jsonb_build_object('professores', jsonb_build_array(%L))) $$, t.id('vB')), 'P0001', 'Escolha professores ativos da equipe.', 'não usa professor da outra academia');
+select throws_ok(format($$ select t.turma('A', 'Invasora', jsonb_build_object('unidade_id', (select unidade_id from (select (ver_turma(%L) ->> 'unidade_id')::uuid as unidade_id) x))) $$, t.id('turmaB')), '42501', null, 'não usa unidade da outra academia');
 
 -- Sem login
 select t.sair();
@@ -181,9 +220,9 @@ begin
   return r;
 end $$;
 grant execute on function t.permissoes_de(text) to authenticated;
-select is(t.permissoes_de('donoA'), '{academia.editar,alunos.contato,alunos.editar,alunos.situacao,alunos.ver,auditoria.ver,equipe.gerenciar,permissoes.gerenciar,unidades.gerenciar}', 'dono tem tudo');
-select is(t.permissoes_de('gestorA'), '{academia.editar,alunos.contato,alunos.editar,alunos.situacao,alunos.ver,auditoria.ver,equipe.gerenciar,unidades.gerenciar}', 'gestor começa sem alterar permissões');
-select is(t.permissoes_de('profA'), '{}', 'professor começa sem administração');
+select is(t.permissoes_de('donoA'), '{academia.editar,alunos.contato,alunos.editar,alunos.situacao,alunos.ver,auditoria.ver,aulas.gerenciar,equipe.gerenciar,permissoes.gerenciar,reservas.gerenciar,turmas.gerenciar,unidades.gerenciar}', 'dono tem tudo');
+select is(t.permissoes_de('gestorA'), '{academia.editar,alunos.contato,alunos.editar,alunos.situacao,alunos.ver,auditoria.ver,aulas.gerenciar,equipe.gerenciar,reservas.gerenciar,turmas.gerenciar,unidades.gerenciar}', 'gestor começa sem alterar permissões');
+select is(t.permissoes_de('profA'), '{reservas.gerenciar}', 'professor começa só com reservas das turmas dele');
 
 select t.entrar(t.id('profA'));
 update academias set nome = 'Do professor' where id = t.id('A');
@@ -257,7 +296,7 @@ select definir_papeis(t.id('vprofA'), '{professor}');
 
 -- Permissões: professor nada; gestor com contato bloqueado não vê nem apaga o CPF
 select t.entrar(t.id('profA'));
-select throws_ok(format('select listar_alunos(%L)', t.id('A')), '42501', null, 'professor não lista todos os alunos por padrão');
+select is(listar_alunos(t.id('A')) -> 'alunos', '[]'::jsonb, 'professor sem turma não vê aluno nenhum');
 select throws_ok(format('select ver_aluno(%L)', t.id('davi')), '42501', null, 'professor não abre a ficha por padrão');
 select is((select count(*)::int from unidades), 1, 'professor continua com o acesso básico');
 select t.entrar(t.id('donoA'));
@@ -272,6 +311,108 @@ select is(ver_aluno(t.id('davi')) ->> 'nome', 'Davi Sá Neto', 'mas a edição p
 select ok((select string_agg(coalesce(depois::text, '') || coalesce(antes::text, ''), '') from auditoria where tabela in ('pessoas', 'pessoa_privado', 'alunos', 'responsabilidades')) !~ '(11144477735|52998224725|88887777|Davi)', 'o histórico de alunos não guarda dado pessoal');
 select ok(exists (select 1 from ver_auditoria(t.id('A')) where tabela = 'alunos' and alvo = 'Davi Sá Neto' and depois ->> 'situacao' = 'trancado'), 'mudança de situação fica no histórico');
 select throws_ok('select cpf from pessoa_privado', '42501', null, 'nem o dono lê a tabela de dados pessoais direto');
+
+-- ------------------------------------------------------------ turmas e agenda
+-- Alunos: caio (9 anos), lia (7), davi (adulto, trancado). Professor: profA.
+select mudar_situacao_aluno(t.id('davi'), 'ativo');
+insert into t.v (n, id) values ('eva', t.aluno('A', 'Eva', '1992-01-01')), ('fabio', t.aluno('A', 'Fábio', '1993-01-01')), ('gil', t.aluno('A', 'Gil', '1994-01-01'));
+insert into t.v (n, id) values ('kids', t.turma('A', 'Kids', jsonb_build_object('idade_min', 5, 'idade_max', 12, 'professores', jsonb_build_array(t.id('vprofA')))));
+insert into t.v (n, id) values ('livre', t.turma('A', 'Livre', '{"exige_reserva":true}'));
+select is(jsonb_array_length(ver_agenda(t.id('A'), (now() at time zone 'America/Sao_Paulo')::date + 1) -> 'aulas'), 14, 'duas turmas diárias geram 14 aulas na semana');
+select is(jsonb_array_length(ver_agenda(t.id('A'), (now() at time zone 'America/Sao_Paulo')::date + 50) -> 'aulas'), 14, 'semana distante é criada ao abrir');
+select is(jsonb_array_length(ver_agenda(t.id('A'), (now() at time zone 'America/Sao_Paulo')::date + 50) -> 'aulas'), 14, 'abrir de novo não duplica');
+select throws_ok($$ select t.turma('A', 'kids ') $$, 'P0001', null, 'nome de turma não repete na unidade');
+select throws_ok($$ select t.turma('A', 'Vazia', '{"horarios":[]}') $$, 'P0001', 'Informe ao menos um horário.', 'turma precisa de horário');
+
+-- Lugar fixo (2 vagas) e espera da turma
+select throws_ok(format('select inscrever_aluno(%L, %L)', t.id('kids'), t.id('davi')), 'P0001', 'O aluno está fora da faixa de idade da turma.', 'faixa de idade é conferida');
+select is(inscrever_aluno(t.id('kids'), t.id('caio'))::text, 'inscrito', 'primeira vaga');
+select is(reservar_aula(t.aula('kids', 1), t.id('eva'), true)::text, 'confirmada', 'aula avulsa usa a vaga que sobrou');
+select is(reservar_aula(t.aula('kids', 1), t.id('fabio'), true)::text, 'espera', 'aula cheia manda para a espera');
+select is(inscrever_aluno(t.id('kids'), t.id('lia'))::text, 'espera', 'inscrição nova não passa por cima de aula já lotada');
+select is((ver_aula(t.aula('kids', 1)) ->> 'ocupadas')::int, 2, 'aula nunca passa das vagas');
+select throws_ok(format('select reservar_aula(%L, %L)', t.aula('kids', 1), t.id('caio')), 'P0001', 'O aluno já tem lugar fixo nesta turma.', 'quem tem lugar fixo não reserva');
+select is(cancelar_reserva(t.aula('kids', 1), t.id('eva')), '{Fábio}', 'quem esperava ganha a vaga');
+select is(retirar_da_turma(t.id('kids'), t.id('caio')), '{Lia Lima}', 'quem esperava a turma entra quando alguém sai');
+select is((ver_aula(t.aula('kids', 1)) ->> 'ocupadas')::int, 2, 'lugar fixo e avulso somam certo');
+select is(inscrever_aluno(t.id('kids'), t.id('caio'))::text, 'espera', 'volta para o fim da fila');
+
+-- Reserva por aula
+select is(inscrever_aluno(t.id('livre'), t.id(x))::text, 'inscrito', 'turma com reserva não limita inscritos') from unnest(array['davi', 'eva', 'fabio', 'gil']) x;
+select is((ver_aula(t.aula('livre', 1)) ->> 'ocupadas')::int, 0, 'inscrito não ocupa lugar sem reservar');
+select is(array[reservar_aula(t.aula('livre', 1), t.id('davi')), reservar_aula(t.aula('livre', 1), t.id('eva')), reservar_aula(t.aula('livre', 1), t.id('fabio')), reservar_aula(t.aula('livre', 1), t.id('gil'))]::text[],
+  '{confirmada,confirmada,espera,espera}', 'lota e forma fila');
+select throws_ok(format('select reservar_aula(%L, %L)', t.aula('livre', 1), t.id('gil')), 'P0001', 'O aluno já está nesta aula.', 'não reserva duas vezes');
+select is((select array_agg(x ->> 'nome') from jsonb_array_elements(ver_aula(t.aula('livre', 1)) -> 'alunos') x where x ->> 'tipo' = 'espera'), '{Fábio,Gil}', 'fila na ordem do pedido');
+select mudar_situacao_aluno(t.id('davi'), 'trancado');
+select is((select array_agg(x ->> 'nome') from jsonb_array_elements(ver_aula(t.aula('livre', 1)) -> 'alunos') x where x ->> 'tipo' = 'reserva'), '{Eva,Fábio}', 'trancar a matrícula libera a vaga para a fila');
+select throws_ok(format('select reservar_aula(%L, %L)', t.aula('livre', 2), t.id('davi')), 'P0001', 'A matrícula deste aluno não está ativa.', 'matrícula trancada não reserva');
+select t.sair();
+create function t.mudar(tu text, parte jsonb) returns uuid language sql as $$
+  select salvar_turma(t.id('A'), t.id(tu), jsonb_build_object('nome', x ->> 'nome', 'vagas', x -> 'vagas', 'unidade_id', x -> 'unidade_id', 'exige_reserva', x -> 'exige_reserva', 'idade_min', x -> 'idade_min', 'idade_max', x -> 'idade_max', 'horarios', x -> 'horarios', 'professores', x -> 'professores_id') || parte)
+  from (select ver_turma(t.id(tu)) as x) y $$;
+grant execute on function t.mudar(text, jsonb) to authenticated;
+select t.entrar(t.id('donoA'));
+select throws_ok($$ select t.mudar('livre', '{"vagas":1}') $$, 'P0001', 'Há aulas marcadas com mais alunos do que essas vagas.', 'não reduz vagas abaixo do que já foi reservado');
+select lives_ok($$ select t.mudar('livre', '{"vagas":3}') $$, 'aumentar vagas é permitido');
+select is((ver_aula(t.aula('livre', 1)) ->> 'espera')::int, 0, 'e chama a fila na hora');
+
+-- Feriado e cancelamento
+select salvar_feriado(t.id('A'), (now() at time zone 'America/Sao_Paulo')::date + 3, 'Folga');
+select is(ver_aula(t.aula('kids', 3)) ->> 'motivo', 'Folga', 'feriado cancela as aulas do dia');
+select throws_ok(format('select reservar_aula(%L, %L)', t.aula('livre', 3), t.id('eva')), 'P0001', 'Esta aula foi cancelada.', 'não reserva em aula cancelada');
+select mudar_aula(t.aula('kids', 4), true, 'Campeonato');
+select salvar_feriado(t.id('A'), (now() at time zone 'America/Sao_Paulo')::date + 4, 'Folga 2');
+select remover_feriado(id) from ver_feriados(t.id('A'));
+select is(ver_aula(t.aula('kids', 3)) ->> 'situacao', 'agendada', 'tirar o feriado devolve as aulas');
+select is(ver_aula(t.aula('kids', 4)) ->> 'motivo', 'Campeonato', 'mas não o que uma pessoa cancelou');
+select mudar_aula(t.aula('kids', 4), false);
+select is(ver_aula(t.aula('kids', 4)) ->> 'situacao', 'agendada', 'aula cancelada pode ser reaberta');
+
+-- Mudança de grade
+insert into t.v (n, id) values ('aulaVelha', t.aula('livre', 1));
+select t.mudar('livre', '{"horarios":[{"dia":1,"hora":"23:58","duracao":60},{"dia":3,"hora":"23:58","duracao":60}]}');
+select is(ver_aula(t.id('aulaVelha')) ->> 'situacao', 'cancelada', 'horário que sai da grade com reservas fica visível como cancelado');
+select throws_ok(format('select mudar_aula(%L, false)', t.id('aulaVelha')), 'P0001', null, 'e não reabre fora da grade');
+select throws_ok(format('update unidades set ativa = false where academia_id = %L', t.id('A')), 'P0001', null, 'unidade com turma ativa não é desativada');
+
+-- Passado não muda
+select t.sair();
+insert into aulas (academia_id, turma_id, data, hora, duracao) values (t.id('A'), t.id('livre'), current_date - 10, '10:00', 60);
+insert into t.v (n, id) select 'passada', id from aulas where turma_id = t.id('livre') and data = current_date - 10;
+select t.entrar(t.id('donoA'));
+select ativar_turma(t.id('livre'), false);
+select is(ver_aula(t.id('passada')) ->> 'situacao', 'agendada', 'desativar a turma não altera aulas passadas');
+select throws_ok(format('select mudar_aula(%L, true)', t.id('passada')), 'P0001', 'Esta aula já terminou.', 'aula passada não é cancelada');
+select ativar_turma(t.id('livre'), true);
+
+-- Professor: só as turmas dele
+select t.entrar(t.id('profA'));
+select is((select array_agg(x ->> 'nome') from jsonb_array_elements(listar_alunos(t.id('A')) -> 'alunos') x), '{Caio Lima,Fábio,Lia Lima}', 'professor vê só os alunos das turmas dele');
+select is(ver_aluno(t.id('caio')) -> 'privado', 'null'::jsonb, 'professor abre a ficha, sem o contato');
+select throws_ok(format('select ver_aluno(%L)', t.id('gil')), '42501', null, 'professor não abre aluno de outra turma');
+select is(ver_turma(t.id('livre')) -> 'alunos', 'null'::jsonb, 'professor não vê a lista de outra turma');
+select throws_ok(format('select reservar_aula(%L, %L)', (select (x ->> 'id')::uuid from jsonb_array_elements(ver_agenda(t.id('A'), current_date + 1) -> 'aulas') x where x ->> 'turma' = 'Livre' limit 1), t.id('caio')), '42501', null, 'professor não reserva em aula de outro');
+select throws_ok(format('select reservar_aula(%L, %L, true)', t.aula('kids', 2), t.id('gil')), 'P0001', 'Aluno não encontrado.', 'professor não alcança aluno que não é dele pela reserva');
+select is(reservar_aula(t.aula('kids', 2), t.id('fabio'), true)::text, 'confirmada', 'professor reserva na própria aula');
+select throws_ok(format('select mudar_aula(%L, true)', t.aula('kids', 2)), '42501', null, 'professor não cancela aula por padrão');
+select throws_ok(format('select ativar_turma(%L, false)', t.id('kids')), '42501', null, 'professor não mexe na turma');
+select t.entrar(t.id('donoA'));
+select definir_permissao_papel(t.id('A'), 'professor', 'aulas.gerenciar', true);
+insert into t.v (n, id) select 'aulaLivre', (x ->> 'id')::uuid from jsonb_array_elements(ver_agenda(t.id('A'), current_date + 1) -> 'aulas') x where x ->> 'turma' = 'Livre' and x ->> 'situacao' = 'agendada' limit 1;
+select t.entrar(t.id('profA'));
+select lives_ok(format('select mudar_aula(%L, true)', t.aula('kids', 2)), 'com a permissão, cancela a própria aula');
+select throws_ok(format('select mudar_aula(%L, true)', t.id('aulaLivre')), '42501', null, 'mas não a aula dos outros');
+select t.entrar(t.id('donoA'));
+select trocar_professor(t.id('aulaLivre'), t.id('vprofA'));
+select t.entrar(t.id('profA'));
+select is((ver_aula(t.id('aulaLivre')) ->> 'minha')::boolean, true, 'substituto passa a ter a aula');
+select t.entrar(t.id('donoA'));
+select definir_papeis(t.id('vprofA'), '{recepcao}');
+select is(ver_turma(t.id('kids')) -> 'professores', '[]'::jsonb, 'quem deixa de ser professor sai das turmas');
+select is(ver_aula(t.id('aulaLivre')) ->> 'substituto_id', null, 'e das substituições');
+select definir_papeis(t.id('vprofA'), '{professor}');
+select ok(exists (select 1 from ver_auditoria(t.id('A')) where tabela = 'aulas' and alvo = 'Kids' and quem = 'profA'), 'cancelamento fica no histórico');
 
 -- ------------------------------------------------------------ último dono
 select t.sair();
@@ -298,7 +439,7 @@ select t.sair();
 -- ------------------------------------------------------------ auditoria
 select t.entrar(t.id('donoA'));
 select ok((select count(*) from ver_auditoria(t.id('A'))) > 8, 'mudanças ficam registradas');
-select ok(exists (select 1 from ver_auditoria(t.id('A')) where quem = 'gestorA' and tabela = 'academias' and antes ->> 'cidade' = 'Recife' and depois ->> 'cidade' = 'Olinda'), 'registra quem mudou, antes e depois');
+select ok(exists (select 1 from ver_auditoria(t.id('A'), (select max(id) + 1 from auditoria where tabela = 'academias' and depois ->> 'cidade' = 'Olinda')) where quem = 'gestorA' and tabela = 'academias' and antes ->> 'cidade' = 'Recife' and depois ->> 'cidade' = 'Olinda'), 'registra quem mudou, antes e depois');
 select ok(not exists (select 1 from ver_auditoria(t.id('A')) where coalesce(antes::text, '') || coalesce(depois::text, '') || coalesce(alvo, '') ~ '(codigo_hash|profa@)'), 'histórico não guarda código nem e-mail completo');
 select t.sair();
 select throws_ok('update auditoria set acao = null', '42501', null, 'histórico não pode ser alterado');
