@@ -1,0 +1,187 @@
+# 2. Modelo de dados
+
+Postgres no Supabase. Nomes em português, sem acento.
+
+## Decisões de base
+
+1. **Toda tabela de academia tem `academia_id`**, inclusive as filhas. As ligações entre tabelas usam o par `(academia_id, id)`, então o próprio banco recusa, por exemplo, uma presença da academia A apontando para um aluno da academia B.
+2. **Login é separado de pessoa.** Uma criança pode ser aluna sem ter login, e a mesma conta pode ser dona numa academia e aluna em outra.
+3. **Papéis se acumulam.** Professor que também treina tem os dois, sem cadastro duplicado.
+4. **Dado sensível fica em tabela própria.** A segurança do banco trabalha por linha, não por coluna. Por isso CPF, endereço, saúde e financeiro não ficam na tabela de alunos que o professor consulta.
+5. **Dinheiro em centavos inteiros.** Horários com fuso; vencimentos são datas simples no fuso da academia.
+6. **Histórico não se apaga.** Graduação, pagamento e auditoria só recebem linhas novas; correção é um novo registro que anula o anterior.
+7. **Regra de negócio mora no servidor.** Aptidão, check-in, baixa e multa são funções do banco, usadas igualmente pela web e pelo celular.
+
+## Visão geral
+
+```mermaid
+erDiagram
+  academias ||--o{ unidades : tem
+  academias ||--o{ vinculos : tem
+  contas ||--o{ vinculos : acessa
+  vinculos ||--o{ vinculo_papeis : recebe
+  academias ||--o{ pessoas : cadastra
+  contas |o--o{ pessoas : "pode ser"
+  pessoas ||--o| alunos : "é"
+  alunos ||--o{ responsabilidades : "tem responsável"
+  pessoas ||--o{ responsabilidades : "é responsável"
+  modalidades ||--o{ turmas : agrupa
+  turmas ||--o{ turma_horarios : "repete em"
+  turmas ||--o{ aulas : gera
+  turmas ||--o{ turma_alunos : inscreve
+  alunos ||--o{ turma_alunos : participa
+  aulas ||--o{ reservas : recebe
+  aulas ||--o{ presencas : registra
+  alunos ||--o{ presencas : tem
+  modalidades ||--o{ trilhas : define
+  trilhas ||--o{ niveis : ordena
+  niveis ||--o{ exigencias : pede
+  alunos ||--o{ aluno_modalidades : treina
+  aluno_modalidades ||--o{ graduacoes : conquista
+  planos ||--o{ contratos : vende
+  alunos ||--o{ contratos : assina
+  cobrancas ||--|{ cobranca_itens : detalha
+  contratos ||--o{ cobranca_itens : origina
+  cobrancas ||--o{ pagamentos : recebe
+  pagamentos ||--o{ estornos : devolve
+```
+
+## Tabelas por assunto
+
+### Plataforma, acesso e permissões (F1)
+
+| Tabela | Guarda | Observações |
+|---|---|---|
+| `academias` | nome, CNPJ, logo, cor de destaque, fuso, situação | raiz do isolamento |
+| `unidades` | nome, endereço, situação | ao menos uma por academia |
+| `contas` | nome e preferências do login | 1 para 1 com o usuário do Supabase |
+| `administradores_plataforma` | quem libera academias | sem acesso a dados internos |
+| `vinculos` | conta + academia + situação | único por par |
+| `vinculo_papeis` | dono, gestor, professor, recepção, aluno, responsável | vários por vínculo |
+| `vinculo_unidades` | unidades em que a pessoa atua | vazio = todas |
+| `permissoes` | catálogo fixo de ações | ver documento 3 |
+| `papel_permissoes` | ajuste do dono por papel | começa com os padrões |
+| `vinculo_permissoes` | exceção para uma pessoa (concede ou retira) | |
+| `convites` | e-mail, papel, validade, uso | guarda só o resumo criptográfico do código |
+| `configuracoes_academia` | regras de presença, cobrança, retenção | campos com tipo e limite, não texto livre |
+| `auditoria` | quem, quando, o quê, antes e depois | só inclusão; ninguém edita, nem o dono |
+
+### Pessoas e alunos (F2)
+
+| Tabela | Guarda | Observações |
+|---|---|---|
+| `pessoas` | nome, nome social, nascimento, foto | `conta_id` opcional |
+| `pessoa_dados_privados` | CPF, telefone, e-mail, endereço, contato de emergência | acesso com permissão própria; CPF único por academia |
+| `alunos` | matrícula, unidade, situação (ativo, trancado, inativo), início | 1 para 1 com pessoa |
+| `aluno_situacoes` | histórico de trancamento e saída, com motivo | base do cálculo de evasão |
+| `responsabilidades` | responsável + aluno, parentesco, financeiro?, pode ver saúde? | vários responsáveis por aluno |
+| `aluno_saude` | respostas do PAR-Q, restrições, validade | **leitura só por função que registra o acesso** |
+| `aluno_saude_alertas` | frase curta autorizada para o professor | ex.: "evitar impacto no joelho esquerdo" |
+| `saude_acessos` | quem viu, quando, motivo | só inclusão |
+| `aluno_documentos` | tipo, arquivo, validade | arquivo privado, link temporário |
+| `aluno_observacoes` | texto, autor, visibilidade | interna nunca aparece ao aluno |
+| `pedidos_matricula` | dados enviados pelo link público, situação | quarentena: só vira aluno após aprovação |
+| `links_matricula` | código, unidade, validade | |
+| `termos_versoes`, `consentimentos` | texto aceito, versão, data, por quem e em nome de quem | menor: aceite pelo responsável |
+| `pedidos_lgpd` | exportação ou exclusão, prazo, situação | |
+
+### Turmas e agenda (F2)
+
+| Tabela | Guarda | Observações |
+|---|---|---|
+| `modalidades` | nome, ícone, situação | |
+| `turmas` | nome, modalidade, unidade, vagas, faixa etária, nível | |
+| `turma_professores` | titular ou auxiliar | define o que o professor enxerga |
+| `turma_horarios` | dia da semana, início, duração, vigência | mudar horário não altera o passado |
+| `turma_alunos` | inscrição e período | |
+| `aulas` | data, hora, professor, situação, vagas | criadas com 4 semanas de antecedência; únicas por turma e horário |
+| `aula_planos` | plano e resumo | F3 |
+| `reservas` | aluno, situação, posição na espera | vaga controlada com trava no banco: sem excesso em toques simultâneos |
+| `feriados` | data, unidade | cancela as aulas do dia |
+
+### Presença (F3)
+
+`presencas`: aula, aluno, origem (QR, app, professor), situação (pendente, confirmada, recusada, cancelada), horário do check-in, atraso, quem confirmou e quando.
+
+- **Única por aula e aluno**, garantido pelo banco. Repetir o envio devolve o mesmo registro em vez de erro.
+- Só presença confirmada conta para graduação. Pendentes e confirmadas contam para o limite do plano.
+- A chamada feita sem internet leva um identificador gerado no aparelho, para não duplicar ao sincronizar.
+- O QR da aula é um código assinado de curta duração. Uma foto enviada a um colega deixa de valer em instantes.
+
+### Graduação (F3)
+
+| Tabela | Guarda | Observações |
+|---|---|---|
+| `trilhas` | modalidade, nome (ex.: adulto, infantil), critério de idade | idade completa **ou** idade no ano corrente |
+| `niveis` | ordem, nome, cores e desenho da faixa, quantidade de graus | muay thai usa o mesmo formato, com outro desenho |
+| `exigencias` | nível + grau: mínimo de aulas, tempo e idade | qualquer uma pode ficar vazia |
+| `nivel_equivalencias` | passagem entre trilhas | ex.: verde infantil → opções no adulto |
+| `aluno_modalidades` | aluno + modalidade + trilha + aulas anteriores ao sistema | uma por modalidade |
+| `graduacoes` | nível, grau, data, professor, motivo, cópia das exigências da época | só inclusão; anulação com justificativa |
+| `certificados` | código público, arquivo | |
+| `modelos_graduacao` | modelos iniciais da plataforma | copiados para a academia, que edita a própria cópia |
+
+O nível atual é a última graduação não anulada. Mudar uma exigência afeta o próximo cálculo, nunca o histórico. O professor pode graduar quem ainda não está apto, mas precisa justificar.
+
+### Financeiro (F4)
+
+| Tabela | Guarda | Observações |
+|---|---|---|
+| `planos`, `plano_modalidades` | valor, periodicidade, limite de treinos | limite por semana, por mês ou livre |
+| `contratos` | aluno, plano, pagador, dia de vencimento, valor combinado, situação | reajuste do plano não muda contrato sem ação do dono |
+| `descontos`, `contrato_descontos` | tipo, valor, validade, regra família | |
+| `cobrancas` | pagador, vencimento, valor, situação, referência no provedor | pagador pode ser o responsável |
+| `cobranca_itens` | aluno, contrato ou pedido, valor, desconto | permite **uma cobrança para a família** ou uma por aluno |
+| `pagamentos` | valor, forma, origem (provedor, dinheiro, comprovante), tarifa | |
+| `estornos` | valor, motivo, situação | total ou parcial |
+| `comprovantes` | arquivo, situação, quem avaliou | |
+| `formas_salvas` | identificador do provedor, bandeira, 4 últimos dígitos | **nunca número, validade ou código** |
+| `contas_provedor` | ambiente (teste ou produção), situação | a chave fica no cofre do Supabase, fora do alcance do app |
+| `eventos_provedor` | identificador do aviso, conteúdo, situação | identificador único = aviso repetido é ignorado |
+| `categorias_despesa`, `despesas` | valor, vencimento, pagamento, recorrência, anexo | |
+| `caixas`, `caixa_movimentos` | abertura, fechamento, diferença | um caixa aberto por unidade e operador |
+
+**Uma mensalidade não sai duas vezes:** contrato e mês de referência formam um par único.
+
+**Situações da cobrança**
+
+```mermaid
+stateDiagram-v2
+  [*] --> aberta
+  aberta --> vencida: passou o vencimento
+  aberta --> paga
+  vencida --> paga
+  aberta --> cancelada
+  vencida --> cancelada
+  paga --> estornada_parcial
+  paga --> estornada
+  estornada_parcial --> estornada
+  paga --> contestada: cartão contestado
+  contestada --> paga
+  contestada --> estornada
+```
+
+**Como acontece a baixa**
+
+1. *Pelo provedor:* o aviso chega, a origem é validada, o evento é gravado uma única vez e só então a cobrança muda. O valor é conferido com o da cobrança. O app nunca marca como pago só porque o aluno voltou da tela de pagamento.
+2. *Em dinheiro ou por comprovante:* não existe aviso do provedor. É uma baixa manual, feita por quem tem permissão e gravada na auditoria. Se houver Pix ou boleto aberto, ele é cancelado no provedor **antes**, para o aluno não pagar duas vezes.
+3. *Conferência diária:* o sistema compara as cobranças com o provedor e aponta diferenças, caso algum aviso se perca.
+
+### Comunicação e retenção (F5)
+
+`comunicados`, `comunicado_publicos`, `modelos_mensagem`, `regras_lembrete`, `mensagens` (fila única com canal, situação, tentativas e chave contra envio repetido), `preferencias_contato`, `aparelhos_push`, `riscos` (início, motivo, situação), `contatos_retencao` (canal, autor, resultado, retorno previsto).
+
+### Loja, conteúdo e eventos (F6)
+
+`produtos`, `produto_variacoes` (tamanho, cor, código), `estoque_movimentos` (o saldo é a soma das movimentações), `pedidos`, `pedido_itens`, `videos`, `video_niveis`, `eventos`, `evento_inscricoes`, `competicoes`, `competicao_resultados`. Pedidos e inscrições pagas usam as mesmas `cobrancas`.
+
+## Arquivos
+
+| Pasta | Acesso |
+|---|---|
+| `marca` | pública (logo) |
+| `fotos`, `documentos`, `comprovantes`, `certificados` | privada, caminho começa com `academia_id`, link temporário |
+
+## Dados de demonstração
+
+A academia de demonstração é marcada com `demonstracao = verdadeiro` e mostra uma faixa fixa "Dados de demonstração". Ela não envia mensagens reais nem usa o provedor em produção.

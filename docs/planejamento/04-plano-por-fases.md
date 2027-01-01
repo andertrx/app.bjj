@@ -1,0 +1,87 @@
+# 4. Plano por fases
+
+## Base técnica
+
+| Assunto | Escolha | Motivo |
+|---|---|---|
+| App | Expo SDK 58, Expo Router, TypeScript estrito | versão estável atual; a 59 ainda está em teste |
+| Dados no app | TanStack Query com cache no aparelho | estados de carregamento e uso sem internet |
+| Formulários | React Hook Form + Zod | mesma validação na tela e nas funções |
+| Visual | componentes próprios com tokens; Reanimated | identidade própria, igual na web e no celular |
+| Servidor | Supabase: funções SQL e Edge Functions | regra única para todos os aparelhos |
+| Tarefas automáticas | agendador do Supabase | aulas, cobranças, lembretes, risco |
+| Testes | pgTAP (banco), Jest (app), Playwright (web), Maestro (celular) | cobre regra, tela e fluxo completo |
+| Publicação | EAS (lojas); hospedagem estática (web) | gera o app de iPhone sem precisar de Mac |
+
+Pagamento, e-mail e WhatsApp ficam atrás de uma interface própria, para trocar de fornecedor sem mexer nas regras.
+
+## Fase 1 — Base
+
+**Etapa 1.1, com parada para sua aprovação visual:** design system. Cores nos dois temas, tipografia, espaçamentos, ícones, componentes, estados e o **componente de faixa**, numa galeria navegável. Ajustar o visual aqui é barato; depois de 40 telas, não.
+
+**Etapa 1.2:** login, convites, academias, unidades, papéis, permissões, auditoria, configurações de identidade, minha conta, exclusão de conta e consentimentos.
+
+- *Cuidado:* se a cor escolhida pela academia não tiver contraste suficiente, o sistema ajusta o tom do texto e avisa.
+- *Pronto quando:* duas academias convivem, cada perfil entra na sua área, o dono altera uma permissão e o efeito é imediato, e o teste de isolamento passa.
+
+## Fase 2 — Alunos e agenda
+
+Alunos, responsáveis, documentos, saúde, importação por planilha, matrícula online, modalidades, turmas, grade, reservas e lista de espera.
+
+- *Pronto quando:* uma mãe matricula dois filhos pelo celular, a recepção aprova, e ela reserva a aula dos dois. Duas pessoas disputando a última vaga: só uma consegue.
+
+## Fase 3 — Tatame
+
+Check-in por QR e botão, chamada (também sem internet), regras de atraso e limite, graduação, aptos, certificado, jornada e calendário. Modelos iniciais de jiu-jitsu adulto e infantil, judô e muay thai, marcados "a conferir com a sua federação".
+
+- *Pronto quando:* check-in em até 2 toques, chamada em até 3, e a presença confirmada aproxima o aluno da próxima faixa.
+- *Observação:* o limite por plano entra aqui como regra e passa a valer com os planos da fase 4.
+
+## Fase 4 — Financeiro em modo de teste
+
+Planos, contratos, descontos, cobranças, Pix, cartão recorrente, boleto, baixa por aviso do provedor, dinheiro, comprovantes, estorno, multa, juros, carência, bloqueio, despesas, caixa, fluxo, relatório e exportação.
+
+- *Pronto quando:* o ciclo completo funciona no ambiente de teste, um aviso repetido não gera baixa dupla e um aviso falso é recusado.
+
+## Fase 5 — Relacionamento
+
+Início completo do aluno e do responsável, push, e-mail, WhatsApp, comunicados, lembretes, fila de risco e contatos.
+
+- *Cuidado:* limite de horário para envio, respeito à preferência de cada pessoa e nenhum envio repetido.
+
+## Fase 6 — Loja e conteúdo
+
+Loja com estoque, vídeos por modalidade e faixa, eventos e competições.
+
+- *Cuidado:* vídeos incluídos para alunos, **sem venda avulsa no app**. Conteúdo digital vendido no app exige a compra própria da Apple e do Google.
+
+## Fase 7 — Lançamento
+
+Teste completo por perfil em telas pequenas, acessibilidade, desempenho, revisão de segurança, política de privacidade, materiais das lojas e publicação.
+
+Testes automáticos são escritos **dentro** de cada fase. A fase 7 revisa o conjunto.
+
+## Ao fim de cada fase você recebe
+
+O que testar, passo a passo por perfil; acesso à versão web; resultado dos testes; e a lista do que ficou pendente.
+
+## O que depende de você
+
+| O quê | Quando |
+|---|---|
+| Conta Apple Developer e conta Google Play. No nome da empresa, ambas pedem verificação de documentos, que pode demorar: vale começar cedo | antes da F7; ideal já na F1 |
+| Conta de teste no provedor de pagamento | início da F4 |
+| Número e conta empresarial, se for usar WhatsApp oficial | início da F5 |
+| Advogado para termos, política de privacidade e regras de menores | antes do lançamento |
+| Conferência dos modelos de graduação por um professor responsável | F3 |
+
+## Riscos e pontos não confirmados
+
+- **Menores (ECA Digital, Lei 15.211/2025).** Em vigor desde 17/03/2026. Vale para aplicativos direcionados a crianças e adolescentes ou de "acesso provável" por eles. O art. 24 pede vínculo da conta de menores de até 16 anos com a do responsável. O texto deixa dúvida se isso se limita a redes sociais. O plano adota o caminho mais protetivo, mas a interpretação precisa de advogado.
+- **Graduação.** O site da IBJJF não está acessível neste ambiente. Os valores dos modelos ainda **não foram conferidos na fonte oficial**.
+- **Asaas.** A documentação e os preços não puderam ser abertos neste ambiente; usei só resultados de busca. Eles indicam que um aviso pode chegar mais de uma vez (já tratado) e que criar subcontas passa por avaliação regulatória. Tarifas, liberação do cartão tokenizado e Pix Automático precisam ser confirmados antes da F4.
+- **Para a F4** será preciso liberar os endereços do provedor na rede deste ambiente.
+
+## Fora do escopo
+
+Não estavam no pedido e não serão feitos sem você pedir: nota fiscal de serviço (NFS-e), comissão de professores, catraca, cobrança da sua assinatura às academias, e chat entre alunos. Nota fiscal e comissão podem entrar depois sem refazer o modelo.
