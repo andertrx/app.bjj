@@ -1,6 +1,6 @@
 import { mensagemDoErro } from '@/dados/erros';
 import { descrever, type Registro } from '@/dados/historico';
-import { cnpjValido, emailValido, formatarCnpj, limparCnpj } from '@/dados/validar';
+import { cnpjValido, cpfValido, emailValido, formatarCnpj, idade, lerData, limparCnpj, mascaraCpf, mascaraData, mascaraTelefone } from '@/dados/validar';
 
 describe('CNPJ', () => {
   it('aceita números e o formato novo com letras', () => {
@@ -38,4 +38,33 @@ describe('histórico em frases', () => {
     expect(descrever(r({ tabela: 'vinculo_papeis', acao: 'insert', alvo: 'Léo', depois: { papel: 'recepcao' } }), {})).toBe('Deu a função Recepção a Léo');
     expect(descrever(r({ tabela: 'papel_permissoes', alvo: 'gestor', antes: { permissao: 'x' }, depois: { permissao: 'x', permitido: false } }), { x: 'Editar' })).toBe('Bloqueou "Editar" para Gestor');
   });
+});
+
+describe('CPF, telefone e datas', () => {
+  it('confere o CPF', () => {
+    expect(cpfValido('529.982.247-25')).toBe(true);
+    for (const c of ['529.982.247-26', '111.111.111-11', '123']) expect(cpfValido(c)).toBe(false);
+  });
+  it('formata enquanto digita', () => {
+    expect(mascaraCpf('5299')).toBe('529.9');
+    expect(mascaraCpf('52998224725')).toBe('529.982.247-25');
+    expect(mascaraTelefone('81988887777')).toBe('(81) 98888-7777');
+    expect(mascaraTelefone('8133334444')).toBe('(81) 3333-4444');
+    expect(mascaraTelefone('+55 81 98888-7777')).toBe('(81) 98888-7777');
+    expect(mascaraData('3112')).toBe('31/12');
+    expect(mascaraData('31122020')).toBe('31/12/2020');
+  });
+  it('recusa data que não existe', () => {
+    expect(lerData('29/02/2024')).toBe('2024-02-29');
+    for (const d of ['29/02/2023', '31/04/2020', '1/1/2020', '']) expect(lerData(d)).toBeNull();
+  });
+  it('calcula a idade no dia do aniversário', () => {
+    expect(idade('2009-01-02', '2027-01-01')).toBe(17);
+    expect(idade('2009-01-01', '2027-01-01')).toBe(18);
+  });
+});
+
+it('histórico de aluno cita o campo, nunca o valor', () => {
+  const r: Registro = { id: 1, quem: 'Ana', tabela: 'pessoa_privado', acao: 'update', alvo: 'Léo', antes: null, depois: { campos: ['cpf', 'telefone'] }, criado_em: '' };
+  expect(descrever(r, {})).toBe('Alterou de Léo: CPF, telefone');
 });

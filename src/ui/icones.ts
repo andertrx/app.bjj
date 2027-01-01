@@ -43,3 +43,5 @@ export { default as Users } from 'lucide-react-native/icons/users';
 export { default as History } from 'lucide-react-native/icons/history';
 export { default as Mail } from 'lucide-react-native/icons/mail';
 export { default as Share2 } from 'lucide-react-native/icons/share-2';
+export { default as GraduationCap } from 'lucide-react-native/icons/graduation-cap';
+export { default as Phone } from 'lucide-react-native/icons/phone';

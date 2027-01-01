@@ -18,7 +18,7 @@ import { Pagina } from '@/ui/Pagina';
 import { Confirmacao, Folha } from '@/ui/Sobreposicao';
 import { Texto } from '@/ui/Texto';
 
-type Linha = { id: string; nome: string; cidade: string; situacao: Situacao; demonstracao: boolean; criado_em: string; unidades: number; equipe: number };
+type Linha = { id: string; nome: string; cidade: string; situacao: Situacao; demonstracao: boolean; criado_em: string; unidades: number; equipe: number; alunos: number };
 const selo: Record<Situacao, [string, Tom]> = { ativa: ['Ativa', 'sucesso'], suspensa: ['Suspensa', 'alerta'], encerrada: ['Encerrada', 'neutro'] };
 const semAcento = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
@@ -59,7 +59,7 @@ function Central() {
                   <Item
                     key={a.id}
                     titulo={a.nome}
-                    detalhe={`${a.cidade}. ${plural(a.unidades, 'unidade', 'unidades')}, ${plural(a.equipe, 'pessoa', 'pessoas')} na equipe`}
+                    detalhe={`${a.cidade}. ${plural(a.alunos, 'aluno ativo', 'alunos ativos')}, ${plural(a.unidades, 'unidade', 'unidades')}`}
                     fim={<Selo titulo={selo[a.situacao][0]} tom={selo[a.situacao][1]} />}
                     aoTocar={() => {
                       setId(a.id);
@@ -78,7 +78,7 @@ function Central() {
           <>
             <Selo titulo={selo[aberta.situacao][0]} tom={selo[aberta.situacao][1]} />
             <Texto cor="textoSuave">
-              {aberta.cidade}. Criada em {new Date(aberta.criado_em).toLocaleDateString('pt-BR')}. {plural(aberta.unidades, 'unidade ativa', 'unidades ativas')} e {plural(aberta.equipe, 'pessoa', 'pessoas')} na equipe.
+              {aberta.cidade}. Criada em {new Date(aberta.criado_em).toLocaleDateString('pt-BR')}. {plural(aberta.alunos, 'aluno ativo', 'alunos ativos')}, {plural(aberta.unidades, 'unidade ativa', 'unidades ativas')} e {plural(aberta.equipe, 'pessoa', 'pessoas')} na equipe.
             </Texto>
             {aberta.situacao === 'ativa' && <Botao titulo="Suspender academia" variante="perigo" largo aoTocar={() => setConfirmar(true)} />}
             {aberta.situacao === 'suspensa' && <Botao titulo="Reativar academia" largo carregando={executando} aoTocar={() => void executar(() => mudar(false), { sucesso: 'Academia reativada.' }).then((ok) => ok && setVisivel(false))} />}

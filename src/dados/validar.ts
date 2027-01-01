@@ -23,3 +23,53 @@ export function cnpjValido(entrada: string): boolean {
 export function formatarCnpj(c: string): string {
   return c.length === 14 ? `${c.slice(0, 2)}.${c.slice(2, 5)}.${c.slice(5, 8)}/${c.slice(8, 12)}-${c.slice(12)}` : c;
 }
+
+const so = (v: string) => v.replace(/\D/g, '');
+
+export function cpfValido(entrada: string): boolean {
+  const c = so(entrada);
+  if (c.length !== 11 || /^(.)\1+$/.test(c)) return false;
+  return [9, 10].every((n) => {
+    const soma = [...c.slice(0, n)].reduce((s, d, i) => s + Number(d) * (n + 1 - i), 0);
+    return ((soma * 10) % 11) % 10 === Number(c[n]);
+  });
+}
+
+/** Máscaras: servem tanto enquanto a pessoa digita quanto para mostrar. */
+export const mascaraCpf = (v: string) =>
+  so(v)
+    .slice(0, 11)
+    .replace(/^(\d{3})(\d)/, '$1.$2')
+    .replace(/^(\d{3}\.\d{3})(\d)/, '$1.$2')
+    .replace(/^(\d{3}\.\d{3}\.\d{3})(\d)/, '$1-$2');
+
+export function mascaraTelefone(v: string): string {
+  let n = so(v);
+  if (n.length > 11 && n.startsWith('55')) n = n.slice(2);
+  n = n.slice(0, 11);
+  if (n.length <= 2) return n;
+  const corte = n.length > 10 ? 7 : 6;
+  return `(${n.slice(0, 2)}) ${n.slice(2, corte)}${n.length > corte ? `-${n.slice(corte)}` : ''}`;
+}
+export const telefoneValido = (v: string) => [10, 11].includes(so(v).length);
+
+export const mascaraData = (v: string) =>
+  so(v)
+    .slice(0, 8)
+    .replace(/^(\d{2})(\d)/, '$1/$2')
+    .replace(/^(\d{2}\/\d{2})(\d)/, '$1/$2');
+
+/** 31/12/2020 vira 2020-12-31. Data que não existe vira nulo. */
+export function lerData(v: string): string | null {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v);
+  if (!m) return null;
+  const iso = `${m[3]}-${m[2]}-${m[1]}`;
+  const d = new Date(`${iso}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(iso) && Number(m[3]) > 1900 ? iso : null;
+}
+export const mostrarData = (iso: string) => iso.slice(0, 10).split('-').reverse().join('/');
+export const hojeIso = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+
+export function idade(nascimento: string, hoje = hojeIso()): number {
+  return Number(hoje.slice(0, 4)) - Number(nascimento.slice(0, 4)) - (hoje.slice(5) < nascimento.slice(5) ? 1 : 0);
+}

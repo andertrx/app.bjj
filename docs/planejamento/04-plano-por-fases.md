@@ -30,6 +30,14 @@ Pagamento, e-mail e WhatsApp ficam atrás de uma interface própria, para trocar
 
 Alunos, responsáveis, documentos, saúde, importação por planilha, matrícula online, modalidades, turmas, grade, reservas e lista de espera.
 
+| Etapa | Conteúdo | Situação |
+|---|---|---|
+| 2.1 | alunos, responsáveis, situação da matrícula, observações, permissões por função | pronta e testada no ambiente local |
+| 2.2 | turmas, professores, grade semanal, aulas, reservas e lista de espera; professor passa a ver os alunos das turmas dele | próxima |
+| 2.3 | matrícula online com consentimento, saúde (PAR-Q), documentos, foto, importação por planilha, acesso do aluno e do responsável | depois |
+
+A saúde ficou para a 2.3 porque esse dado exige autorização do aluno ou do responsável, colhida na própria matrícula.
+
 - *Pronto quando:* uma mãe matricula dois filhos pelo celular, a recepção aprova, e ela reserva a aula dos dois. Duas pessoas disputando a última vaga: só uma consegue.
 
 ## Fase 3 — Tatame

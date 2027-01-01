@@ -5,7 +5,7 @@ import { AcademiaProvider } from '@/dados/Academia';
 import { Porta } from '@/telas/Porta';
 import { TemaAcademia } from '@/tema/Tema';
 import { espaco } from '@/tema/tokens';
-import { House, Settings, UserRound, Users } from '@/ui/icones';
+import { GraduationCap, House, Settings, UserRound, Users } from '@/ui/icones';
 import { Marca } from '@/ui/Marca';
 import { Navegacao, type ItemMenu } from '@/ui/Navegacao';
 import { Texto } from '@/ui/Texto';
@@ -20,6 +20,7 @@ export default function AreaAcademia() {
         const base = `/a/${id}`;
         const itens: ItemMenu[] = [
           { href: base, titulo: 'Início', icone: House, exato: true },
+          ...(academia.permissoes.includes('alunos.ver') ? [{ href: `${base}/alunos`, titulo: 'Alunos', icone: GraduationCap }] : []),
           ...(academia.permissoes.includes('equipe.gerenciar') ? [{ href: `${base}/equipe`, titulo: 'Equipe', icone: Users }] : []),
           { href: `${base}/ajustes`, titulo: 'Ajustes', icone: Settings },
           { href: `${base}/conta`, titulo: 'Conta', icone: UserRound },

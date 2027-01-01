@@ -48,7 +48,7 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "test:banco": "supabase test db",
-    "test:navegador": "node testes/navegador/fluxo.js"
+    "test:navegador": "node testes/navegador/acesso.js && node testes/navegador/alunos.js"
   },
   "private": true,
   "jest": {

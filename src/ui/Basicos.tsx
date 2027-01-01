@@ -69,15 +69,17 @@ type ItemProps = { titulo: string; detalhe?: string; inicio?: ReactNode; fim?: R
 export function Item({ titulo, detalhe, inicio, fim, aoTocar, ultimo }: ItemProps) {
   const { cores } = useTema();
   const estilo: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: espaco.sm, minHeight: 68, paddingVertical: espaco.sm, paddingHorizontal: espaco.md, borderBottomWidth: ultimo ? 0 : 1, borderColor: cores.borda };
+  // Só corta quando o toque abre o conteúdo inteiro.
+  const linhas = aoTocar ? 2 : undefined;
   const conteudo = (
     <>
       {inicio}
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Texto variante="destaque" numberOfLines={2}>
+        <Texto variante="destaque" numberOfLines={linhas}>
           {titulo}
         </Texto>
         {detalhe && (
-          <Texto variante="legenda" cor="textoSuave" numberOfLines={2}>
+          <Texto variante="legenda" cor="textoSuave" numberOfLines={linhas}>
             {detalhe}
           </Texto>
         )}

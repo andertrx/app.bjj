@@ -12,6 +12,20 @@ export type Registro = {
 };
 
 const campos: Record<string, string> = { nome: 'nome', cidade: 'cidade', cnpj: 'CNPJ', cor: 'cor', logo: 'logo', endereco: 'endereço' };
+const camposPessoa: Record<string, string> = {
+  nome: 'nome',
+  nome_social: 'nome social',
+  nascimento: 'nascimento',
+  cpf: 'CPF',
+  telefone: 'telefone',
+  email: 'e-mail',
+  endereco: 'endereço',
+  emergencia_nome: 'contato de emergência',
+  emergencia_telefone: 'telefone de emergência',
+  unidade_id: 'unidade',
+  inicio: 'início',
+};
+const acaoSituacao: Record<string, string> = { ativo: 'Reativou', trancado: 'Trancou', inativo: 'Inativou' };
 const papel = (v: unknown) => nomePapel[v as Papel] ?? String(v);
 
 /** Transforma o registro técnico em uma frase. `permissoes` traz os títulos do catálogo. */
@@ -24,6 +38,9 @@ export function descrever(r: Registro, permissoes: Record<string, string>): stri
       .filter((k) => campos[k])
       .map((k) => (k === 'logo' ? 'logo' : `${campos[k]} de "${r.antes?.[k] ?? 'vazio'}" para "${novo[k] ?? 'vazio'}"`))
       .join(', ');
+
+  // Dado pessoal não entra no histórico: só o nome do campo que mudou.
+  const pessoais = () => ((novo.campos as string[] | undefined) ?? []).map((c) => camposPessoa[c] ?? 'dados').join(', ');
 
   switch (r.tabela) {
     case 'academias':
@@ -47,6 +64,15 @@ export function descrever(r: Registro, permissoes: Record<string, string>): stri
     case 'convites':
       if (r.acao === 'insert') return `Convidou ${alvo}`;
       return `${novo.situacao === 'aceito' ? 'Aceitou' : 'Cancelou'} o convite de ${alvo}`;
+    case 'alunos':
+      if (r.acao === 'insert') return `Cadastrou ${alvo}`;
+      if (novo.situacao) return `${acaoSituacao[String(novo.situacao)]} a matrícula de ${alvo}`;
+      return `Alterou de ${alvo}: ${pessoais()}`;
+    case 'pessoas':
+    case 'pessoa_privado':
+      return `Alterou de ${alvo}: ${pessoais()}`;
+    case 'responsabilidades':
+      return `${r.acao === 'insert' ? 'Incluiu' : r.acao === 'delete' ? 'Retirou' : 'Alterou'} responsável de ${alvo}`;
     default:
       return 'Fez uma alteração';
   }

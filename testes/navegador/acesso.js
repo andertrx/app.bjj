@@ -1,94 +1,14 @@
-// Percorre o sistema como dono, gestor e administrador, no navegador, contra o Supabase LOCAL.
-// Uso: veja "Testar o fluxo completo" no README. Recusa qualquer endereço que não seja desta máquina.
-const { execFileSync } = require('child_process');
-const fs = require('fs');
-const { chromium } = require('playwright');
-
-const SITE = 'http://localhost:4173';
-const CORREIO = 'http://127.0.0.1:54324';
-const BANCO = 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
-const FOTOS = process.env.FOTOS;
-const vez = Date.now().toString(36);
-const mail = (n) => `${n}-${vez}@teste.local`;
-const problemas = [];
-const sql = (q) => execFileSync('psql', [BANCO, '-qAt', '-c', q]).toString().trim();
-
-async function codigo(para, depoisDe) {
-  for (let i = 0; i < 40; i++) {
-    const r = await (await fetch(`${CORREIO}/api/v1/search?query=${encodeURIComponent(`to:"${para}"`)}`)).json();
-    const m = r.messages.find((x) => new Date(x.Created) >= depoisDe);
-    if (m) {
-      const { Text, HTML } = await (await fetch(`${CORREIO}/api/v1/message/${m.ID}`)).json();
-      const achado = (Text + HTML.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ')).match(/(?<![\d#])\d{6}(?!\d)/);
-      if (achado) return achado[0];
-    }
-    await new Promise((s) => setTimeout(s, 250));
-  }
-  throw new Error(`nenhum e-mail para ${para}`);
-}
-
-async function abrir(navegador, largura, altura) {
-  const c = await navegador.newContext({ viewport: { width: largura, height: altura }, reducedMotion: 'reduce', locale: 'pt-BR', acceptDownloads: true });
-  const p = await c.newPage();
-  p.setDefaultTimeout(8000);
-  p.on('console', (m) => ['error', 'warning'].includes(m.type()) && problemas.push(`console ${new URL(p.url()).pathname}: ${m.text().slice(0, 200)}`));
-  p.on('pageerror', (e) => problemas.push(`erro ${p.url()}: ${e.message.slice(0, 200)}`));
-  return p;
-}
-
-/** Confere a tela atual em várias larguras: nada cortado e toque com pelo menos 44 px. */
-async function conferir(p, nome) {
-  const antes = p.viewportSize();
-  for (const [w, h] of [[320, 640], [390, 844], [820, 1180], [1366, 768]]) {
-    await p.setViewportSize({ width: w, height: h });
-    await p.waitForTimeout(120);
-    const achados = await p.evaluate(() => {
-      const r = [];
-      if (document.documentElement.scrollWidth > innerWidth + 1) r.push('rolagem lateral');
-      for (const e of document.querySelectorAll('button,a,input,[role=button],[role=link],[role=radio],[role=switch]')) {
-        const b = e.getBoundingClientRect();
-        if (!b.width || e.closest('[aria-hidden=true]')) continue;
-        if (b.right > innerWidth + 1 || b.left < -1) r.push(`cortado: ${e.ariaLabel || e.textContent}`);
-        if (b.height < 43.5 || b.width < 43.5) r.push(`toque ${Math.round(b.width)}x${Math.round(b.height)}: ${e.ariaLabel || e.textContent}`);
-      }
-      return r;
-    });
-    achados.forEach((a) => problemas.push(`${nome} ${w}px: ${a}`));
-    if (FOTOS && w !== 820) await p.screenshot({ path: `${FOTOS}/${nome}-${w}.png` });
-  }
-  await p.setViewportSize(antes);
-}
-
-const botao = (p, nome, exact = true) => p.getByRole('button', { name: nome, exact }).filter({ visible: true }).last();
-const campo = (p, nome) => p.getByLabel(nome, { exact: true }).filter({ visible: true }).last();
-const ver = (p, texto) => p.getByText(texto).filter({ visible: true }).first().waitFor();
-
-async function criarConta(p, nome, email) {
-  await campo(p, 'Seu nome').fill(nome);
-  await campo(p, 'E-mail').fill(email);
-  await campo(p, 'Senha').fill('senha-forte-1');
-  const quando = new Date(Date.now() - 1000);
-  await botao(p, 'Criar conta').click();
-  await campo(p, 'Código').fill(await codigo(email, quando));
-  await ver(p, 'Antes de começar');
-}
-async function aceitar(p) {
-  await p.getByRole('switch', { name: /Li e aceito/ }).click();
-  await botao(p, 'Continuar').click();
-}
-const passo = async (nome, f) => {
-  await f();
-  console.log('ok', nome);
-};
+// Acesso, academia, equipe, permissões, central e minha conta. Uso: README, "Testar o fluxo completo".
+const { chromium, fs, SITE, mail, problemas, sql, codigo, abrir, conferir, botao, campo, ver, criarConta, aceitar, passo, fim } = require('./apoio');
 
 (async () => {
-  if (FOTOS) fs.mkdirSync(FOTOS, { recursive: true });
   const navegador = await chromium.launch();
   const dono = await abrir(navegador, 1366, 768);
   const gestor = await abrir(navegador, 390, 844);
   let atual = dono;
   let base = '';
   let link = '';
+  let erro;
   try {
     await passo('entrar: erros e código inválido', async () => {
       await dono.goto(SITE);
@@ -282,12 +202,7 @@ const passo = async (nome, f) => {
       if (sql(`select count(*) from auth.users where email = '${mail('gestor')}'`) !== '0') problemas.push('o login não foi apagado');
     });
   } catch (e) {
-    console.log('PAROU:', e.message.split('\n').slice(0, 4).join(' | '), 'em', atual.url());
-    await atual.screenshot({ path: `${FOTOS || '.'}/falha.png` });
-    process.exitCode = 1;
+    erro = e;
   }
-  await navegador.close();
-  [...new Set(problemas)].forEach((x) => console.log('PROBLEMA', x));
-  if (problemas.length) process.exitCode = 1;
-  else if (!process.exitCode) console.log('fluxo completo, sem problemas');
+  await fim(navegador, erro, atual);
 })();

@@ -47,6 +47,14 @@ insert into t.v (n, txt) values ('cvB', criar_convite(t.id('B'), 'alguem@teste.l
 select definir_permissao_papel(t.id('B'), 'gestor', 'auditoria.ver', false);
 select t.sair();
 insert into vinculo_permissoes select academia_id, id, 'auditoria.ver', true from vinculos where academia_id = t.id('B');
+create function t.aluno(ac text, nome text, nasc date, extra jsonb default '{}', resp jsonb default null) returns uuid language sql as $$
+  select salvar_aluno(t.id(ac), null, jsonb_build_object('nome', nome, 'nascimento', nasc, 'inicio', '2026-01-10',
+    'unidade_id', (select id from unidades where academia_id = t.id(ac) order by criado_em limit 1)) || extra, resp) $$;
+grant execute on function t.aluno(text, text, date, jsonb, jsonb) to authenticated;
+select t.entrar(t.id('donoB'));
+insert into t.v (n, id) values ('alunoB', t.aluno('B', 'Bia Rocha', '2018-05-01', '{}', '{"nome":"Rui Rocha","parentesco":"Pai","cpf":"529.982.247-25","telefone":"(13) 99999-0000"}'));
+select anotar_aluno(t.id('alunoB'), 'Nota da B');
+select t.sair();
 
 -- ------------------------------------------------------------ isolamento, tabela por tabela
 select is_empty($$ select c.relname from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r' and not (c.relrowsecurity and c.relforcerowsecurity) $$,
@@ -117,6 +125,22 @@ select t.entrar(t.id('donoA'));
 select throws_ok(format($$ select definir_papeis(%L, '{professor}') $$, t.id('vB')), '42501', null, 'não muda função de pessoa da outra academia');
 select throws_ok(format($$ select definir_acesso(%L, false) $$, t.id('vB')), '42501', null, 'não retira acesso na outra academia');
 
+-- Alunos da outra academia, função por função
+select throws_ok(format('select ver_aluno(%L)', t.id('alunoB')), '42501', null, 'não abre ficha da outra academia');
+select throws_ok(format('select listar_alunos(%L)', t.id('B')), '42501', null, 'não lista alunos da outra academia');
+select throws_ok(format($$ select * from buscar_responsaveis(%L, 'rui') $$, t.id('B')), '42501', null, 'não busca responsáveis da outra academia');
+select throws_ok(format($$ select anotar_aluno(%L, 'x') $$, t.id('alunoB')), '42501', null, 'não anota em aluno da outra academia');
+select throws_ok(format($$ select mudar_situacao_aluno(%L, 'inativo') $$, t.id('alunoB')), '42501', null, 'não inativa aluno da outra academia');
+select throws_ok(format($$ select salvar_responsavel(%L, null, '{"nome":"Xis","parentesco":"Pai"}') $$, t.id('alunoB')), '42501', null, 'não inclui responsável na outra academia');
+select throws_ok(format($$ select salvar_aluno(%L, %L, jsonb_build_object('nome','Xis','nascimento','2000-01-01','inicio','2026-01-01','unidade_id',(select id from unidades limit 1))) $$, t.id('A'), t.id('alunoB')), 'P0001', null, 'não altera aluno de outra academia passando a própria');
+select t.sair();
+insert into t.v (n, id) select 'respB', responsavel_id from responsabilidades where aluno_id = t.id('alunoB');
+insert into t.v (n, id) select 'notaB', id from aluno_observacoes where aluno_id = t.id('alunoB');
+select t.entrar(t.id('donoA'));
+select throws_ok(format('select remover_responsavel(%L, %L)', t.id('alunoB'), t.id('respB')), '42501', null, 'não remove responsável da outra academia');
+select throws_ok(format('select apagar_anotacao(%L)', t.id('notaB')), '42501', null, 'não apaga anotação da outra academia');
+select throws_ok(format($$ select t.aluno('A', 'Criança', '2018-01-01', '{}', jsonb_build_object('id', %L, 'parentesco', 'Pai')) $$, t.id('respB')), 'P0001', 'Responsável não encontrado.', 'não usa responsável da outra academia');
+
 -- Sem login
 select t.sair();
 select set_config('role', 'anon', true);
@@ -157,8 +181,8 @@ begin
   return r;
 end $$;
 grant execute on function t.permissoes_de(text) to authenticated;
-select is(t.permissoes_de('donoA'), '{academia.editar,auditoria.ver,equipe.gerenciar,permissoes.gerenciar,unidades.gerenciar}', 'dono tem tudo');
-select is(t.permissoes_de('gestorA'), '{academia.editar,auditoria.ver,equipe.gerenciar,unidades.gerenciar}', 'gestor começa sem alterar permissões');
+select is(t.permissoes_de('donoA'), '{academia.editar,alunos.contato,alunos.editar,alunos.situacao,alunos.ver,auditoria.ver,equipe.gerenciar,permissoes.gerenciar,unidades.gerenciar}', 'dono tem tudo');
+select is(t.permissoes_de('gestorA'), '{academia.editar,alunos.contato,alunos.editar,alunos.situacao,alunos.ver,auditoria.ver,equipe.gerenciar,unidades.gerenciar}', 'gestor começa sem alterar permissões');
 select is(t.permissoes_de('profA'), '{}', 'professor começa sem administração');
 
 select t.entrar(t.id('profA'));
@@ -197,6 +221,57 @@ select definir_permissao_papel(t.id('A'), 'gestor', 'permissoes.gerenciar', true
 select t.entrar(t.id('gestorA'));
 select throws_ok(format($$ select definir_permissao_papel(%L, 'gestor', 'auditoria.ver', false) $$, t.id('A')), '42501', null, 'gestor com permissões ainda não altera o próprio papel');
 select throws_ok(format($$ select definir_permissao_pessoa(%L, 'academia.editar', true) $$, t.id('vgestorA')), '42501', null, 'gestor não altera a própria exceção');
+
+-- ------------------------------------------------------------ alunos
+select t.entrar(t.id('donoA'));
+select throws_ok($$ select t.aluno('A', 'Caio Lima', '2017-03-02') $$, 'P0001', 'Aluno menor de 18 anos precisa de um responsável.', 'menor exige responsável');
+insert into t.v (n, id) values ('caio', t.aluno('A', 'Caio Lima', '2017-03-02', '{}', '{"nome":"Márcia Lima","parentesco":"Mãe","cpf":"52998224725","financeiro":true}'));
+select pass('o mesmo CPF pode existir em academias diferentes');
+insert into t.v (n, id) select 'marcia', id from buscar_responsaveis(t.id('A'), 'marcia');
+insert into t.v (n, id) values ('lia', t.aluno('A', 'Lia Lima', '2019-03-02', '{}', jsonb_build_object('id', t.id('marcia'), 'parentesco', 'Mãe')));
+select is((select detalhe from buscar_responsaveis(t.id('A'), 'MARCIA')), 'Responsável por Caio Lima, Lia Lima', 'irmãos dividem a mesma responsável');
+select throws_ok($$ select t.aluno('A', 'caio lima', '2017-03-02', '{}', '{"nome":"Outra","parentesco":"Tia"}') $$, 'P0001', 'Já existe um aluno com este nome e data de nascimento.', 'evita cadastro repetido');
+select throws_ok($$ select t.aluno('A', 'Davi Sá', '1990-01-01', '{"cpf":"11111111111"}') $$, 'P0001', 'CPF inválido. Confira os números.', 'CPF inválido é recusado no servidor');
+select throws_ok($$ select t.aluno('A', 'Davi Sá', '1990-01-01', '{"cpf":"52998224725"}') $$, 'P0001', 'Este CPF já está cadastrado nesta academia.', 'CPF não se repete na academia');
+select throws_ok($$ select t.aluno('A', 'Davi Sá', '2090-01-01') $$, 'P0001', null, 'nascimento no futuro é recusado');
+insert into t.v (n, id) values ('davi', t.aluno('A', 'Davi Sá', '1990-01-01', '{"cpf":"111.444.777-35","telefone":"(81) 98888-7777"}'));
+select is((ver_aluno(t.id('davi')) ->> 'matricula')::int, 3, 'matrícula segue a ordem, sem falhas dos cadastros recusados');
+select is(ver_aluno(t.id('davi')) -> 'privado' ->> 'telefone', '81988887777', 'telefone é guardado só com números');
+select throws_ok(format('select remover_responsavel(%L, %L)', t.id('caio'), t.id('marcia')), 'P0001', null, 'menor não fica sem responsável');
+select throws_ok(format($$ select salvar_responsavel(%L, %L, '{"parentesco":"Irmã"}') $$, t.id('davi'), t.id('lia')), 'P0001', 'O responsável precisa ser maior de idade.', 'menor não é responsável');
+insert into t.v (n, id) values ('tio', salvar_responsavel(t.id('caio'), null, '{"nome":"Tio Zé","parentesco":"Tio"}'));
+select remover_responsavel(t.id('caio'), t.id('tio'));
+select is((select count(*)::int from buscar_responsaveis(t.id('A'), 'tio ze')), 0, 'responsável sem dependente não fica guardado');
+select is(jsonb_array_length(listar_alunos(t.id('A'), 'MÁRCIA') -> 'alunos'), 2, 'busca por responsável, sem acento nem maiúscula');
+select mudar_situacao_aluno(t.id('davi'), 'trancado', 'Viagem');
+select mudar_situacao_aluno(t.id('davi'), 'trancado', 'Repetido');
+select is(jsonb_array_length(ver_aluno(t.id('davi')) -> 'situacoes'), 2, 'repetir a situação não duplica o histórico');
+select is(listar_alunos(t.id('A')) -> 'contagem', '{"ativo":2,"trancado":1,"inativo":0}'::jsonb, 'contagem por situação');
+
+select definir_papeis(t.id('vprofA'), '{recepcao}');
+select t.entrar(t.id('profA'));
+select is(listar_alunos(t.id('A'), 'davi') -> 'alunos' -> 0 ->> 'nome', 'Davi Sá', 'recepção encontra o aluno');
+select throws_ok(format($$ select mudar_situacao_aluno(%L, 'inativo') $$, t.id('davi')), '42501', null, 'recepção não inativa por padrão');
+select t.entrar(t.id('donoA'));
+select definir_papeis(t.id('vprofA'), '{professor}');
+
+-- Permissões: professor nada; gestor com contato bloqueado não vê nem apaga o CPF
+select t.entrar(t.id('profA'));
+select throws_ok(format('select listar_alunos(%L)', t.id('A')), '42501', null, 'professor não lista todos os alunos por padrão');
+select throws_ok(format('select ver_aluno(%L)', t.id('davi')), '42501', null, 'professor não abre a ficha por padrão');
+select is((select count(*)::int from unidades), 1, 'professor continua com o acesso básico');
+select t.entrar(t.id('donoA'));
+select definir_permissao_papel(t.id('A'), 'gestor', 'alunos.contato', false);
+select t.entrar(t.id('gestorA'));
+select is(ver_aluno(t.id('davi')) -> 'privado', 'null'::jsonb, 'sem permissão, o contato não sai do servidor');
+select salvar_aluno(t.id('A'), t.id('davi'), jsonb_build_object('nome', 'Davi Sá Neto', 'nascimento', '1990-01-01', 'inicio', '2026-01-10', 'cpf', '', 'unidade_id', (select id from unidades limit 1)));
+select anotar_aluno(t.id('davi'), 'Nota do gestor');
+select t.entrar(t.id('donoA'));
+select is(ver_aluno(t.id('davi')) -> 'privado' ->> 'cpf', '11144477735', 'quem não vê o contato não consegue apagá-lo');
+select is(ver_aluno(t.id('davi')) ->> 'nome', 'Davi Sá Neto', 'mas a edição permitida foi gravada');
+select ok((select string_agg(coalesce(depois::text, '') || coalesce(antes::text, ''), '') from auditoria where tabela in ('pessoas', 'pessoa_privado', 'alunos', 'responsabilidades')) !~ '(11144477735|52998224725|88887777|Davi)', 'o histórico de alunos não guarda dado pessoal');
+select ok(exists (select 1 from ver_auditoria(t.id('A')) where tabela = 'alunos' and alvo = 'Davi Sá Neto' and depois ->> 'situacao' = 'trancado'), 'mudança de situação fica no histórico');
+select throws_ok('select cpf from pessoa_privado', '42501', null, 'nem o dono lê a tabela de dados pessoais direto');
 
 -- ------------------------------------------------------------ último dono
 select t.sair();

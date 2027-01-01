@@ -73,7 +73,7 @@ erDiagram
 | Tabela | Guarda | Observações |
 |---|---|---|
 | `pessoas` | nome, nome social, nascimento, foto | `conta_id` opcional |
-| `pessoa_dados_privados` | CPF, telefone, e-mail, endereço, contato de emergência | acesso com permissão própria; CPF único por academia |
+| `pessoa_privado` | CPF, telefone, e-mail, endereço, contato de emergência | lido só por função do servidor, com permissão própria; CPF único por academia |
 | `alunos` | matrícula, unidade, situação (ativo, trancado, inativo), início | 1 para 1 com pessoa |
 | `aluno_situacoes` | histórico de trancamento e saída, com motivo | base do cálculo de evasão |
 | `responsabilidades` | responsável + aluno, parentesco, financeiro?, pode ver saúde? | vários responsáveis por aluno |

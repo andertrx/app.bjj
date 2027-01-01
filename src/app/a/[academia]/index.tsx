@@ -3,10 +3,11 @@ import { View } from 'react-native';
 
 import { useAcademia } from '@/dados/Academia';
 import { listarPapeis, useAcesso } from '@/dados/acesso';
+import { useAlunos } from '@/dados/alunos';
 import { useEquipe, useUnidades } from '@/dados/consultas';
 import { useTema } from '@/tema/Tema';
 import { espaco, raio } from '@/tema/tokens';
-import { Cartao, Item, Progresso } from '@/ui/Basicos';
+import { Cartao, Indicador, Item, Progresso } from '@/ui/Basicos';
 import { Consulta } from '@/ui/Consulta';
 import { Check, MapPin } from '@/ui/icones';
 import { Pagina, Secao } from '@/ui/Pagina';
@@ -54,20 +55,30 @@ export default function InicioAcademia() {
   const { data: acesso } = useAcesso();
   const unidades = useUnidades(academia.id);
   const equipe = useEquipe(academia.id, pode('equipe.gerenciar'));
+  const alunos = useAlunos(academia.id, {}, pode('alunos.ver'));
+  const router = useRouter();
+  const contagem = alunos.data?.pages[0].contagem;
   const base = `/a/${academia.id}`;
 
-  const pronto = unidades.data && (equipe.data || !pode('equipe.gerenciar'));
+  const pronto = unidades.data && (equipe.data || !pode('equipe.gerenciar')) && (contagem || !pode('alunos.ver'));
   const passos: Passo[] = pronto
     ? [
         ...(pode('academia.editar') ? [{ titulo: 'Colocar a logo', detalhe: 'Ela aparece para a equipe e nos convites', feito: academia.logo !== null, href: `${base}/ajustes/identidade` }] : []),
         ...(pode('unidades.gerenciar') ? [{ titulo: 'Informar o endereço', detalhe: 'Para todos saberem onde é o treino', feito: unidades.data.some((u) => u.endereco), href: `${base}/ajustes/unidades` }] : []),
         ...(pode('equipe.gerenciar') ? [{ titulo: 'Convidar a equipe', detalhe: 'Professores, recepção e gestores', feito: (equipe.data?.pessoas.length ?? 0) > 1 || (equipe.data?.convites.length ?? 0) > 0, href: `${base}/equipe` }] : []),
+        ...(pode('alunos.editar') && contagem ? [{ titulo: 'Cadastrar o primeiro aluno', detalhe: 'Com o responsável, se for menor de idade', feito: contagem.ativo + contagem.trancado + contagem.inativo > 0, href: `${base}/alunos/novo` }] : []),
       ]
     : [];
 
   return (
     <Pagina titulo={`Olá, ${acesso?.conta.nome.split(' ')[0] ?? ''}`} texto={`${academia.nome}. Sua função: ${listarPapeis(academia.papeis)}.`}>
       <PrimeirosPassos passos={passos} />
+      {contagem && (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.sm }}>
+          <Indicador titulo="Alunos ativos" valor={`${contagem.ativo}`} aoTocar={() => router.push(`${base}/alunos` as Href)} />
+          <Indicador titulo="Trancados" valor={`${contagem.trancado}`} aoTocar={() => router.push(`${base}/alunos?situacao=trancado` as Href)} />
+        </View>
+      )}
       <Secao titulo="Unidades">
         <Cartao semPreenchimento>
           <Consulta consulta={unidades} linhas={1}>
