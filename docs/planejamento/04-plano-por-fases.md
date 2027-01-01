@@ -22,6 +22,8 @@ Pagamento, e-mail e WhatsApp ficam atrás de uma interface própria, para trocar
 **Etapa 1.2:** login, cadastro de academia, central, convites, unidades, papéis, permissões, auditoria, configurações de identidade, minha conta, exclusão de conta e consentimentos.
 
 - *Cuidado:* se a cor escolhida pela academia não tiver contraste suficiente, o sistema ajusta o tom do texto e avisa.
+- *Situação:* construída e testada no ambiente local. Falta ligar ao projeto Supabase definitivo, configurar o envio de e-mails e testar em aparelhos Android e iPhone.
+- *Ajuste:* os formulários desta etapa são curtos e dispensaram React Hook Form e Zod, que entram com a matrícula, na fase 2.
 - *Pronto quando:* duas academias convivem, cada perfil entra na sua área, o dono altera uma permissão e o efeito é imediato, e o teste de isolamento passa.
 
 ## Fase 2 — Alunos e agenda

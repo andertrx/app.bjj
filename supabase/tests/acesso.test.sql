@@ -1,0 +1,260 @@
+-- Isolamento entre academias, permissões, travas e auditoria. Roda numa transação e desfaz tudo.
+begin;
+create extension if not exists pgtap with schema extensions;
+set local search_path = public, extensions;
+select no_plan();
+
+create schema t;
+grant usage on schema t to authenticated, anon;
+create function t.entrar(u uuid) returns void language plpgsql as $$
+begin
+  perform set_config('role', 'authenticated', true);
+  perform set_config('request.jwt.claims', json_build_object('sub', u, 'role', 'authenticated')::text, true);
+end $$;
+create function t.sair() returns void language plpgsql as $$
+begin
+  perform set_config('role', 'postgres', true);
+  perform set_config('request.jwt.claims', '', true);
+end $$;
+grant execute on all functions in schema t to authenticated, anon;
+
+create table t.p (n text primary key, id uuid default gen_random_uuid());
+create table t.v (n text primary key, id uuid, txt text);
+grant select on t.p to authenticated, anon;
+grant select, insert on t.v to authenticated;
+create function t.id(x text) returns uuid language sql stable as $$ select id from t.p where n = x union all select id from t.v where n = x $$;
+grant execute on function t.id(text) to authenticated, anon;
+
+insert into t.p (n) values ('donoA'), ('donoB'), ('gestorA'), ('profA'), ('admin'), ('novo');
+insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data, aud, role)
+  select id, lower(n) || '@teste.local', now(), jsonb_build_object('nome', n), 'authenticated', 'authenticated' from t.p;
+select is((select count(*)::int from contas where id in (select id from t.p)), 6, 'cada login ganha uma conta');
+insert into administradores_plataforma values (t.id('admin'));
+
+-- ------------------------------------------------------------ termos e criação
+select t.entrar(t.id('donoA'));
+select throws_ok($$ select criar_academia('Academia A', 'Recife', '#22b196', 'Centro') $$, 'P0001', 'Aceite os termos para continuar.', 'sem termos não cria academia');
+select t.sair();
+insert into consentimentos (conta_id, termo_id) select p.id, te.id from t.p, termos te where te.vigente and p.n <> 'novo';
+
+select t.entrar(t.id('donoA'));
+insert into t.v (n, id) values ('A', criar_academia('Academia A', 'Recife', '#22b196', 'Centro'));
+select t.entrar(t.id('donoB'));
+insert into t.v (n, id) values ('B', criar_academia('Academia B', 'Santos', '#3d7be0', 'Praia'));
+
+-- Preenche todas as tabelas da academia B
+insert into t.v (n, txt) values ('cvB', criar_convite(t.id('B'), 'alguem@teste.local', '{professor}'));
+select definir_permissao_papel(t.id('B'), 'gestor', 'auditoria.ver', false);
+select t.sair();
+insert into vinculo_permissoes select academia_id, id, 'auditoria.ver', true from vinculos where academia_id = t.id('B');
+
+-- ------------------------------------------------------------ isolamento, tabela por tabela
+select is_empty($$ select c.relname from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r' and not (c.relrowsecurity and c.relforcerowsecurity) $$,
+  'toda tabela tem proteção por linha ligada e forçada');
+select is_empty($$ select c.relname from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('v', 'm') $$, 'nenhuma visão contorna a proteção');
+select is_empty($$
+  select tablename from pg_tables where schemaname = 'public'
+    and tablename not in ('academias', 'contas', 'administradores_plataforma', 'permissoes', 'permissoes_padrao', 'termos', 'consentimentos')
+    and not exists (select 1 from information_schema.columns c where c.table_schema = 'public' and c.table_name = tablename and c.column_name = 'academia_id')
+$$, 'toda tabela nova tem academia_id ou entra nesta lista de propósito');
+
+create function t.isolamento(quem text, academia uuid) returns setof text language plpgsql as $$
+declare tab text; col text; n int; r int; falhou boolean;
+begin
+  for tab in select tablename from pg_tables where schemaname = 'public' and (tablename = 'academias' or exists (
+      select 1 from information_schema.columns c where c.table_schema = 'public' and c.table_name = tablename and c.column_name = 'academia_id')) order by 1 loop
+    col := case when tab = 'academias' then 'id' else 'academia_id' end;
+    perform t.sair();
+    execute format('select count(*) from public.%I where %I = $1', tab, col) into n using academia;
+    return next ok(n > 0, format('%s tem dados da outra academia para testar', tab));
+    perform t.entrar(t.id(quem));
+
+    begin
+      execute format('select count(*) from public.%I where %I = $1', tab, col) into r using academia;
+    exception when insufficient_privilege then
+      -- Tabela com colunas ocultas: tenta só a coluna da academia.
+      r := 0;
+    end;
+    return next is(r, 0, format('%s não lê %s da outra academia', quem, tab));
+
+    begin
+      execute format('update public.%I set %I = %I where %I = $1', tab, col, col, col) using academia;
+      get diagnostics r = row_count;
+    exception when insufficient_privilege then r := 0; end;
+    return next is(r, 0, format('%s não altera %s da outra academia', quem, tab));
+
+    begin
+      execute format('delete from public.%I where %I = $1', tab, col) using academia;
+      get diagnostics r = row_count;
+    exception when insufficient_privilege then r := 0; end;
+    return next is(r, 0, format('%s não apaga %s da outra academia', quem, tab));
+
+    begin
+      execute format('insert into public.%I (%I) values ($1)', tab, col) using academia;
+      falhou := false;
+    exception when insufficient_privilege then falhou := true; end;
+    return next ok(falhou, format('%s não inclui em %s da outra academia', quem, tab));
+  end loop;
+  perform t.sair();
+end $$;
+select t.isolamento('donoA', t.id('B'));
+select t.isolamento('admin', t.id('B'));
+
+select t.entrar(t.id('donoA'));
+update unidades set nome = 'Invadida' where academia_id = t.id('B');
+update academias set nome = 'Invadida' where id = t.id('B');
+select throws_ok(format($$ insert into unidades (academia_id, nome) values (%L, 'Invadida') $$, t.id('B')), '42501', null, 'não cria unidade na outra academia');
+select throws_ok(format($$ select criar_convite(%L, 'x@teste.local', '{professor}') $$, t.id('B')), '42501', null, 'não convida para a outra academia');
+select throws_ok(format($$ select * from ver_auditoria(%L) $$, t.id('B')), '42501', null, 'não vê o histórico da outra academia');
+select throws_ok(format($$ select definir_permissao_papel(%L, 'gestor', 'auditoria.ver', true) $$, t.id('B')), '42501', null, 'não muda permissão da outra academia');
+select is((select count(*)::int from contas), 1, 'dono vê só contas da própria equipe');
+select is(jsonb_array_length(meu_acesso() -> 'academias'), 1, 'meu_acesso traz só a própria academia');
+select t.sair();
+insert into t.v (n, id) select 'vB', id from vinculos where academia_id = t.id('B');
+select is((select count(*)::int from academias where nome = 'Invadida') + (select count(*)::int from unidades where nome = 'Invadida'), 0, 'nada mudou na academia B');
+select throws_ok(format($$ insert into vinculo_papeis values (%L, %L, 'professor') $$, t.id('A'), t.id('vB')), '23503', null, 'o banco recusa ligar registros de academias diferentes');
+select t.entrar(t.id('donoA'));
+select throws_ok(format($$ select definir_papeis(%L, '{professor}') $$, t.id('vB')), '42501', null, 'não muda função de pessoa da outra academia');
+select throws_ok(format($$ select definir_acesso(%L, false) $$, t.id('vB')), '42501', null, 'não retira acesso na outra academia');
+
+-- Sem login
+select t.sair();
+select set_config('role', 'anon', true);
+select throws_ok('select * from academias', '42501', null, 'sem login não lê academias');
+select throws_ok('select meu_acesso()', '42501', null, 'sem login não chama funções');
+select is(ver_convite((select 'codigo-errado')), null, 'código errado não revela nada');
+select t.sair();
+
+-- Arquivos
+select ok(privado.academia_do_arquivo('../x/y') is null and privado.academia_do_arquivo('abc') is null, 'pasta inválida de arquivo é ignorada');
+select t.entrar(t.id('donoA'));
+select lives_ok(format($$ insert into storage.objects (bucket_id, name) values ('marca', %L) $$, t.id('A') || '/logo.png'), 'dono envia a própria logo');
+select throws_ok(format($$ insert into storage.objects (bucket_id, name) values ('marca', %L) $$, t.id('B') || '/logo.png'), '42501', null, 'dono não envia logo para outra academia');
+
+-- ------------------------------------------------------------ convite
+insert into t.v (n, txt) values ('cvG', criar_convite(t.id('A'), 'GestorA@teste.local ', '{gestor}')), ('cvP', criar_convite(t.id('A'), 'profa@teste.local', '{professor}'));
+select throws_ok(format($$ select criar_convite(%L, 'z@teste.local', '{aluno}') $$, t.id('A')), 'P0001', null, 'aluno não entra por convite de equipe');
+select throws_ok('select codigo_hash from convites', '42501', null, 'o código do convite não pode ser lido');
+select t.entrar(t.id('donoB'));
+select throws_like(format($$ select aceitar_convite(%L) $$, (select txt from t.v where n = 'cvG')), '%outro e-mail%', 'convite só vale para o e-mail convidado');
+select t.entrar(t.id('gestorA'));
+select is(aceitar_convite((select txt from t.v where n = 'cvG')), t.id('A'), 'gestor aceita o convite');
+select throws_ok(format($$ select aceitar_convite(%L) $$, (select txt from t.v where n = 'cvG')), 'P0001', null, 'convite não vale duas vezes');
+select t.entrar(t.id('profA'));
+select aceitar_convite((select txt from t.v where n = 'cvP'));
+select t.sair();
+update convites set expira_em = now() - interval '1 minute' where academia_id = t.id('B');
+select is(ver_convite((select txt from t.v where n = 'cvB')), null, 'convite vencido não aparece');
+insert into t.v (n, id) select 'v' || p.n, v.id from vinculos v join t.p p on p.id = v.conta_id where v.academia_id = t.id('A');
+
+-- ------------------------------------------------------------ matriz de permissões
+create function t.permissoes_de(quem text) returns text[] language plpgsql as $$
+declare r text[];
+begin
+  perform t.entrar(t.id(quem));
+  select array(select jsonb_array_elements_text(meu_acesso() -> 'academias' -> 0 -> 'permissoes') order by 1) into r;
+  perform t.sair();
+  return r;
+end $$;
+grant execute on function t.permissoes_de(text) to authenticated;
+select is(t.permissoes_de('donoA'), '{academia.editar,auditoria.ver,equipe.gerenciar,permissoes.gerenciar,unidades.gerenciar}', 'dono tem tudo');
+select is(t.permissoes_de('gestorA'), '{academia.editar,auditoria.ver,equipe.gerenciar,unidades.gerenciar}', 'gestor começa sem alterar permissões');
+select is(t.permissoes_de('profA'), '{}', 'professor começa sem administração');
+
+select t.entrar(t.id('profA'));
+update academias set nome = 'Do professor' where id = t.id('A');
+select is((select nome from academias), 'Academia A', 'professor não edita a academia');
+select is((select count(*)::int from contas), 1, 'professor não lê dados da equipe');
+select is((select count(*)::int from auditoria), 0, 'professor não lê o histórico');
+select throws_ok(format($$ select definir_papeis(%L, '{dono}') $$, t.id('vprofA')), '42501', null, 'professor não se promove');
+
+select t.entrar(t.id('gestorA'));
+update academias set cidade = 'Olinda' where id = t.id('A');
+select is((select cidade from academias), 'Olinda', 'gestor edita a academia');
+select throws_ok(format($$ update academias set situacao = 'suspensa' where id = %L $$, t.id('A')), '42501', null, 'ninguém muda a situação direto');
+select throws_ok(format($$ select definir_papeis(%L, '{dono}') $$, t.id('vgestorA')), '42501', null, 'gestor não se promove');
+select throws_ok(format($$ select definir_papeis(%L, '{dono}') $$, t.id('vprofA')), '42501', null, 'gestor não cria dono');
+select throws_ok(format($$ select definir_acesso(%L, false) $$, t.id('vdonoA')), '42501', null, 'gestor não retira o dono');
+select throws_ok(format($$ select criar_convite(%L, 'z@teste.local', '{dono}') $$, t.id('A')), '42501', null, 'gestor não convida dono');
+select throws_ok(format($$ select definir_permissao_papel(%L, 'gestor', 'permissoes.gerenciar', true) $$, t.id('A')), '42501', null, 'gestor não se dá permissão');
+select lives_ok(format($$ select definir_papeis(%L, '{professor,recepcao}') $$, t.id('vprofA')), 'gestor muda função de professor');
+
+-- Efeito imediato e prioridade da exceção
+select t.entrar(t.id('donoA'));
+select definir_permissao_papel(t.id('A'), 'gestor', 'academia.editar', false);
+select ok(not ('academia.editar' = any (t.permissoes_de('gestorA'))), 'retirar do papel vale na hora');
+select t.entrar(t.id('donoA'));
+select definir_permissao_pessoa(t.id('vgestorA'), 'academia.editar', true);
+select ok('academia.editar' = any (t.permissoes_de('gestorA')), 'exceção da pessoa concede');
+select t.entrar(t.id('donoA'));
+select definir_permissao_papel(t.id('A'), 'gestor', 'academia.editar', true);
+select definir_permissao_pessoa(t.id('vgestorA'), 'academia.editar', false);
+select ok(not ('academia.editar' = any (t.permissoes_de('gestorA'))), 'exceção da pessoa retira, mesmo com o papel liberado');
+select t.entrar(t.id('donoA'));
+select throws_ok(format($$ select definir_permissao_papel(%L, 'professor', 'equipe.gerenciar', true) $$, t.id('A')), 'P0001', null, 'permissão fora do papel não pode ser ligada');
+select throws_ok(format($$ select definir_permissao_papel(%L, 'dono', 'equipe.gerenciar', false) $$, t.id('A')), 'P0001', null, 'permissão do dono é fixa');
+select definir_permissao_papel(t.id('A'), 'gestor', 'permissoes.gerenciar', true);
+select t.entrar(t.id('gestorA'));
+select throws_ok(format($$ select definir_permissao_papel(%L, 'gestor', 'auditoria.ver', false) $$, t.id('A')), '42501', null, 'gestor com permissões ainda não altera o próprio papel');
+select throws_ok(format($$ select definir_permissao_pessoa(%L, 'academia.editar', true) $$, t.id('vgestorA')), '42501', null, 'gestor não altera a própria exceção');
+
+-- ------------------------------------------------------------ último dono
+select t.sair();
+create function t.testar_dono(cmd text) returns text language plpgsql as $$
+begin
+  execute cmd;
+  set constraints all immediate;
+  return 'passou';
+exception when raise_exception then
+  return sqlerrm;
+end $$;
+grant execute on function t.testar_dono(text) to authenticated;
+select t.entrar(t.id('donoA'));
+select is(t.testar_dono(format($$ select definir_papeis(%L, '{gestor}') $$, t.id('vdonoA'))), 'A academia precisa ter ao menos um dono.', 'o último dono não deixa de ser dono');
+set constraints all deferred;
+select throws_ok('select excluir_minha_conta()', 'P0001', null, 'dono único não exclui a conta sem confirmar o encerramento');
+
+-- ------------------------------------------------------------ retirar acesso
+select definir_acesso(t.id('vprofA'), false);
+select t.entrar(t.id('profA'));
+select is((select count(*)::int from academias), 0, 'quem perde o acesso deixa de ver a academia na hora');
+select t.sair();
+
+-- ------------------------------------------------------------ auditoria
+select t.entrar(t.id('donoA'));
+select ok((select count(*) from ver_auditoria(t.id('A'))) > 8, 'mudanças ficam registradas');
+select ok(exists (select 1 from ver_auditoria(t.id('A')) where quem = 'gestorA' and tabela = 'academias' and antes ->> 'cidade' = 'Recife' and depois ->> 'cidade' = 'Olinda'), 'registra quem mudou, antes e depois');
+select ok(not exists (select 1 from ver_auditoria(t.id('A')) where coalesce(antes::text, '') || coalesce(depois::text, '') || coalesce(alvo, '') ~ '(codigo_hash|profa@)'), 'histórico não guarda código nem e-mail completo');
+select t.sair();
+select throws_ok('update auditoria set acao = null', '42501', null, 'histórico não pode ser alterado');
+select throws_ok('delete from auditoria', '42501', null, 'histórico não pode ser apagado');
+
+-- ------------------------------------------------------------ central
+select t.entrar(t.id('donoA'));
+select throws_ok('select * from central_academias()', '42501', null, 'dono não abre a central');
+select throws_ok(format('select central_mudar_situacao(%L, true)', t.id('B')), '42501', null, 'dono não suspende academias');
+select t.entrar(t.id('admin'));
+select ok((select count(*) from central_academias()) >= 2, 'administrador vê a lista de academias');
+select is((select count(*)::int from contas), 1, 'administrador não lê contas das academias');
+select central_mudar_situacao(t.id('A'), true);
+select t.entrar(t.id('donoA'));
+select is((select count(*)::int from unidades), 0, 'academia suspensa fica inacessível');
+select is(meu_acesso() -> 'academias' -> 0 ->> 'situacao', 'suspensa', 'o dono entende que está suspensa');
+select throws_ok(format($$ select criar_convite(%L, 'z@teste.local', '{professor}') $$, t.id('A')), '42501', null, 'academia suspensa não opera');
+select t.entrar(t.id('admin'));
+select central_mudar_situacao(t.id('A'), false);
+
+-- ------------------------------------------------------------ LGPD
+select t.entrar(t.id('gestorA'));
+select is(exportar_meus_dados() -> 'conta' ->> 'email', 'gestora@teste.local', 'exporta os próprios dados');
+select lives_ok('select excluir_minha_conta()', 'gestor exclui a conta');
+select t.entrar(t.id('donoA'));
+select ok(exists (select 1 from ver_auditoria(t.id('A')) where quem = 'Conta excluída'), 'o histórico fica, sem o nome');
+select lives_ok(format('select excluir_minha_conta(array[%L]::uuid[])', t.id('A')), 'dono único exclui confirmando o encerramento');
+set constraints all immediate;
+select t.sair();
+select is((select situacao::text from academias where id = t.id('A')), 'encerrada', 'a academia foi encerrada');
+select is((select count(*)::int from auth.users where id in (t.id('donoA'), t.id('gestorA'))), 0, 'os logins foram apagados');
+
+select * from finish();
+rollback;

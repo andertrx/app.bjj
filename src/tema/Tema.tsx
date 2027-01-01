@@ -68,6 +68,12 @@ export function TemaProvider({ children }: { children: ReactNode }) {
   );
 }
 
+/** Aplica a cor da academia a tudo que está dentro. */
+export function TemaAcademia({ cor, children }: { cor: string; children: ReactNode }) {
+  const tema = useTema();
+  return <TemaContexto value={{ ...tema, cores: criarCores(tema.temaAtual, cor) }}>{children}</TemaContexto>;
+}
+
 export function useTema(): Contexto {
   const c = use(TemaContexto);
   if (!c) throw new Error('useTema precisa estar dentro de TemaProvider');

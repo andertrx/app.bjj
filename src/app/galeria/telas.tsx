@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { Aluno } from '@/galeria/Aluno';
 import { Dono } from '@/galeria/Dono';
-import { Pagina } from '@/galeria/Pagina';
+import { Pagina } from '@/ui/Pagina';
 import { Professor } from '@/galeria/Professor';
 import { Selo } from '@/ui/Basicos';
 import { Segmentado } from '@/ui/Selecao';

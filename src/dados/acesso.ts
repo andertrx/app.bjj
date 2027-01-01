@@ -1,0 +1,59 @@
+import { useQuery } from '@tanstack/react-query';
+
+import { useSessao } from './Sessao';
+import { chamar, supabase } from './supabase';
+
+export type Papel = 'dono' | 'gestor' | 'recepcao' | 'professor' | 'aluno' | 'responsavel';
+export type Permissao = 'academia.editar' | 'unidades.gerenciar' | 'equipe.gerenciar' | 'permissoes.gerenciar' | 'auditoria.ver';
+export type Situacao = 'ativa' | 'suspensa' | 'encerrada';
+
+export const nomePapel: Record<Papel, string> = {
+  dono: 'Dono',
+  gestor: 'Gestor',
+  recepcao: 'Recepção',
+  professor: 'Professor',
+  aluno: 'Aluno',
+  responsavel: 'Responsável',
+};
+export const descricaoPapel: Partial<Record<Papel, string>> = {
+  dono: 'Acesso a tudo, sempre',
+  gestor: 'Cuida da academia, conforme as permissões',
+  recepcao: 'Matrícula, presença e cobrança',
+  professor: 'Turmas, chamada e graduação',
+};
+export const listarPapeis = (p: Papel[]) => p.map((x) => nomePapel[x]).join(', ');
+
+export type AcademiaAcesso = {
+  id: string;
+  nome: string;
+  cidade: string;
+  cor: string;
+  logo: string | null;
+  situacao: Situacao;
+  vinculo_id: string;
+  papeis: Papel[];
+  permissoes: Permissao[];
+};
+export type Acesso = { conta: { id: string; nome: string; email: string }; admin: boolean; termos_em_dia: boolean; academias: AcademiaAcesso[] };
+
+/** Quem sou, onde entro e o que posso. A tela usa para mostrar; quem protege é o servidor. */
+export function useAcesso() {
+  const { usuario } = useSessao();
+  return useQuery({
+    queryKey: ['acesso', usuario],
+    enabled: Boolean(usuario),
+    queryFn: async () => {
+      try {
+        return await chamar<Acesso>('meu_acesso');
+      } catch (e) {
+        // Login guardado no aparelho, mas a conta não existe mais.
+        if ((e as { code?: string }).code === '42501') await supabase.auth.signOut({ scope: 'local' });
+        throw e;
+      }
+    },
+  });
+}
+
+export function urlLogo(caminho: string | null): string | null {
+  return caminho ? supabase.storage.from('marca').getPublicUrl(caminho).data.publicUrl : null;
+}

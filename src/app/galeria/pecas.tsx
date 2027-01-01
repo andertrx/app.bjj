@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { alunos } from '@/galeria/demonstracao';
-import { Pagina, Secao } from '@/galeria/Pagina';
+import { Pagina, Secao } from '@/ui/Pagina';
 import { espaco } from '@/tema/tokens';
 import { Avatar, Cartao, Item, Selo } from '@/ui/Basicos';
 import { Botao } from '@/ui/Botao';
