@@ -5,16 +5,18 @@ import { View } from 'react-native';
 import { useAcademia } from '@/dados/Academia';
 import { nomeForma, reais, useCobrancas, useResumo, type GrupoCobranca } from '@/dados/financeiro';
 import { mensagemDoErro } from '@/dados/erros';
-import { hojeIso, nomeDoMes, somarMeses } from '@/dados/validar';
+import { hojeIso } from '@/dados/validar';
+import { EscolherMes } from '@/telas/EscolherMes';
 import { Linha } from '@/telas/Linha';
 import { LinhaCobranca } from '@/telas/LinhaCobranca';
+import { useTema } from '@/tema/Tema';
 import { espaco } from '@/tema/tokens';
 import { Cartao, Indicador, Item } from '@/ui/Basicos';
-import { Botao, BotaoIcone } from '@/ui/Botao';
+import { Botao } from '@/ui/Botao';
 import { Campo } from '@/ui/Campo';
 import { Consulta } from '@/ui/Consulta';
 import { CarregandoLista, Mensagem, SemPermissao } from '@/ui/Estados';
-import { ChevronLeft, ChevronRight, Wallet } from '@/ui/icones';
+import { BanknoteArrowDown, ChartColumn, TrendingUp, Wallet, type Icone } from '@/ui/icones';
 import { Pagina, Secao } from '@/ui/Pagina';
 import { Filtro } from '@/ui/Selecao';
 import { Texto } from '@/ui/Texto';
@@ -28,6 +30,26 @@ const grupos: { valor: GrupoCobranca; titulo: string; vazio: string }[] = [
   { valor: 'canceladas', titulo: 'Canceladas', vazio: 'Nenhuma cobrança cancelada.' },
 ];
 
+function Atalhos() {
+  const router = useRouter();
+  const { cores } = useTema();
+  const { academia, pode } = useAcademia();
+  const ve = pode('financeiro.ver');
+  const itens: { rota: string; titulo: string; detalhe: string; icone: Icone }[] = [
+    ...(ve || pode('caixa.operar') ? [{ rota: 'caixa', titulo: 'Caixa', detalhe: 'Abrir, conferir e fechar o dinheiro', icone: Wallet }] : []),
+    ...(ve || pode('despesas.gerenciar') ? [{ rota: 'despesas', titulo: 'Despesas', detalhe: 'Contas do mês e as que se repetem', icone: BanknoteArrowDown }] : []),
+    ...(ve ? [{ rota: 'fluxo', titulo: 'Fluxo', detalhe: 'O que entrou, saiu e ainda vence', icone: TrendingUp }, { rota: 'relatorio', titulo: 'Relatório do mês', detalhe: 'Comparação, PDF e planilha', icone: ChartColumn }] : []),
+  ];
+  if (itens.length === 0) return null;
+  return (
+    <Cartao semPreenchimento>
+      {itens.map((o, i) => (
+        <Item key={o.rota} titulo={o.titulo} detalhe={o.detalhe} inicio={<o.icone size={24} color={cores.destaqueTexto} />} aoTocar={() => router.push(`/a/${academia.id}/financeiro/${o.rota}` as Href)} ultimo={i === itens.length - 1} />
+      ))}
+    </Cartao>
+  );
+}
+
 function Resumo({ aoFiltrar }: { aoFiltrar: (g: GrupoCobranca) => void }) {
   const router = useRouter();
   const { academia, pode } = useAcademia();
@@ -36,13 +58,7 @@ function Resumo({ aoFiltrar }: { aoFiltrar: (g: GrupoCobranca) => void }) {
   const consulta = useResumo(academia.id, mes);
   return (
     <>
-      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <BotaoIcone icone={ChevronLeft} rotulo="Mês anterior" aoTocar={() => setMes(somarMeses(mes, -1))} />
-        <Texto variante="destaque" centro role="status" style={{ flex: 1 }}>
-          {nomeDoMes(mes)}
-        </Texto>
-        <BotaoIcone icone={ChevronRight} rotulo="Próximo mês" aoTocar={() => setMes(somarMeses(mes, 1))} />
-      </View>
+      <EscolherMes mes={mes} aoMudar={setMes} />
       <Consulta consulta={consulta} linhas={2}>
         {(r) => (
           <>
@@ -50,6 +66,8 @@ function Resumo({ aoFiltrar }: { aoFiltrar: (g: GrupoCobranca) => void }) {
               <Indicador titulo="Recebido no mês" valor={reais(r.recebido)} detalhe={r.devolvido > 0 ? `Já sem ${reais(r.devolvido)} devolvidos` : undefined} aoTocar={() => aoFiltrar('pagas')} />
               <Indicador titulo="A vencer no mês" valor={reais(r.a_receber)} detalhe={`${reais(r.previsto)} cobrados com vencimento no mês`} aoTocar={() => aoFiltrar('abertas')} />
               <Indicador titulo="Atrasado, no total" valor={reais(r.atrasado)} detalhe={r.devedores > 0 ? (r.devedores === 1 ? '1 pessoa' : `${r.devedores} pessoas`) : undefined} tom="perigo" aoTocar={() => aoFiltrar('atrasadas')} />
+              <Indicador titulo="Despesas pagas" valor={reais(r.despesas)} detalhe={r.despesas_vencidas > 0 ? `${r.despesas_vencidas === 1 ? '1 vencida' : `${r.despesas_vencidas} vencidas`}` : `${reais(r.despesas_abertas)} a pagar no mês`} tom={r.despesas_vencidas > 0 ? 'perigo' : undefined} aoTocar={() => router.push(`/a/${academia.id}/financeiro/despesas` as Href)} />
+              <Indicador titulo="Resultado do mês" valor={reais(r.recebido - r.despesas)} aoTocar={() => router.push(`/a/${academia.id}/financeiro/relatorio` as Href)} />
             </View>
             {r.formas.length > 0 && (
               <Cartao>
@@ -85,6 +103,7 @@ export default function Financeiro() {
   return (
     <Pagina titulo="Financeiro" acao={pode('financeiro.planos') || pode('financeiro.contratos') ? <Botao titulo="Planos" rotulo="Planos e descontos" variante="secundario" aoTocar={() => router.push(`${base}/financeiro/planos` as Href)} /> : undefined}>
       {pode('financeiro.ver') && <Resumo aoFiltrar={trocar} />}
+      <Atalhos />
       {pode('cobrancas.ver') && (
         <Secao titulo="Cobranças" texto="Para criar uma cobrança avulsa, abra a ficha do aluno.">
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.xs }}>

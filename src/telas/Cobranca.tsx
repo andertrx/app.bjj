@@ -4,16 +4,18 @@ import { Platform, Share, View } from 'react-native';
 
 import { useAcademia } from '@/dados/Academia';
 import { abrirComprovante, enviarComprovante, escolherDocumento } from '@/dados/arquivos';
+import { htmlRecibo, useCaixa, type Recibo } from '@/dados/caixa';
 import { aberta, lerDinheiro, mascaraDinheiro, nomeDoMesCurto, nomeForma, quando, reais, total, useCobranca, type Cobranca as Dados, type Forma } from '@/dados/financeiro';
+import { imprimir } from '@/dados/imprimir';
 import { chamar } from '@/dados/supabase';
 import { useAcao } from '@/dados/useAcao';
-import { hojeIso, lerData, mascaraData, mostrarData } from '@/dados/validar';
+import { formatarCnpj, hojeIso, lerData, mascaraData, mostrarData } from '@/dados/validar';
 import { espaco } from '@/tema/tokens';
 import { Cartao, Item, Selo } from '@/ui/Basicos';
 import { Botao } from '@/ui/Botao';
 import { Campo } from '@/ui/Campo';
 import { Consulta } from '@/ui/Consulta';
-import { Copy, FileUp } from '@/ui/icones';
+import { Copy, FileUp, Printer } from '@/ui/icones';
 import { Pagina, Secao } from '@/ui/Pagina';
 import { Filtro, Interruptor, Segmentado } from '@/ui/Selecao';
 import { Folha, useAviso } from '@/ui/Sobreposicao';
@@ -40,6 +42,8 @@ function Receber({ c, aprovar, aoFechar }: { c: Dados; aprovar: boolean; aoFecha
   const [dispensar, setDispensar] = useState(false);
   const [nota, setNota] = useState('');
   const [erro, setErro] = useState<string>();
+  const { academia, pode } = useAcademia();
+  const caixa = useCaixa(academia.id, pode('caixa.operar') || pode('financeiro.ver'));
   const encargos = c.multa + c.juros;
   const em = lerData(data);
   const mudouData = em !== null && em !== hojeIso() && encargos > 0;
@@ -71,6 +75,7 @@ function Receber({ c, aprovar, aoFechar }: { c: Dados; aprovar: boolean; aoFecha
       )}
       <Campo rotulo="Data do pagamento" valor={data} aoMudar={(v) => setData(mascaraData(v))} inputMode="numeric" placeholder="dd/mm/aaaa" />
       {encargos > 0 && <Interruptor titulo="Dispensar multa e juros" descricao={`${reais(encargos)} se o pagamento for hoje`} ligado={dispensar} aoMudar={setDispensar} />}
+      {!aprovar && forma === 'dinheiro' && caixa.data && <Texto cor="textoSuave">{!caixa.data.aberto ? 'Você não tem caixa aberto. O pagamento vale, mas não entra na conferência da gaveta.' : em === hojeIso() ? 'Entra no seu caixa.' : 'Com data de outro dia, não entra no seu caixa.'}</Texto>}
       {!aprovar && <Campo rotulo="Observação (opcional)" valor={nota} aoMudar={setNota} maxLength={300} />}
       <Texto variante="destaque">{dispensar || encargos === 0 ? `Entra ${reais(c.valor)}` : mudouData ? 'Multa e juros são calculados pela data do pagamento' : `Entra ${reais(total(c))}`}</Texto>
       <Erro texto={erro} />
@@ -110,7 +115,11 @@ function Estornar({ c, aoFechar }: { c: Dados; aoFechar: () => void }) {
   const [tipo, setTipo] = useState<'devolucao' | 'engano'>('devolucao');
   const [valor, setValor] = useState(mascaraDinheiro(`${resta}`));
   const [motivo, setMotivo] = useState('');
+  const [doCaixa, setDoCaixa] = useState(false);
   const [erro, setErro] = useState<string>();
+  const { academia, pode } = useAcademia();
+  const caixa = useCaixa(academia.id, pode('caixa.operar'));
+  const temCaixa = tipo === 'devolucao' && Boolean(caixa.data?.aberto);
   return (
     <>
       {!parcial && (
@@ -126,9 +135,10 @@ function Estornar({ c, aoFechar }: { c: Dados; aoFechar: () => void }) {
       )}
       <Texto>{tipo === 'engano' ? 'O pagamento não aconteceu. A cobrança volta a ficar em aberto.' : 'Registre aqui depois de devolver. O sistema não envia dinheiro.'}</Texto>
       {tipo === 'devolucao' && <Campo rotulo="Valor devolvido (R$)" valor={valor} aoMudar={(v) => setValor(mascaraDinheiro(v))} inputMode="numeric" ajuda={`Até ${reais(resta)}.`} />}
+      {temCaixa && <Interruptor titulo="Devolvi em dinheiro, do meu caixa" ligado={doCaixa} aoMudar={setDoCaixa} />}
       <Campo rotulo="Motivo" valor={motivo} aoMudar={setMotivo} maxLength={300} />
       <Erro texto={erro} />
-      <Botao titulo={tipo === 'engano' ? 'Desfazer a baixa' : 'Registrar devolução'} variante="perigo" largo carregando={executando} aoTocar={() => void executar(() => chamar('estornar_cobranca', { p_cobranca: c.id, p_tipo: tipo, p_valor: lerDinheiro(valor), p_motivo: motivo }), { sucesso: tipo === 'engano' ? 'Baixa desfeita.' : 'Devolução registrada.', aoErro: setErro }).then((ok) => ok && aoFechar())} />
+      <Botao titulo={tipo === 'engano' ? 'Desfazer a baixa' : 'Registrar devolução'} variante="perigo" largo carregando={executando} aoTocar={() => void executar(() => chamar('estornar_cobranca', { p_cobranca: c.id, p_tipo: tipo, p_valor: lerDinheiro(valor), p_motivo: motivo, p_do_caixa: temCaixa && doCaixa }), { sucesso: tipo === 'engano' ? 'Baixa desfeita.' : 'Devolução registrada.', aoErro: setErro }).then((ok) => ok && aoFechar())} />
     </>
   );
 }
@@ -269,6 +279,20 @@ function Detalhe({ c }: { c: Dados }) {
                   {e.motivo ? `. ${e.motivo}` : ''}
                 </Texto>
               ))}
+              {p.valor > p.estornos.reduce((n, e) => n + e.valor, 0) && (
+                <Botao
+                  titulo="Recibo"
+                  rotulo="Imprimir ou salvar o recibo"
+                  icone={Printer}
+                  variante="secundario"
+                  aoTocar={() =>
+                    void executar(async () => {
+                      const r = await chamar<Recibo>('ver_recibo', { p_pagamento: p.id });
+                      await imprimir(htmlRecibo(r, r.cnpj && formatarCnpj(r.cnpj)));
+                    })
+                  }
+                />
+              )}
             </Cartao>
           ))}
           {c.equipe && pode('cobrancas.estornar') && (c.situacao === 'paga' || c.situacao === 'estornada_parcial') && <Botao titulo="Estornar" variante="secundario" aoTocar={() => setAcao('estornar')} />}

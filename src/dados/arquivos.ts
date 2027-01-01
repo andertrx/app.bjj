@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
-import { Linking, Platform, Share } from 'react-native';
+import { File, Paths } from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
+import { Linking, Platform } from 'react-native';
 
 import { chamar, supabase } from './supabase';
 
@@ -33,7 +35,8 @@ export async function escolherPlanilha(): Promise<{ bytes: Uint8Array; nome: str
   return { bytes: new Uint8Array(dados), nome: r.assets[0].name };
 }
 
-const balde = (nome: 'alunos' | 'comprovantes' = 'alunos') => supabase.storage.from(nome);
+type Balde = 'alunos' | 'comprovantes' | 'despesas';
+const balde = (nome: Balde = 'alunos') => supabase.storage.from(nome);
 async function enviar(academia: string, aluno: string, prefixo: 'foto' | 'doc', a: Arquivo): Promise<string> {
   const sorteio = Math.random().toString(36).slice(2, 10);
   const caminho = `${academia}/${aluno}/${prefixo}-${Date.now()}-${sorteio}.${TIPOS[a.tipo]}`;
@@ -68,7 +71,7 @@ export async function apagarDocumento(id: string) {
   await removerArquivos([caminho]);
   await chamar('apagar_documento', { p_documento: id });
 }
-async function abrirArquivo(nome: 'alunos' | 'comprovantes', achar: () => Promise<string>) {
+async function abrirArquivo(nome: Balde, achar: () => Promise<string>) {
   // A aba precisa nascer no toque; depois da espera, o navegador bloqueia.
   const aba = Platform.OS === 'web' ? window.open('', '_blank') : null;
   try {
@@ -96,6 +99,18 @@ export async function enviarComprovante(academia: string, cobranca: string, a: A
     throw e;
   }
 }
+export const abrirAnexo = (caminho: string) => abrirArquivo('despesas', () => Promise.resolve(caminho));
+export async function anexarDespesa(academia: string, despesa: string, a: Arquivo) {
+  const caminho = `${academia}/${despesa}/anexo-${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${TIPOS[a.tipo]}`;
+  const { error } = await balde('despesas').upload(caminho, a.dados, { contentType: a.tipo });
+  if (error) throw error;
+  let sobra: string | null = caminho;
+  try {
+    sobra = await chamar<string | null>('anexar_despesa', { p_despesa: despesa, p_arquivo: caminho });
+  } finally {
+    if (sobra) await balde('despesas').remove([sobra]).catch(() => undefined);
+  }
+}
 /** Apaga arquivos e depois os dados pessoais do aluno. */
 export async function excluirDadosAluno(aluno: string) {
   const arquivos = await chamar<string[]>('excluir_dados_aluno', { p_aluno: aluno });
@@ -120,7 +135,13 @@ export function useFoto(caminho: string | null | undefined) {
 
 /** Na web baixa um arquivo; no celular abre o menu de compartilhar. */
 export async function salvarTexto(nome: string, texto: string, tipo: string) {
-  if (Platform.OS !== 'web') return void (await Share.share({ message: texto }));
+  if (Platform.OS !== 'web') {
+    const arquivo = new File(Paths.cache, nome);
+    if (arquivo.exists) arquivo.delete();
+    arquivo.create();
+    arquivo.write(texto);
+    return Sharing.shareAsync(arquivo.uri, { mimeType: tipo });
+  }
   const url = URL.createObjectURL(new Blob([texto], { type: tipo }));
   const a = document.createElement('a');
   a.href = url;

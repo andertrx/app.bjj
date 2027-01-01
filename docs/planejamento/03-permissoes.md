@@ -48,7 +48,8 @@ Se qualquer resposta for não, a ação é negada. A tela usa a mesma resposta p
 | Registrar faixa ou grau | ⚙️ liga para si | ⚙️ | ❌ | 🔸 suas turmas | ❌ | ❌ |
 | Anular graduação | ✅ | ⚙️ | ❌ | ⚙️ | ❌ | ❌ |
 | **Financeiro** | | | | | | |
-| Painel, despesas, fluxo, relatórios | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Resumo, fluxo, relatórios e caixas de todos | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Lançar e pagar despesas | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ |
 | Planos e descontos | ✅ | ✅ | ⚙️ aplicar | ❌ | ❌ | ❌ |
 | Ver e criar cobranças | ✅ | ✅ | ✅ | ❌ | 🔸 ver próprias | 🔸 ver as que paga |
 | Baixa manual e comprovantes | ✅ | ✅ | ⚙️ | ❌ | 🔸 enviar | 🔸 enviar |

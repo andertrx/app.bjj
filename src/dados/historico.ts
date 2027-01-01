@@ -106,6 +106,18 @@ export function descrever(r: Registro, permissoes: Record<string, string>): stri
       if (r.acao === 'delete') return `Anulou a graduação de ${alvo}: ${faixa}, de ${quando}`;
       return novo.tipo === 'inicial' ? `Informou a faixa atual de ${alvo}: ${faixa}` : `Graduou ${alvo}: ${faixa}, em ${quando}${novo.fora ? '. Fora das exigências, com justificativa' : ''}`;
     }
+    case 'caixas':
+      if (r.acao === 'insert') return `${alvo} abriu o caixa com ${reais(Number(novo.valor))}`;
+      return `Fechou o caixa de ${alvo} com ${reais(Number(novo.valor))}${Number(novo.diferenca) === 0 ? ', sem diferença' : `. ${Number(novo.diferenca) > 0 ? 'Sobrou' : 'Faltou'} ${reais(Math.abs(Number(novo.diferenca)))}`}`;
+    case 'caixa_movimentos':
+      return `${novo.tipo === 'retirada' ? 'Retirou do' : 'Reforçou o'} caixa: ${reais(Number(novo.valor))}`;
+    case 'despesas':
+      if (r.acao === 'insert') return `Lançou a despesa ${alvo}, ${reais(Number(novo.valor))}`;
+      if (r.acao === 'delete') return `Excluiu a despesa ${alvo}, ${reais(Number(novo.valor))}`;
+      if ('pago' in novo) return `${novo.pago ? 'Pagou' : 'Desfez o pagamento de'} ${alvo}, ${reais(Number(novo.valor))}`;
+      return `Alterou a despesa ${alvo}, ${reais(Number(novo.valor))}`;
+    case 'despesas_fixas':
+      return `${r.acao === 'insert' ? 'Criou' : r.acao === 'delete' ? 'Parou' : 'Alterou'} a despesa fixa ${alvo}, ${reais(Number(novo.valor))}`;
     case 'planos':
     case 'descontos': {
       const o = r.tabela === 'planos' ? 'o plano' : 'o desconto';

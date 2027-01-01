@@ -60,3 +60,6 @@ export { default as HeartHandshake } from 'lucide-react-native/icons/heart-hands
 export { default as Award } from 'lucide-react-native/icons/award';
 export { default as Printer } from 'lucide-react-native/icons/printer';
 export { default as Wallet } from 'lucide-react-native/icons/wallet';
+export { default as BanknoteArrowDown } from 'lucide-react-native/icons/banknote-arrow-down';
+export { default as ChartColumn } from 'lucide-react-native/icons/chart-column';
+export { default as TrendingUp } from 'lucide-react-native/icons/trending-up';

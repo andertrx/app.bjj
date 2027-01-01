@@ -60,6 +60,7 @@ select t.sair();
 create function t.turma(ac text, nome text, extra jsonb default '{}') returns uuid language sql as $$
   select salvar_turma(t.id(ac), null, jsonb_build_object('nome', nome, 'vagas', 2, 'unidade_id', (select id from unidades where academia_id = t.id(ac) order by criado_em limit 1),
     'horarios', (select jsonb_agg(jsonb_build_object('dia', d, 'hora', '23:59', 'duracao', 60)) from generate_series(0, 6) d)) || extra) $$;
+create function t.linha(tab text) returns uuid language plpgsql security definer as $$ declare x uuid; begin execute format('select id from public.%I where academia_id = t.id(''B'') limit 1', tab) into x; return x; end $$;
 create function t.cobranca(a text) returns uuid language sql security definer as $$ select id from public.cobrancas where academia_id = t.id(a) limit 1 $$;
 create function t.trilha(a text) returns uuid language sql security definer as $$ select id from public.trilhas where academia_id = t.id(a) order by ordem limit 1 $$;
 create function t.nivel(a text) returns uuid language sql security definer as $$ select id from public.niveis where academia_id = t.id(a) order by ordem limit 1 $$;
@@ -93,6 +94,10 @@ insert into cobranca_itens (academia_id, cobranca_id, aluno_id, descricao, valor
 insert into pagamentos (academia_id, cobranca_id, valor, forma, em) select t.id('B'), id, 15000, 'pix', current_date from cobrancas where academia_id = t.id('B');
 insert into estornos (academia_id, pagamento_id, tipo, valor, em, motivo) select t.id('B'), id, 'devolucao', 100, current_date, 'motivo' from pagamentos where academia_id = t.id('B');
 insert into comprovantes (academia_id, cobranca_id, arquivo) select t.id('B'), id, 'x' from cobrancas where academia_id = t.id('B');
+insert into despesas_fixas (academia_id, categoria_id, descricao, valor, dia, proximo) select t.id('B'), id, 'Aluguel', 100, 5, current_date from categorias_despesa where academia_id = t.id('B') limit 1;
+insert into despesas (academia_id, categoria_id, descricao, valor, vencimento) select t.id('B'), id, 'Luz', 100, current_date from categorias_despesa where academia_id = t.id('B') limit 1;
+insert into caixas (academia_id, unidade_id, abertura) select t.id('B'), id, 100 from unidades where academia_id = t.id('B') limit 1;
+insert into caixa_movimentos (academia_id, caixa_id, tipo, valor, descricao) select t.id('B'), id, 'reforco', 1, 'troco' from caixas where academia_id = t.id('B');
 insert into aula_planos (aula_id, academia_id, plano) values (t.aula('turmaB'), t.id('B'), 'segredo');
 insert into aluno_consentimentos (academia_id, aluno_id, termo_id, por) select t.id('B'), t.id('alunoB'), id, 'Rui' from termos where tipo = 'saude';
 insert into aluno_documentos (id, academia_id, aluno_id, tipo, nome, arquivo) values (t.novo('docB'), t.id('B'), t.id('alunoB'), 'atestado', 'Atestado', t.id('B') || '/' || t.id('alunoB') || '/doc-00000001.pdf');
@@ -222,6 +227,23 @@ select throws_ok($$ select enviar_comprovante(t.cobranca('B'), 'x') $$, '42501',
 select throws_ok($$ select avaliar_comprovante(t.cobranca('B'), true, current_date) $$, '42501', null, 'outra academia: avaliar_comprovante');
 select throws_ok($$ select resumo_financeiro(t.id('B'), current_date) $$, '42501', null, 'outra academia: resumo_financeiro');
 select throws_ok($$ select alunos_sem_plano(t.id('B')) $$, '42501', null, 'outra academia: alunos_sem_plano');
+select throws_ok($$ select abrir_caixa(t.id('B'), t.id('B'), 0) $$, '42501', null, 'outra academia: abrir_caixa');
+select throws_ok($$ select mover_meu_caixa(t.id('B'), 'reforco', 1, 'troco') $$, '42501', null, 'outra academia: mover_meu_caixa');
+select throws_ok($$ select fechar_caixa(t.linha('caixas'), 0) $$, '42501', null, 'outra academia: fechar_caixa');
+select throws_ok($$ select ver_caixa(t.id('B')) $$, '42501', null, 'outra academia: ver_caixa');
+select throws_ok($$ select ver_movimentos_caixa(t.linha('caixas')) $$, '42501', null, 'outra academia: ver_movimentos_caixa');
+select throws_ok($$ select ver_despesas(t.id('B'), current_date) $$, '42501', null, 'outra academia: ver_despesas');
+select throws_ok($$ select salvar_despesa(t.id('B'), null, '{}') $$, '42501', null, 'outra academia: salvar_despesa');
+select throws_ok($$ select pagar_despesa(t.linha('despesas'), current_date, 'pix') $$, '42501', null, 'outra academia: pagar_despesa');
+select throws_ok($$ select desfazer_despesa(t.linha('despesas')) $$, '42501', null, 'outra academia: desfazer_despesa');
+select throws_ok($$ select excluir_despesa(t.linha('despesas')) $$, '42501', null, 'outra academia: excluir_despesa');
+select throws_ok($$ select salvar_despesa_fixa(t.id('B'), null, '{}') $$, '42501', null, 'outra academia: salvar_despesa_fixa');
+select throws_ok($$ select salvar_categoria_despesa(t.id('B'), null, 'X') $$, '42501', null, 'outra academia: salvar_categoria_despesa');
+select throws_ok($$ select anexar_despesa(t.linha('despesas'), null) $$, '42501', null, 'outra academia: anexar_despesa');
+select throws_ok($$ select ver_lancamentos(t.id('B'), current_date) $$, '42501', null, 'outra academia: ver_lancamentos');
+select throws_ok($$ select ver_fluxo(t.id('B'), current_date) $$, '42501', null, 'outra academia: ver_fluxo');
+select throws_ok($$ select ver_relatorio(t.id('B'), current_date) $$, '42501', null, 'outra academia: ver_relatorio');
+select throws_ok($$ select ver_recibo(t.linha('pagamentos')) $$, '42501', null, 'outra academia: ver_recibo');
 select throws_ok($$ select ver_graduacao(t.id('B')) $$, '42501', null, 'outra academia: ver_graduacao');
 select throws_ok($$ select ver_jornada(t.id('alunoB')) $$, '42501', null, 'outra academia: ver_jornada');
 select throws_ok($$ select ver_trilhas(t.id('B')) $$, '42501', null, 'outra academia: ver_trilhas');
@@ -316,8 +338,8 @@ begin
   return r;
 end $$;
 grant execute on function t.permissoes_de(text) to authenticated;
-select is(t.permissoes_de('donoA'), '{academia.editar,alunos.contato,alunos.editar,alunos.situacao,alunos.ver,auditoria.ver,aulas.gerenciar,aulas.planejar,cobrancas.cancelar,cobrancas.estornar,cobrancas.receber,cobrancas.ver,equipe.gerenciar,financeiro.contratos,financeiro.planos,financeiro.ver,graduacao.anular,graduacao.configurar,graduacao.ver,permissoes.gerenciar,presenca.chamada,presenca.corrigir,reservas.gerenciar,saude.alerta,saude.ver,turmas.gerenciar,unidades.gerenciar}', 'dono tem tudo');
-select is(t.permissoes_de('gestorA'), '{academia.editar,alunos.contato,alunos.editar,alunos.situacao,alunos.ver,auditoria.ver,aulas.gerenciar,aulas.planejar,cobrancas.cancelar,cobrancas.receber,cobrancas.ver,equipe.gerenciar,financeiro.contratos,financeiro.planos,financeiro.ver,graduacao.configurar,graduacao.ver,presenca.chamada,presenca.corrigir,reservas.gerenciar,saude.alerta,turmas.gerenciar,unidades.gerenciar}', 'gestor começa sem alterar permissões');
+select is(t.permissoes_de('donoA'), '{academia.editar,alunos.contato,alunos.editar,alunos.situacao,alunos.ver,auditoria.ver,aulas.gerenciar,aulas.planejar,caixa.operar,cobrancas.cancelar,cobrancas.estornar,cobrancas.receber,cobrancas.ver,despesas.gerenciar,equipe.gerenciar,financeiro.contratos,financeiro.planos,financeiro.ver,graduacao.anular,graduacao.configurar,graduacao.ver,permissoes.gerenciar,presenca.chamada,presenca.corrigir,reservas.gerenciar,saude.alerta,saude.ver,turmas.gerenciar,unidades.gerenciar}', 'dono tem tudo');
+select is(t.permissoes_de('gestorA'), '{academia.editar,alunos.contato,alunos.editar,alunos.situacao,alunos.ver,auditoria.ver,aulas.gerenciar,aulas.planejar,caixa.operar,cobrancas.cancelar,cobrancas.receber,cobrancas.ver,despesas.gerenciar,equipe.gerenciar,financeiro.contratos,financeiro.planos,financeiro.ver,graduacao.configurar,graduacao.ver,presenca.chamada,presenca.corrigir,reservas.gerenciar,saude.alerta,turmas.gerenciar,unidades.gerenciar}', 'gestor começa sem alterar permissões');
 select is(t.permissoes_de('profA'), '{aulas.planejar,graduacao.registrar,graduacao.ver,presenca.chamada,reservas.gerenciar}', 'professor começa só com reservas das turmas dele');
 
 select t.entrar(t.id('profA'));

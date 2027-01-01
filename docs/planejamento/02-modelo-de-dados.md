@@ -161,8 +161,9 @@ Como ficou na etapa 3.2:
 | `formas_salvas` | identificador do provedor, bandeira, 4 últimos dígitos | **nunca número, validade ou código** |
 | `contas_provedor` | ambiente (teste ou produção), situação | a chave fica no cofre do Supabase, fora do alcance do app |
 | `eventos_provedor` | identificador do aviso, conteúdo, situação | identificador único = aviso repetido é ignorado |
-| `categorias_despesa`, `despesas` | valor, vencimento, pagamento, recorrência, anexo | |
-| `caixas`, `caixa_movimentos` | abertura, fechamento, diferença | um caixa aberto por unidade e operador |
+| `categorias_despesa`, `despesas` | valor, vencimento, pagamento, anexo | paga não muda nem se exclui: é preciso desfazer o pagamento |
+| `despesas_fixas` | valor, dia, próxima data, ativa | cada uma gera no máximo uma despesa por mês |
+| `caixas`, `caixa_movimentos` | abertura, contagem, esperado, diferença | um caixa aberto por pessoa na academia; fechado não muda; movimento não se apaga |
 
 **Uma mensalidade não sai duas vezes:** contrato e mês de referência formam um par único.
 

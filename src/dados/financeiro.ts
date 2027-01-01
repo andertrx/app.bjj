@@ -18,7 +18,7 @@ export type Cobranca = ResumoCobranca & {
 };
 export type Contrato = { id: string; plano: string; plano_nome: string; pagador: string; pagador_nome: string; valor: number; meses: number; dia: number; inicio: string; proximo: string; desconto: number; descontos: { id: string; ate: string | null }[] };
 export type FinanceiroAluno = { contrato: Contrato | null; pagadores: { id: string; nome: string; financeiro: boolean }[]; bloqueado: boolean; cobrancas: ResumoCobranca[] };
-export type Resumo = { recebido: number; devolvido: number; previsto: number; a_receber: number; atrasado: number; devedores: number; sem_plano: number; formas: { forma: Forma; valor: number }[] };
+export type Resumo = { recebido: number; devolvido: number; previsto: number; a_receber: number; atrasado: number; devedores: number; sem_plano: number; despesas: number; despesas_abertas: number; despesas_vencidas: number; formas: { forma: Forma; valor: number }[] };
 export type GrupoCobranca = 'atrasadas' | 'abertas' | 'comprovantes' | 'pagas' | 'canceladas';
 type Pagina = { contagem: Record<GrupoCobranca, number>; cobrancas: ResumoCobranca[] };
 
