@@ -1,6 +1,7 @@
 -- Academia de demonstração, com pessoas inventadas. Serve para as capturas das lojas e para os revisores da Apple e do Google.
 -- As três contas precisam existir e ter aceitado os termos. Antes de rodar, na mesma sessão:
 --   select set_config('demo.dona', 'e-mail', false), set_config('demo.professor', 'e-mail', false), set_config('demo.familia', 'e-mail', false);
+-- Pode ser o mesmo e-mail nas três: aí a conta é dona, professora e mãe de dois alunos.
 -- Fica marcada como demonstração: não manda e-mail nem notificação e só aceita o ambiente de teste do Asaas.
 begin;
 select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated')::text, true) from public.contas where email = current_setting('demo.dona');
@@ -12,17 +13,19 @@ declare
   ac uuid := current_setting('demo.ac');
   un uuid := (select id from public.unidades where academia_id = ac);
   mo uuid := (select id from public.modalidades where academia_id = ac);
-  prof uuid := gen_random_uuid();
+  prof uuid;
   hoje date := (now() at time zone 'America/Sao_Paulo')::date;
   mae uuid := gen_random_uuid();
   ev uuid := gen_random_uuid();
 begin
   update public.academias set demonstracao = true where id = ac;
   update public.trilhas set conferida_em = now() where academia_id = ac;
-  insert into public.vinculos (id, academia_id, conta_id) select prof, ac, id from public.contas where email = current_setting('demo.professor');
+  -- Os gatilhos estão desligados: conta que não existe precisa parar aqui, senão sobram ligações soltas.
+  if (select count(*) from unnest(array['demo.professor', 'demo.familia']) c where not exists (select 1 from public.contas where email = current_setting(c))) > 0 then raise exception 'Uma das contas não existe'; end if;
+  insert into public.vinculos (academia_id, conta_id) select ac, id from public.contas where email in (current_setting('demo.professor'), current_setting('demo.familia')) on conflict (academia_id, conta_id) do nothing;
+  select v.id into strict prof from public.vinculos v join public.contas c on c.id = v.conta_id where v.academia_id = ac and c.email = current_setting('demo.professor');
   insert into public.vinculo_papeis (academia_id, vinculo_id, papel) values (ac, prof, 'professor');
-  with v as (insert into public.vinculos (academia_id, conta_id) select ac, id from public.contas where email = current_setting('demo.familia') returning id)
-    insert into public.vinculo_papeis (academia_id, vinculo_id, papel) select ac, id, 'responsavel' from v;
+  insert into public.vinculo_papeis (academia_id, vinculo_id, papel) select ac, v.id, 'responsavel' from public.vinculos v join public.contas c on c.id = v.conta_id where v.academia_id = ac and c.email = current_setting('demo.familia');
   update public.unidades set endereco = 'Rua Exemplo, 100, Centro' where id = un;
 
   create temp table tu on commit drop as select gen_random_uuid() id, * from (values
