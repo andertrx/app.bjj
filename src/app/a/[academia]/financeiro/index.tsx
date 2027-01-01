@@ -9,6 +9,7 @@ import { hojeIso } from '@/dados/validar';
 import { EscolherMes } from '@/telas/EscolherMes';
 import { Linha } from '@/telas/Linha';
 import { LinhaCobranca } from '@/telas/LinhaCobranca';
+import { Pendencias } from '@/telas/Pendencias';
 import { useTema } from '@/tema/Tema';
 import { espaco } from '@/tema/tokens';
 import { Cartao, Indicador, Item } from '@/ui/Basicos';
@@ -67,7 +68,7 @@ function Resumo({ aoFiltrar }: { aoFiltrar: (g: GrupoCobranca) => void }) {
               <Indicador titulo="A vencer no mês" valor={reais(r.a_receber)} detalhe={`${reais(r.previsto)} cobrados com vencimento no mês`} aoTocar={() => aoFiltrar('abertas')} />
               <Indicador titulo="Atrasado, no total" valor={reais(r.atrasado)} detalhe={r.devedores > 0 ? (r.devedores === 1 ? '1 pessoa' : `${r.devedores} pessoas`) : undefined} tom="perigo" aoTocar={() => aoFiltrar('atrasadas')} />
               <Indicador titulo="Despesas pagas" valor={reais(r.despesas)} detalhe={r.despesas_vencidas > 0 ? `${r.despesas_vencidas === 1 ? '1 vencida' : `${r.despesas_vencidas} vencidas`}` : `${reais(r.despesas_abertas)} a pagar no mês`} tom={r.despesas_vencidas > 0 ? 'perigo' : undefined} aoTocar={() => router.push(`/a/${academia.id}/financeiro/despesas` as Href)} />
-              <Indicador titulo="Resultado do mês" valor={reais(r.recebido - r.despesas)} aoTocar={() => router.push(`/a/${academia.id}/financeiro/relatorio` as Href)} />
+              <Indicador titulo="Resultado do mês" valor={reais(r.recebido - r.despesas - r.tarifas)} detalhe={r.tarifas > 0 ? `Já sem ${reais(r.tarifas)} de tarifas do Asaas` : undefined} aoTocar={() => router.push(`/a/${academia.id}/financeiro/relatorio` as Href)} />
             </View>
             {r.formas.length > 0 && (
               <Cartao>
@@ -102,6 +103,7 @@ export default function Financeiro() {
   const contagem = consulta.data?.pages[0].contagem;
   return (
     <Pagina titulo="Financeiro" acao={pode('financeiro.planos') || pode('financeiro.contratos') ? <Botao titulo="Planos" rotulo="Planos e descontos" variante="secundario" aoTocar={() => router.push(`${base}/financeiro/planos` as Href)} /> : undefined}>
+      {pode('cobrancas.ver') && <Pendencias />}
       {pode('financeiro.ver') && <Resumo aoFiltrar={trocar} />}
       <Atalhos />
       {pode('cobrancas.ver') && (

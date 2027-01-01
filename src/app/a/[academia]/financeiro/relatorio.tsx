@@ -64,6 +64,7 @@ export default function TelaRelatorio() {
                     { titulo: 'Recebido', valor: m.recebido, detalhe: comparar(m.recebido, a.recebido) },
                     { titulo: 'Devolvido', valor: -m.devolvido },
                     { titulo: 'Despesas pagas', valor: -m.despesas, detalhe: comparar(m.despesas, a.despesas) },
+                    ...(m.tarifas > 0 ? [{ titulo: 'Tarifas do Asaas', valor: -m.tarifas, detalhe: 'Descontadas em cada pagamento pelo app' }] : []),
                   ]}
                 />
               </Secao>

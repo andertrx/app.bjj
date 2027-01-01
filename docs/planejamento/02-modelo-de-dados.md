@@ -158,9 +158,12 @@ Como ficou na etapa 3.2:
 | `pagamentos` | valor, forma, origem (provedor, dinheiro, comprovante), tarifa | |
 | `estornos` | valor, motivo, situação | total ou parcial |
 | `comprovantes` | arquivo, situação, quem avaliou | |
-| `formas_salvas` | identificador do provedor, bandeira, 4 últimos dígitos | **nunca número, validade ou código** |
-| `contas_provedor` | ambiente (teste ou produção), situação | a chave fica no cofre do Supabase, fora do alcance do app |
-| `eventos_provedor` | identificador do aviso, conteúdo, situação | identificador único = aviso repetido é ignorado |
+| `cartoes_salvos` | autorização de quem paga, código do Asaas, bandeira, 4 últimos dígitos | **nunca número, validade ou código de segurança**; retirar a autorização apaga o código |
+| `clientes_provedor` | pessoa ↔ cadastro dela no Asaas | vão ao Asaas só nome e CPF |
+| `cobrancas_provedor` | cobrança ↔ pagamento no Asaas, situação, link, Pix, boleto, devolução em andamento | uma aberta por cobrança |
+| `contas_provedor` | ambiente (teste ou produção), titular, quando ligou e desligou | uma ligada por academia; a chave fica no cofre do Supabase, fora do alcance do app |
+| `eventos_provedor` | identificador e tipo do aviso | identificador único = aviso repetido é ignorado; só inclusão; não guarda o conteúdo |
+| `pendencias_provedor` | o que a conferência achou e precisa de uma pessoa | pago em dobro, valor menor, contestação, devolução negada, avisos parados, chave recusada |
 | `categorias_despesa`, `despesas` | valor, vencimento, pagamento, anexo | paga não muda nem se exclui: é preciso desfazer o pagamento |
 | `despesas_fixas` | valor, dia, próxima data, ativa | cada uma gera no máximo uma despesa por mês |
 | `caixas`, `caixa_movimentos` | abertura, contagem, esperado, diferença | um caixa aberto por pessoa na academia; fechado não muda; movimento não se apaga |
@@ -189,7 +192,9 @@ stateDiagram-v2
 
 1. *Pelo provedor:* o aviso chega, a origem é validada, o evento é gravado uma única vez e só então a cobrança muda. O valor é conferido com o da cobrança. O app nunca marca como pago só porque o aluno voltou da tela de pagamento.
 2. *Em dinheiro ou por comprovante:* não existe aviso do provedor. É uma baixa manual, feita por quem tem permissão e gravada na auditoria. Se houver Pix ou boleto aberto, ele é cancelado no provedor **antes**, para o aluno não pagar duas vezes.
-3. *Conferência diária:* o sistema compara as cobranças com o provedor e aponta diferenças, caso algum aviso se perca.
+3. *Conferência diária:* o sistema consulta no Asaas as cobranças abertas uma vez por dia (e as pagas, uma vez por semana, por 4 meses), dá a baixa que faltou e aponta o que precisa de uma pessoa.
+
+O aviso serve só para dizer qual cobrança olhar. Valor e situação vêm de uma consulta nossa ao Asaas, com a chave da academia.
 
 ### Comunicação e retenção (F5)
 

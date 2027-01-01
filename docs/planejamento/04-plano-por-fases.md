@@ -63,7 +63,7 @@ Planos, contratos, descontos, cobranças, Pix, cartão recorrente, boleto, baixa
 |---|---|---|
 | 4.1 | planos, contratos, descontos, mensalidades automáticas, cobrança avulsa, baixa manual, comprovantes, estorno, multa, juros, carência, bloqueio | pronta e testada no ambiente local; falta testar em Android e iPhone |
 | 4.2 | despesas, caixa, fluxo, relatório mensal, recibo, exportação em CSV e PDF | pronta e testada no ambiente local; falta testar em Android e iPhone |
-| 4.3 | Pix, cartão recorrente e boleto pelo provedor, baixa por aviso validado, conferência diária | depende da conta de teste no provedor |
+| 4.3 | Pix, cartão recorrente e boleto pelo Asaas, baixa por aviso validado, devolução, conferência diária | pronta e testada contra um Asaas simulado, que segue a documentação oficial; **falta testar na conta de teste real do Asaas**, com chave e endereço público |
 
 Multa e juros nascem desligados e têm teto de 2% e 1% ao mês; a academia só deve ligar se estiverem no contrato com o aluno. O teto precisa da conferência do advogado.
 
@@ -105,8 +105,8 @@ O que testar, passo a passo por perfil; acesso à versão web; resultado dos tes
 
 - **Menores (ECA Digital, Lei 15.211/2025).** Em vigor desde 17/03/2026. Vale para aplicativos direcionados a crianças e adolescentes ou de "acesso provável" por eles. O art. 24 pede vínculo da conta de menores de até 16 anos com a do responsável. O texto deixa dúvida se isso se limita a redes sociais. O plano adota o caminho mais protetivo, mas a interpretação precisa de advogado.
 - **Graduação.** O site da IBJJF não está acessível neste ambiente. Buscas na internet confirmam idades mínimas (azul e roxa 16, marrom 18, preta 19) e tempos mínimos (azul 2 anos, roxa 1 ano e meio, marrom 1 ano), mas o regulamento não foi lido inteiro. Faixas infantis, graus da preta e faixas acima dela **não foram conferidos**. A quantidade de aulas é sugestão nossa. O app mostra o aviso até a academia marcar que conferiu.
-- **Asaas.** A documentação e os preços não puderam ser abertos neste ambiente; usei só resultados de busca. Eles indicam que um aviso pode chegar mais de uma vez (já tratado) e que criar subcontas passa por avaliação regulatória. Tarifas, liberação do cartão tokenizado e Pix Automático precisam ser confirmados antes da F4.
-- **Para a F4** será preciso liberar os endereços do provedor na rede deste ambiente.
+- **Asaas.** Construído a partir da documentação oficial (docs.asaas.com). A confirmar na conta de teste real: se a página de pagamento devolve o código do cartão para as próximas cobranças (em produção, o Asaas precisa liberar a tokenização), o valor mínimo por forma de pagamento (usamos R$ 5,00) e o Pix em cobrança que aceita várias formas. As tarifas são as da conta de cada academia.
+- **Endereços.** O teste real precisa de `api-sandbox.asaas.com` liberado na rede e do Supabase publicado, para o Asaas conseguir enviar os avisos.
 
 - **Planos gratuitos.** O Supabase gratuito pausa projetos sem uso e não serve para academias reais. O plano Hobby da Vercel é só para uso não comercial. Os dois precisam de plano pago antes do lançamento.
 - **Cloudflare na frente da Vercel.** Dois serviços de entrega em sequência podem atrapalhar o cache em vez de acelerar. Antes de conectar, vale decidir entre usar só o DNS da Cloudflare ou hospedar a web direto nela.

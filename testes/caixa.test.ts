@@ -4,7 +4,7 @@ import { descrever } from '@/dados/historico';
 const comum = (s: string) => s.replace(/\u00a0/g, ' ');
 const lanc = (x: Partial<Lancamento> = {}): Lancamento => ({ em: '2026-06-10', tipo: 'recebimento', descricao: 'Cobrança 1: Mensal', pessoa: 'Marta', forma: 'pix', valor: 15000, ...x });
 const recibo = (x: Partial<Recibo> = {}): Recibo => ({ academia: 'Academia Teste', cidade: 'Recife', cnpj: null, demonstracao: false, numero: 7, pagador: 'Marta', valor: 15000, devolvido: 0, forma: 'pix', em: '2026-06-10', itens: [{ aluno: 'Caio', descricao: 'Mensal', referencia: '2026-06-01' }], ...x });
-const mes = (x: Partial<MesFinanceiro> = {}): MesFinanceiro => ({ recebido: 0, encargos: 0, dispensado: 0, pagamentos: 0, devolvido: 0, despesas: 0, resultado: 0, cobrado: 0, nao_pago: 0, formas: [], categorias: [], ...x });
+const mes = (x: Partial<MesFinanceiro> = {}): MesFinanceiro => ({ recebido: 0, encargos: 0, dispensado: 0, pagamentos: 0, devolvido: 0, despesas: 0, tarifas: 0, resultado: 0, cobrado: 0, nao_pago: 0, formas: [], categorias: [], ...x });
 
 describe('planilha', () => {
   test('abre no Excel em português', () => expect(csvLancamentos([lanc(), lanc({ tipo: 'despesa', pessoa: null, forma: 'dinheiro', valor: -805 })])).toBe('\uFEFFData;Tipo;Descrição;Pessoa;Forma;Valor\r\n10/06/2026;Recebimento;Cobrança 1: Mensal;Marta;Pix;150,00\r\n10/06/2026;Despesa;Cobrança 1: Mensal;;Dinheiro;-8,05\r\n'));

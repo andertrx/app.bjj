@@ -69,3 +69,23 @@ npm run test:navegador
 | `supabase` | tabelas, regras de acesso, funções e testes do banco |
 | `src/galeria` | galeria do design system, com dados de demonstração |
 | `testes` | testes automáticos |
+
+## Pagamentos pelo Asaas
+
+As funções em `supabase/functions` falam com o Asaas: `asaas` (pedidos do app), `asaas-aviso` (avisos de pagamento) e `asaas-agendado` (cancela, confere e cobra cartões, a cada 15 minutos). A chave de cada academia é colada pelo dono em Ajustes, Receber pelo app, e fica no cofre do Supabase.
+
+Para testar na máquina, com um Asaas simulado (só existe nos testes):
+
+```bash
+node testes/asaas-simulado.js
+```
+
+```bash
+npx supabase functions serve --env-file testes/funcoes.env
+```
+
+```bash
+node testes/servidor.js
+```
+
+Não publique `testes/funcoes.env`: sem ele, as funções usam o endereço verdadeiro do Asaas.

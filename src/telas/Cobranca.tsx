@@ -7,6 +7,7 @@ import { abrirComprovante, enviarComprovante, escolherDocumento } from '@/dados/
 import { htmlRecibo, useCaixa, type Recibo } from '@/dados/caixa';
 import { aberta, lerDinheiro, mascaraDinheiro, nomeDoMesCurto, nomeForma, quando, reais, total, useCobranca, type Cobranca as Dados, type Forma } from '@/dados/financeiro';
 import { imprimir } from '@/dados/imprimir';
+import { encerrarOnline, pedirAsaas } from '@/dados/provedor';
 import { chamar } from '@/dados/supabase';
 import { useAcao } from '@/dados/useAcao';
 import { formatarCnpj, hojeIso, lerData, mascaraData, mostrarData } from '@/dados/validar';
@@ -21,11 +22,14 @@ import { Filtro, Interruptor, Segmentado } from '@/ui/Selecao';
 import { Folha, useAviso } from '@/ui/Sobreposicao';
 import { Texto } from '@/ui/Texto';
 import { Linha } from './Linha';
+import { LinkDePagamento, PagarPeloApp } from './PagarPeloApp';
 import { SeloCobranca } from './LinhaCobranca';
 
 type Acao = 'receber' | 'aprovar' | 'recusar' | 'cancelar' | 'estornar';
 const titulos: Record<Acao, string> = { receber: 'Receber', aprovar: 'Aprovar comprovante', recusar: 'Recusar comprovante', cancelar: 'Cancelar cobrança', estornar: 'Estornar pagamento' };
 const formas: Forma[] = ['pix', 'dinheiro', 'cartao_credito', 'cartao_debito', 'transferencia'];
+
+const JA_PAGOU = 'A pessoa já tinha pago pelo app. A baixa entrou.';
 
 const Erro = ({ texto }: { texto?: string }) =>
   texto ? (
@@ -47,15 +51,19 @@ function Receber({ c, aprovar, aoFechar }: { c: Dados; aprovar: boolean; aoFecha
   const encargos = c.multa + c.juros;
   const em = lerData(data);
   const mudouData = em !== null && em !== hojeIso() && encargos > 0;
+  const avisar = useAviso();
   const salvar = async () => {
     if (!em) return setErro('Use o formato dia/mês/ano.');
     setErro(undefined);
     const ok = await executar(
-      () =>
-        aprovar
+      async () => {
+        if (await encerrarOnline(c)) return avisar({ texto: JA_PAGOU });
+        await (aprovar
           ? chamar('avaliar_comprovante', { p_cobranca: c.id, p_aprovar: true, p_em: em, p_dispensar: dispensar })
-          : chamar('receber_cobranca', { p_cobranca: c.id, p_forma: forma, p_em: em, p_dispensar: dispensar, p_observacao: nota }),
-      { sucesso: 'Pagamento registrado.', aoErro: setErro },
+          : chamar('receber_cobranca', { p_cobranca: c.id, p_forma: forma, p_em: em, p_dispensar: dispensar, p_observacao: nota }));
+        avisar({ texto: 'Pagamento registrado.' });
+      },
+      { aoErro: setErro },
     );
     if (ok) aoFechar();
   };
@@ -77,6 +85,7 @@ function Receber({ c, aprovar, aoFechar }: { c: Dados; aprovar: boolean; aoFecha
       {encargos > 0 && <Interruptor titulo="Dispensar multa e juros" descricao={`${reais(encargos)} se o pagamento for hoje`} ligado={dispensar} aoMudar={setDispensar} />}
       {!aprovar && forma === 'dinheiro' && caixa.data && <Texto cor="textoSuave">{!caixa.data.aberto ? 'Você não tem caixa aberto. O pagamento vale, mas não entra na conferência da gaveta.' : em === hojeIso() ? 'Entra no seu caixa.' : 'Com data de outro dia, não entra no seu caixa.'}</Texto>}
       {!aprovar && <Campo rotulo="Observação (opcional)" valor={nota} aoMudar={setNota} maxLength={300} />}
+      {c.online.aberto && <Texto cor="textoSuave">O Pix e o boleto abertos no app deixam de valer.</Texto>}
       <Texto variante="destaque">{dispensar || encargos === 0 ? `Entra ${reais(c.valor)}` : mudouData ? 'Multa e juros são calculados pela data do pagamento' : `Entra ${reais(total(c))}`}</Texto>
       <Erro texto={erro} />
       <Botao titulo="Confirmar pagamento" largo carregando={executando} aoTocar={() => void salvar()} />
@@ -88,7 +97,13 @@ function ComMotivo({ c, acao, aoFechar }: { c: Dados; acao: 'recusar' | 'cancela
   const { executar, executando } = useAcao();
   const [motivo, setMotivo] = useState('');
   const [erro, setErro] = useState<string>();
+  const avisar = useAviso();
   const recusar = acao === 'recusar';
+  const fazer = async () => {
+    if (!recusar && (await encerrarOnline(c))) return avisar({ texto: JA_PAGOU });
+    await (recusar ? chamar('avaliar_comprovante', { p_cobranca: c.id, p_aprovar: false, p_motivo: motivo }) : chamar('cancelar_cobranca', { p_cobranca: c.id, p_motivo: motivo }));
+    avisar({ texto: recusar ? 'Comprovante recusado.' : 'Cobrança cancelada.' });
+  };
   return (
     <>
       <Texto>{recusar ? 'A cobrança continua em aberto, e quem enviou lê o motivo.' : 'A cobrança deixa de valer. Ela continua guardada, com o motivo. A mensalidade deste mês não é gerada de novo.'}</Texto>
@@ -100,7 +115,7 @@ function ComMotivo({ c, acao, aoFechar }: { c: Dados; acao: 'recusar' | 'cancela
         largo
         carregando={executando}
         aoTocar={() =>
-          void executar(() => (recusar ? chamar('avaliar_comprovante', { p_cobranca: c.id, p_aprovar: false, p_motivo: motivo }) : chamar('cancelar_cobranca', { p_cobranca: c.id, p_motivo: motivo })), { sucesso: recusar ? 'Comprovante recusado.' : 'Cobrança cancelada.', aoErro: setErro }).then((ok) => ok && aoFechar())
+          motivo.trim().length < 5 ? setErro(recusar ? 'Escreva o motivo da recusa. Quem enviou vai ler.' : 'Escreva o motivo do cancelamento.') : void executar(fazer, { aoErro: setErro }).then((ok) => ok && aoFechar())
         }
       />
     </>
@@ -119,10 +134,16 @@ function Estornar({ c, aoFechar }: { c: Dados; aoFechar: () => void }) {
   const [erro, setErro] = useState<string>();
   const { academia, pode } = useAcademia();
   const caixa = useCaixa(academia.id, pode('caixa.operar'));
-  const temCaixa = tipo === 'devolucao' && Boolean(caixa.data?.aberto);
+  const avisar = useAviso();
+  const pelaConta = p.estorna_online;
+  const devolver = async () => {
+    const r = await pedirAsaas<{ andamento?: boolean }>({ acao: 'estornar', cobranca: c.id, valor: lerDinheiro(valor), motivo });
+    avisar({ texto: r.andamento ? 'Devolução pedida. A cobrança muda quando o Asaas concluir.' : 'Devolução feita pelo Asaas.' });
+  };
+  const temCaixa = !pelaConta && tipo === 'devolucao' && Boolean(caixa.data?.aberto);
   return (
     <>
-      {!parcial && (
+      {!parcial && !p.asaas && (
         <Segmentado
           rotulo="O que aconteceu"
           opcoes={[
@@ -133,12 +154,12 @@ function Estornar({ c, aoFechar }: { c: Dados; aoFechar: () => void }) {
           aoMudar={setTipo}
         />
       )}
-      <Texto>{tipo === 'engano' ? 'O pagamento não aconteceu. A cobrança volta a ficar em aberto.' : 'Registre aqui depois de devolver. O sistema não envia dinheiro.'}</Texto>
-      {tipo === 'devolucao' && <Campo rotulo="Valor devolvido (R$)" valor={valor} aoMudar={(v) => setValor(mascaraDinheiro(v))} inputMode="numeric" ajuda={`Até ${reais(resta)}.`} />}
+      <Texto>{pelaConta ? 'O dinheiro sai da conta da academia no Asaas e volta para quem pagou.' : tipo === 'engano' ? 'O pagamento não aconteceu. A cobrança volta a ficar em aberto.' : 'Registre aqui depois de devolver. O sistema não envia dinheiro.'}</Texto>
+      {tipo === 'devolucao' && <Campo rotulo={pelaConta ? 'Valor a devolver (R$)' : 'Valor devolvido (R$)'} valor={valor} aoMudar={(v) => setValor(mascaraDinheiro(v))} inputMode="numeric" ajuda={`Até ${reais(resta)}.`} />}
       {temCaixa && <Interruptor titulo="Devolvi em dinheiro, do meu caixa" ligado={doCaixa} aoMudar={setDoCaixa} />}
       <Campo rotulo="Motivo" valor={motivo} aoMudar={setMotivo} maxLength={300} />
       <Erro texto={erro} />
-      <Botao titulo={tipo === 'engano' ? 'Desfazer a baixa' : 'Registrar devolução'} variante="perigo" largo carregando={executando} aoTocar={() => void executar(() => chamar('estornar_cobranca', { p_cobranca: c.id, p_tipo: tipo, p_valor: lerDinheiro(valor), p_motivo: motivo, p_do_caixa: temCaixa && doCaixa }), { sucesso: tipo === 'engano' ? 'Baixa desfeita.' : 'Devolução registrada.', aoErro: setErro }).then((ok) => ok && aoFechar())} />
+      <Botao titulo={pelaConta ? 'Devolver pelo Asaas' : tipo === 'engano' ? 'Desfazer a baixa' : 'Registrar devolução'} variante="perigo" largo carregando={executando} aoTocar={() => void executar(() => pelaConta ? devolver() : chamar('estornar_cobranca', { p_cobranca: c.id, p_tipo: tipo, p_valor: lerDinheiro(valor), p_motivo: motivo, p_do_caixa: temCaixa && doCaixa }), { sucesso: pelaConta ? undefined : tipo === 'engano' ? 'Baixa desfeita.' : 'Devolução registrada.', aoErro: setErro }).then((ok) => ok && aoFechar())} />
     </>
   );
 }
@@ -155,9 +176,11 @@ function Pagar({ c }: { c: Dados }) {
         )
       : Share.share({ message: chave });
   return (
-    <Secao titulo="Como pagar">
+    <Secao titulo={c.online.disponivel ? 'Pagou de outra forma?' : 'Como pagar'}>
       <Cartao>
-        {c.pix ? (
+        {c.online.disponivel ? (
+          <Texto cor="textoSuave">Envie o comprovante, e a academia confere. Se pagou aqui pelo app, não precisa.</Texto>
+        ) : c.pix ? (
           <>
             <View>
               <Texto variante="rotulo" cor="textoSuave">
@@ -177,6 +200,7 @@ function Pagar({ c }: { c: Dados }) {
           titulo={c.comprovante ? 'Trocar comprovante' : 'Enviar comprovante'}
           icone={FileUp}
           largo
+          variante={c.online.disponivel ? 'secundario' : 'primario'}
           carregando={executando}
           aoTocar={() =>
             void executar(async () => {
@@ -236,13 +260,20 @@ function Detalhe({ c }: { c: Dados }) {
           </Cartao>
         </Secao>
       )}
+      {emAberto && c.minha && c.online.disponivel && !esperando && <PagarPeloApp c={c} />}
       {emAberto && c.minha && <Pagar c={c} />}
+      {c.online.estornando !== null && (
+        <Cartao>
+          <Texto>Devolução de {reais(c.online.estornando)} em andamento no Asaas.</Texto>
+        </Cartao>
+      )}
       {emAberto && !esperando && (receber || (c.equipe && pode('cobrancas.cancelar'))) && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.xs }}>
           {receber && <Botao titulo="Receber" aoTocar={() => setAcao('receber')} />}
           {pode('cobrancas.cancelar') && <Botao titulo="Cancelar cobrança" variante="secundario" aoTocar={() => setAcao('cancelar')} />}
         </View>
       )}
+      {emAberto && c.equipe && !c.minha && !esperando && c.online.disponivel && <LinkDePagamento c={c} />}
 
       <Secao titulo="O que está sendo cobrado">
         <Cartao semPreenchimento>
@@ -271,6 +302,8 @@ function Detalhe({ c }: { c: Dados }) {
                 {p.multa + p.juros > 0 ? `. Inclui ${reais(p.multa + p.juros)} de multa e juros` : ''}
                 {p.dispensado > 0 ? `. Multa e juros dispensados: ${reais(p.dispensado)}` : ''}
                 {p.por ? `. Registrado por ${p.por}` : ''}
+                {p.asaas ? '. Confirmado pelo Asaas' : ''}
+                {p.tarifa ? `. Tarifa: ${reais(p.tarifa)}` : ''}
               </Texto>
               {p.observacao && <Texto cor="textoSuave">{p.observacao}</Texto>}
               {p.estornos.map((e, n) => (
@@ -295,7 +328,7 @@ function Detalhe({ c }: { c: Dados }) {
               )}
             </Cartao>
           ))}
-          {c.equipe && pode('cobrancas.estornar') && (c.situacao === 'paga' || c.situacao === 'estornada_parcial') && <Botao titulo="Estornar" variante="secundario" aoTocar={() => setAcao('estornar')} />}
+          {c.equipe && pode('cobrancas.estornar') && (c.situacao === 'paga' || c.situacao === 'estornada_parcial') && c.online.estornando === null && <Botao titulo="Estornar" variante="secundario" aoTocar={() => setAcao('estornar')} />}
         </Secao>
       )}
 

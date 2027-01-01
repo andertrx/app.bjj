@@ -98,6 +98,12 @@ insert into despesas_fixas (academia_id, categoria_id, descricao, valor, dia, pr
 insert into despesas (academia_id, categoria_id, descricao, valor, vencimento) select t.id('B'), id, 'Luz', 100, current_date from categorias_despesa where academia_id = t.id('B') limit 1;
 insert into caixas (academia_id, unidade_id, abertura) select t.id('B'), id, 100 from unidades where academia_id = t.id('B') limit 1;
 insert into caixa_movimentos (academia_id, caixa_id, tipo, valor, descricao) select t.id('B'), id, 'reforco', 1, 'troco' from caixas where academia_id = t.id('B');
+insert into contas_provedor (academia_id, ambiente, externa, chave_id) values (t.id('B'), 'teste', 'contaB', gen_random_uuid());
+insert into clientes_provedor (conta_id, academia_id, pessoa_id, externo) select id, academia_id, t.id('alunoB'), 'cusB' from contas_provedor where academia_id = t.id('B');
+insert into cobrancas_provedor (academia_id, conta_id, cobranca_id) select academia_id, id, (select id from cobrancas where academia_id = t.id('B') limit 1) from contas_provedor where academia_id = t.id('B');
+insert into cartoes_salvos (academia_id, conta_id, pessoa_id) select academia_id, id, t.id('alunoB') from contas_provedor where academia_id = t.id('B');
+insert into eventos_provedor (conta_id, evento, academia_id, tipo) select id, 'evtB', academia_id, 'PAYMENT_RECEIVED' from contas_provedor where academia_id = t.id('B');
+insert into pendencias_provedor (academia_id, tipo, chave) values (t.id('B'), 'contestada', 'b');
 insert into aula_planos (aula_id, academia_id, plano) values (t.aula('turmaB'), t.id('B'), 'segredo');
 insert into aluno_consentimentos (academia_id, aluno_id, termo_id, por) select t.id('B'), t.id('alunoB'), id, 'Rui' from termos where tipo = 'saude';
 insert into aluno_documentos (id, academia_id, aluno_id, tipo, nome, arquivo) values (t.novo('docB'), t.id('B'), t.id('alunoB'), 'atestado', 'Atestado', t.id('B') || '/' || t.id('alunoB') || '/doc-00000001.pdf');
@@ -338,7 +344,7 @@ begin
   return r;
 end $$;
 grant execute on function t.permissoes_de(text) to authenticated;
-select is(t.permissoes_de('donoA'), '{academia.editar,alunos.contato,alunos.editar,alunos.situacao,alunos.ver,auditoria.ver,aulas.gerenciar,aulas.planejar,caixa.operar,cobrancas.cancelar,cobrancas.estornar,cobrancas.receber,cobrancas.ver,despesas.gerenciar,equipe.gerenciar,financeiro.contratos,financeiro.planos,financeiro.ver,graduacao.anular,graduacao.configurar,graduacao.ver,permissoes.gerenciar,presenca.chamada,presenca.corrigir,reservas.gerenciar,saude.alerta,saude.ver,turmas.gerenciar,unidades.gerenciar}', 'dono tem tudo');
+select is(t.permissoes_de('donoA'), '{academia.editar,alunos.contato,alunos.editar,alunos.situacao,alunos.ver,auditoria.ver,aulas.gerenciar,aulas.planejar,caixa.operar,cobrancas.cancelar,cobrancas.estornar,cobrancas.receber,cobrancas.ver,despesas.gerenciar,equipe.gerenciar,financeiro.contratos,financeiro.planos,financeiro.ver,graduacao.anular,graduacao.configurar,graduacao.ver,permissoes.gerenciar,presenca.chamada,presenca.corrigir,provedor.conectar,reservas.gerenciar,saude.alerta,saude.ver,turmas.gerenciar,unidades.gerenciar}', 'dono tem tudo');
 select is(t.permissoes_de('gestorA'), '{academia.editar,alunos.contato,alunos.editar,alunos.situacao,alunos.ver,auditoria.ver,aulas.gerenciar,aulas.planejar,caixa.operar,cobrancas.cancelar,cobrancas.receber,cobrancas.ver,despesas.gerenciar,equipe.gerenciar,financeiro.contratos,financeiro.planos,financeiro.ver,graduacao.configurar,graduacao.ver,presenca.chamada,presenca.corrigir,reservas.gerenciar,saude.alerta,turmas.gerenciar,unidades.gerenciar}', 'gestor começa sem alterar permissões');
 select is(t.permissoes_de('profA'), '{aulas.planejar,graduacao.registrar,graduacao.ver,presenca.chamada,reservas.gerenciar}', 'professor começa só com reservas das turmas dele');
 

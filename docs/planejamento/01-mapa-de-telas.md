@@ -95,7 +95,7 @@ Abas: **Início · Agenda · Jornada · Pagamentos · Mais**
 | Presenças | calendário do mês, total e sequência | F3 |
 | Jornada | linha do tempo de faixas e graus, o que falta para o próximo, certificados | F3 |
 | Pagamentos | próxima cobrança, pagar por Pix, cartão ou boleto, enviar comprovante, recibos | F4 |
-| Cartão recorrente | cadastrar, trocar, remover (tela do provedor) | F4 |
+| Cartão automático | autorizar e retirar, em Pagamentos; o cartão é digitado na página do Asaas | F4 |
 | Avisos | comunicados e notificações, com preferências por canal | F5 |
 | Minha ficha | dados, documentos, saúde, consentimentos | F2 |
 | Vídeos · Loja · Eventos · Competições | conteúdo por faixa, compras, inscrições | F6 |

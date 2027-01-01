@@ -182,6 +182,13 @@
     }
   },
 
+  // Cada função confere quem chama: a sessão da pessoa, o código do Asaas ou o segredo do agendador.
+  "functions": {
+    "asaas": { "verify_jwt": false },
+    "asaas-aviso": { "verify_jwt": false },
+    "asaas-agendado": { "verify_jwt": false }
+  },
+
   "auth": {
     "enabled": true,
     // The base URL of your website. Used as an allow-list for redirects and for constructing URLs used

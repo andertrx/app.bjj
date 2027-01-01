@@ -1,5 +1,6 @@
 import { nomeForma, reais, type Forma } from './financeiro';
 import { nomePapel, type Papel } from './acesso';
+import { nomePendencia, type TipoPendencia } from './provedor';
 
 export type Registro = {
   id: number;
@@ -132,11 +133,17 @@ export function descrever(r: Registro, permissoes: Record<string, string>): stri
     case 'cobrancas':
       return r.acao === 'delete' ? `Cancelou a cobrança ${novo.numero} de ${alvo}, ${reais(Number(novo.valor))}` : `Criou uma cobrança para ${alvo}: ${novo.descricao}, ${reais(Number(novo.valor))}`;
     case 'pagamentos':
-      return `Recebeu de ${alvo}: ${reais(Number(novo.valor))} em ${nomeForma[novo.forma as Forma] ?? novo.forma}, cobrança ${novo.numero}${Number(novo.dispensado) > 0 ? `. Dispensou ${reais(Number(novo.dispensado))} de multa e juros` : ''}`;
+      return `${novo.asaas ? 'O Asaas confirmou o pagamento' : 'Recebeu'} de ${alvo}: ${reais(Number(novo.valor))} em ${nomeForma[novo.forma as Forma] ?? novo.forma}, cobrança ${novo.numero}${Number(novo.dispensado) > 0 ? `. Dispensou ${reais(Number(novo.dispensado))} de multa e juros` : ''}`;
     case 'estornos':
       return `${novo.tipo === 'engano' ? 'Desfez a baixa' : 'Devolveu'} de ${alvo}: ${reais(Number(novo.valor))}, cobrança ${novo.numero}`;
     case 'comprovantes':
       return `Recusou o comprovante de ${alvo}, cobrança ${novo.numero}`;
+    case 'contas_provedor':
+      return `${r.acao === 'delete' ? 'Desligou' : 'Conectou'} a conta do Asaas${r.alvo ? ` de ${alvo}` : ''}${novo.ambiente === 'teste' ? ', no ambiente de teste' : ''}`;
+    case 'cartoes_salvos':
+      return `${alvo} ${r.acao === 'delete' ? 'retirou a autorização do' : 'autorizou o'} cartão automático`;
+    case 'pendencias_provedor':
+      return `Resolveu um aviso do Asaas: ${(nomePendencia[alvo as TipoPendencia] ?? 'pagamento').toLowerCase()}${novo.numero ? `, cobrança ${novo.numero}` : ''}`;
     case 'trilhas':
       if (r.acao !== 'update') return `${r.acao === 'insert' ? 'Criou' : 'Apagou'} a trilha de graduação ${alvo}`;
       return `${'conferida_em' in novo ? 'Conferiu' : 'Alterou'} a trilha de graduação ${alvo}`;

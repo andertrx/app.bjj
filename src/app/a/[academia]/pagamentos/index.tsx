@@ -1,5 +1,6 @@
 import { useAcademia } from '@/dados/Academia';
 import { aberta, useMinhasCobrancas } from '@/dados/financeiro';
+import { CartaoAutomatico } from '@/telas/CartaoAutomatico';
 import { LinhaCobranca } from '@/telas/LinhaCobranca';
 import { Cartao } from '@/ui/Basicos';
 import { Consulta } from '@/ui/Consulta';
@@ -38,6 +39,7 @@ export default function Pagamentos() {
           )
         }
       </Consulta>
+      <CartaoAutomatico />
     </Pagina>
   );
 }

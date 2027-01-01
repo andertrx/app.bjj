@@ -59,6 +59,8 @@ export { default as CalendarCheck } from 'lucide-react-native/icons/calendar-che
 export { default as HeartHandshake } from 'lucide-react-native/icons/heart-handshake';
 export { default as Award } from 'lucide-react-native/icons/award';
 export { default as Printer } from 'lucide-react-native/icons/printer';
+export { default as CreditCard } from 'lucide-react-native/icons/credit-card';
+export { default as Link2 } from 'lucide-react-native/icons/link-2';
 export { default as Wallet } from 'lucide-react-native/icons/wallet';
 export { default as BanknoteArrowDown } from 'lucide-react-native/icons/banknote-arrow-down';
 export { default as ChartColumn } from 'lucide-react-native/icons/chart-column';

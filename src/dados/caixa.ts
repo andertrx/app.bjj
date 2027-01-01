@@ -14,9 +14,9 @@ export type Despesas = { despesas: Despesa[]; fixas: DespesaFixa[]; categorias: 
 export type Semana = { de: string; ate: string; entrou: number; saiu: number; a_entrar: number; a_sair: number };
 export type Fluxo = { semanas: Semana[]; atrasado_entrar: number; atrasado_sair: number };
 type Parte = { nome: string; valor: number };
-export type MesFinanceiro = { recebido: number; encargos: number; dispensado: number; pagamentos: number; devolvido: number; despesas: number; resultado: number; cobrado: number; nao_pago: number; formas: Parte[]; categorias: Parte[] };
+export type MesFinanceiro = { recebido: number; encargos: number; dispensado: number; pagamentos: number; devolvido: number; despesas: number; tarifas: number; resultado: number; cobrado: number; nao_pago: number; formas: Parte[]; categorias: Parte[] };
 export type Relatorio = { mes: MesFinanceiro; anterior: MesFinanceiro; cnpj: string | null };
-export type Lancamento = { em: string; tipo: 'recebimento' | 'devolucao' | 'despesa'; descricao: string; pessoa: string | null; forma: Forma; valor: number };
+export type Lancamento = { em: string; tipo: 'recebimento' | 'devolucao' | 'despesa' | 'tarifa'; descricao: string; pessoa: string | null; forma: Forma; valor: number };
 export type Recibo = { academia: string; cidade: string; cnpj: string | null; demonstracao: boolean; numero: number; pagador: string; valor: number; devolvido: number; forma: Forma; em: string; itens: { aluno: string; descricao: string; referencia: string | null }[] };
 
 export const useCaixa = (academia: string, ligado = true) => useQuery({ queryKey: ['caixa', academia], enabled: ligado, queryFn: () => chamar<Caixa>('ver_caixa', { p_academia: academia }) });
@@ -26,7 +26,7 @@ export const useFluxo = (academia: string, mes: string, ligado = true) => useQue
 export const useRelatorio = (academia: string, mes: string, ligado = true) => useQuery({ queryKey: ['relatorio', academia, mes], enabled: ligado, queryFn: () => chamar<Relatorio>('ver_relatorio', { p_academia: academia, p_mes: mes }) });
 
 export const nomeMovimento: Record<Movimento['tipo'], string> = { recebimento: 'Recebimento', estorno: 'Estorno', despesa: 'Despesa', reforco: 'Reforço', retirada: 'Retirada' };
-const nomeLancamento: Record<Lancamento['tipo'], string> = { recebimento: 'Recebimento', devolucao: 'Devolução', despesa: 'Despesa' };
+const nomeLancamento: Record<Lancamento['tipo'], string> = { recebimento: 'Recebimento', devolucao: 'Devolução', despesa: 'Despesa', tarifa: 'Tarifa' };
 
 /** Compara com o mês anterior. Sem base de comparação, não inventa porcentagem. */
 export function comparar(agora: number, antes: number): string {
@@ -73,6 +73,6 @@ export function htmlRelatorio(academia: string, mes: string, r: Relatorio, cnpj:
   };
   return pagina(
     `Relatório de ${nomeDoMes(mes)}`,
-    `<h1>Relatório de ${nomeDoMes(mes).toLowerCase()}</h1>${quem(academia, cnpj)}<p class="v">${reais(m.resultado)}</p><p>Resultado: o que entrou menos devoluções e despesas pagas.</p><h2>Resumo</h2><table><tr><th></th><th>No mês</th><th>Mês anterior</th></tr>${linha('Recebido', m.recebido, a.recebido)}${linha('Devolvido', -m.devolvido, -a.devolvido)}${linha('Despesas pagas', -m.despesas, -a.despesas)}${linha('Resultado', m.resultado, a.resultado)}${linha('Cobranças com vencimento no mês', m.cobrado, a.cobrado)}${linha('Vencidas e não pagas', m.nao_pago, a.nao_pago)}${linha('Multa e juros recebidos', m.encargos, a.encargos)}${linha('Multa e juros dispensados', m.dispensado, a.dispensado)}</table>${partes('Recebido por forma', m.formas, a.formas, (n) => nomeForma[n as Forma])}${partes('Despesas por categoria', m.categorias, a.categorias, (n) => n)}<p class="s" style="margin-top:24px">Gerado em ${new Date().toLocaleString('pt-BR')}. Controle interno, não substitui a contabilidade.</p>`,
+    `<h1>Relatório de ${nomeDoMes(mes).toLowerCase()}</h1>${quem(academia, cnpj)}<p class="v">${reais(m.resultado)}</p><p>Resultado: o que entrou menos devoluções, despesas pagas e tarifas do Asaas.</p><h2>Resumo</h2><table><tr><th></th><th>No mês</th><th>Mês anterior</th></tr>${linha('Recebido', m.recebido, a.recebido)}${linha('Devolvido', -m.devolvido, -a.devolvido)}${linha('Despesas pagas', -m.despesas, -a.despesas)}${m.tarifas + a.tarifas > 0 ? linha('Tarifas do Asaas', -m.tarifas, -a.tarifas) : ''}${linha('Resultado', m.resultado, a.resultado)}${linha('Cobranças com vencimento no mês', m.cobrado, a.cobrado)}${linha('Vencidas e não pagas', m.nao_pago, a.nao_pago)}${linha('Multa e juros recebidos', m.encargos, a.encargos)}${linha('Multa e juros dispensados', m.dispensado, a.dispensado)}</table>${partes('Recebido por forma', m.formas, a.formas, (n) => nomeForma[n as Forma])}${partes('Despesas por categoria', m.categorias, a.categorias, (n) => n)}<p class="s" style="margin-top:24px">Gerado em ${new Date().toLocaleString('pt-BR')}. Controle interno, não substitui a contabilidade.</p>`,
   );
 }

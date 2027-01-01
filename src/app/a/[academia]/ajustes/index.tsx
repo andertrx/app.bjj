@@ -4,7 +4,7 @@ import { useAcademia } from '@/dados/Academia';
 import type { Permissao } from '@/dados/acesso';
 import { useFormato, useTema } from '@/tema/Tema';
 import { Cartao, Item } from '@/ui/Basicos';
-import { Award, CalendarCheck, ClipboardList, HeartHandshake, History, LayoutGrid, MapPin, Palette, PartyPopper, ShieldCheck, UserRound, Users, Wallet, type Icone } from '@/ui/icones';
+import { Award, CalendarCheck, ClipboardList, CreditCard, HeartHandshake, History, LayoutGrid, MapPin, Palette, PartyPopper, ShieldCheck, UserRound, Users, Wallet, type Icone } from '@/ui/icones';
 import { Pagina } from '@/ui/Pagina';
 
 const opcoes: { rota: string; titulo: string; detalhe: string; icone: Icone; permissao?: Permissao }[] = [
@@ -14,6 +14,7 @@ const opcoes: { rota: string; titulo: string; detalhe: string; icone: Icone; per
   { rota: 'presenca', titulo: 'Presença', detalhe: 'Check-in, atraso e confirmação', icone: CalendarCheck, permissao: 'academia.editar' },
   { rota: 'graduacao', titulo: 'Faixas e exigências', detalhe: 'Cores, graus e o que cada passo exige', icone: Award, permissao: 'graduacao.configurar' },
   { rota: 'cobranca', titulo: 'Cobrança', detalhe: 'Pix, multa, juros e bloqueio', icone: Wallet, permissao: 'financeiro.planos' },
+  { rota: 'asaas', titulo: 'Receber pelo app', detalhe: 'Pix, boleto e cartão pela sua conta do Asaas', icone: CreditCard, permissao: 'provedor.conectar' },
   { rota: 'permissoes', titulo: 'Permissões', detalhe: 'O que cada função pode fazer', icone: ShieldCheck, permissao: 'permissoes.gerenciar' },
   { rota: 'historico', titulo: 'Histórico de alterações', detalhe: 'Quem mudou o quê, e quando', icone: History, permissao: 'auditoria.ver' },
 ];
