@@ -25,6 +25,7 @@ grant select, insert on t.v to authenticated;
 create function t.id(x text) returns uuid language sql stable as $$ select id from t.p where n = x union all select id from t.v where n = x $$;
 grant execute on function t.id(text) to authenticated, anon;
 
+create function t.novo(x text) returns uuid language sql as $$ insert into t.v (n, id) values (x, gen_random_uuid()) returning id $$;
 insert into t.p (n) values ('donoA'), ('donoB'), ('gestorA'), ('profA'), ('admin'), ('novo');
 insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data, aud, role)
   select id, lower(n) || '@teste.local', now(), jsonb_build_object('nome', n), 'authenticated', 'authenticated' from t.p;
@@ -69,7 +70,17 @@ select inscrever_aluno(t.id('turmaB'), t.id('alunoB'));
 insert into t.v (n, id) values ('adultoB', t.aluno('B', 'Beto B', '1990-05-01'));
 select reservar_aula(t.aula('turmaB'), t.id('adultoB'));
 select salvar_feriado(t.id('B'), current_date + 20, 'Folga');
+select convidar_pessoa(((ver_aluno(t.id('alunoB')) #>> '{responsaveis,0,id}')::uuid), 'rui@teste.local');
+insert into t.v (n, txt) values ('linkB', link_matricula(t.id('B')) ->> 'codigo');
+select t.entrar(t.id('admin'));
+insert into t.v (n, id) values ('pedidoB', enviar_matricula((select txt from t.v where n = 'linkB'), jsonb_build_object('proprio', true, 'aluno', '{"nome":"Ada Min","nascimento":"1990-01-01","telefone":"13999990000"}'::jsonb,
+  'unidade_id', ver_matricula((select txt from t.v where n = 'linkB')) #>> '{unidades,0,id}', 'termo_matricula', (select id from termos where tipo = 'matricula'))));
 select t.sair();
+insert into aluno_saude (academia_id, aluno_id, questionario_id, respostas, alerta, valido_ate) select t.id('B'), t.id('alunoB'), id, '{f,f,f,f,f,f,t}', 'Asma', current_date + 9 from questionarios_saude;
+insert into saude_acessos (academia_id, aluno_id, conta_id, o_que) values (t.id('B'), t.id('alunoB'), t.id('donoB'), 'questionario');
+insert into aluno_consentimentos (academia_id, aluno_id, termo_id, por) select t.id('B'), t.id('alunoB'), id, 'Rui' from termos where tipo = 'saude';
+insert into aluno_documentos (id, academia_id, aluno_id, tipo, nome, arquivo) values (t.novo('docB'), t.id('B'), t.id('alunoB'), 'atestado', 'Atestado', t.id('B') || '/' || t.id('alunoB') || '/doc-00000001.pdf');
+insert into storage.objects (bucket_id, name, owner_id) values ('alunos', t.id('B') || '/' || t.id('alunoB') || '/doc-00000001.pdf', t.id('donoB'));
 
 -- ------------------------------------------------------------ isolamento, tabela por tabela
 select is_empty($$ select c.relname from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r' and not (c.relrowsecurity and c.relforcerowsecurity) $$,
@@ -77,7 +88,7 @@ select is_empty($$ select c.relname from pg_class c where c.relnamespace = 'publ
 select is_empty($$ select c.relname from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('v', 'm') $$, 'nenhuma visão contorna a proteção');
 select is_empty($$
   select tablename from pg_tables where schemaname = 'public'
-    and tablename not in ('academias', 'contas', 'administradores_plataforma', 'permissoes', 'permissoes_padrao', 'termos', 'consentimentos')
+    and tablename not in ('academias', 'contas', 'administradores_plataforma', 'permissoes', 'permissoes_padrao', 'termos', 'consentimentos', 'questionarios_saude')
     and not exists (select 1 from information_schema.columns c where c.table_schema = 'public' and c.table_name = tablename and c.column_name = 'academia_id')
 $$, 'toda tabela nova tem academia_id ou entra nesta lista de propósito');
 
@@ -156,6 +167,32 @@ select throws_ok(format('select remover_responsavel(%L, %L)', t.id('alunoB'), t.
 select throws_ok(format('select apagar_anotacao(%L)', t.id('notaB')), '42501', null, 'não apaga anotação da outra academia');
 select throws_ok(format($$ select t.aluno('A', 'Criança', '2018-01-01', '{}', jsonb_build_object('id', %L, 'parentesco', 'Pai')) $$, t.id('respB')), 'P0001', 'Responsável não encontrado.', 'não usa responsável da outra academia');
 
+-- Matrícula, saúde e documentos da outra academia
+select throws_ok($$ select link_matricula(t.id('B')) $$, '42501', null, 'outra academia: link_matricula');
+select throws_ok($$ select mudar_link_matricula(t.id('B'), false) $$, '42501', null, 'outra academia: mudar_link_matricula');
+select throws_ok($$ select listar_pedidos(t.id('B')) $$, '42501', null, 'outra academia: listar_pedidos');
+select throws_ok($$ select ver_pedido(t.id('pedidoB')) $$, '42501', null, 'outra academia: ver_pedido');
+select throws_ok($$ select aprovar_pedido(t.id('pedidoB'), current_date) $$, '42501', null, 'outra academia: aprovar_pedido');
+select throws_ok($$ select recusar_pedido(t.id('pedidoB')) $$, '42501', null, 'outra academia: recusar_pedido');
+select throws_ok($$ select ver_saude(t.id('alunoB')) $$, '42501', null, 'outra academia: ver_saude');
+select throws_ok($$ select responder_saude(t.id('alunoB'), '{}', null) $$, '42501', null, 'outra academia: responder_saude');
+select throws_ok($$ select apagar_saude(t.id('alunoB')) $$, '42501', null, 'outra academia: apagar_saude');
+select throws_ok($$ select gravar_foto(t.id('alunoB'), null) $$, '42501', null, 'outra academia: gravar_foto');
+select throws_ok($$ select registrar_documento(t.id('alunoB'), 'x', 'outro', 'x') $$, '42501', null, 'outra academia: registrar_documento');
+select throws_ok($$ select abrir_documento(t.id('docB')) $$, '42501', null, 'outra academia: abrir_documento');
+select throws_ok($$ select apagar_documento(t.id('docB')) $$, '42501', null, 'outra academia: apagar_documento');
+select throws_ok($$ select ver_minha_ficha(t.id('alunoB')) $$, '42501', null, 'outra academia: ver_minha_ficha');
+select throws_ok($$ select atualizar_contato(t.id('alunoB'), '{}') $$, '42501', null, 'outra academia: atualizar_contato');
+select throws_ok($$ select pedir_exclusao(t.id('alunoB'), true) $$, '42501', null, 'outra academia: pedir_exclusao');
+select throws_ok($$ select excluir_dados_aluno(t.id('alunoB')) $$, '42501', null, 'outra academia: excluir_dados_aluno');
+select throws_ok($$ select pendencias(t.id('B')) $$, '42501', null, 'outra academia: pendencias');
+select throws_ok($$ select convidar_pessoa(t.id('adultoB'), 'x@teste.local') $$, '42501', null, 'outra academia: convidar_pessoa');
+select throws_ok($$ select retirar_acesso_pessoa(t.id('adultoB')) $$, '42501', null, 'outra academia: retirar_acesso_pessoa');
+select throws_ok($$ select importar_alunos(t.id('B'), '[{}]') $$, '42501', null, 'outra academia: importar_alunos');
+select is(minha_familia(t.id('B')), '[]', 'outra academia: família vazia');
+select is((select count(*)::int from minhas_aulas(t.id('B'), current_date)), 0, 'outra academia: nenhuma aula da família');
+select is((select count(*)::int from storage.objects where bucket_id = 'alunos'), 0, 'outra academia: nenhum arquivo de aluno');
+select throws_ok($$ insert into storage.objects (bucket_id, name) values ('alunos', t.id('B') || '/' || t.id('alunoB') || '/foto-12345678.png') $$, '42501', null, 'outra academia: não envia arquivo');
 -- Turmas e agenda da outra academia
 select t.sair();
 insert into t.v (n, id) values ('aulaB', t.aula('turmaB')), ('feriadoB', (select id from feriados where academia_id = t.id('B')));
@@ -220,8 +257,8 @@ begin
   return r;
 end $$;
 grant execute on function t.permissoes_de(text) to authenticated;
-select is(t.permissoes_de('donoA'), '{academia.editar,alunos.contato,alunos.editar,alunos.situacao,alunos.ver,auditoria.ver,aulas.gerenciar,equipe.gerenciar,permissoes.gerenciar,reservas.gerenciar,turmas.gerenciar,unidades.gerenciar}', 'dono tem tudo');
-select is(t.permissoes_de('gestorA'), '{academia.editar,alunos.contato,alunos.editar,alunos.situacao,alunos.ver,auditoria.ver,aulas.gerenciar,equipe.gerenciar,reservas.gerenciar,turmas.gerenciar,unidades.gerenciar}', 'gestor começa sem alterar permissões');
+select is(t.permissoes_de('donoA'), '{academia.editar,alunos.contato,alunos.editar,alunos.situacao,alunos.ver,auditoria.ver,aulas.gerenciar,equipe.gerenciar,permissoes.gerenciar,reservas.gerenciar,saude.alerta,saude.ver,turmas.gerenciar,unidades.gerenciar}', 'dono tem tudo');
+select is(t.permissoes_de('gestorA'), '{academia.editar,alunos.contato,alunos.editar,alunos.situacao,alunos.ver,auditoria.ver,aulas.gerenciar,equipe.gerenciar,reservas.gerenciar,saude.alerta,turmas.gerenciar,unidades.gerenciar}', 'gestor começa sem alterar permissões');
 select is(t.permissoes_de('profA'), '{reservas.gerenciar}', 'professor começa só com reservas das turmas dele');
 
 select t.entrar(t.id('profA'));

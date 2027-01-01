@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { Linking, Platform, Share, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useAcademia } from '@/dados/Academia';
-import { descricaoPapel, listarPapeis, nomePapel, useAcesso, type Papel, type Permissao } from '@/dados/acesso';
+import { daFamilia, descricaoPapel, listarPapeis, nomePapel, useAcesso, type Papel, type Permissao } from '@/dados/acesso';
 import { useEquipe, usePermissoes, type Convite, type Pessoa } from '@/dados/consultas';
 import { chamar } from '@/dados/supabase';
 import { useAcao } from '@/dados/useAcao';
 import { emailValido } from '@/dados/validar';
+import { Compartilhar, site } from '@/telas/Compartilhar';
 import { useFormato } from '@/tema/Tema';
 import { espaco } from '@/tema/tokens';
 import { Avatar, Cartao, Item, Selo } from '@/ui/Basicos';
@@ -14,15 +15,14 @@ import { Botao } from '@/ui/Botao';
 import { Campo } from '@/ui/Campo';
 import { Consulta } from '@/ui/Consulta';
 import { Mensagem, SemPermissao } from '@/ui/Estados';
-import { Copy, MessageCircle, Search, Share2, UserPlus } from '@/ui/icones';
+import { Search, UserPlus } from '@/ui/icones';
 import { Pagina, Secao } from '@/ui/Pagina';
 import { Interruptor, Segmentado } from '@/ui/Selecao';
-import { Confirmacao, Folha, useAviso } from '@/ui/Sobreposicao';
+import { Confirmacao, Folha } from '@/ui/Sobreposicao';
 import { Texto } from '@/ui/Texto';
 import { useRouter } from 'expo-router';
 
 const DA_EQUIPE: Papel[] = ['dono', 'gestor', 'recepcao', 'professor'];
-const site = () => (Platform.OS === 'web' ? window.location.origin : (process.env.EXPO_PUBLIC_SITE_URL ?? ''));
 
 function EscolhaPapeis({ valor, aoMudar, ehDono }: { valor: Papel[]; aoMudar: (p: Papel[]) => void; ehDono: boolean }) {
   return (
@@ -36,7 +36,6 @@ function EscolhaPapeis({ valor, aoMudar, ehDono }: { valor: Papel[]; aoMudar: (p
 
 function NovoConvite({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
   const { academia, ehDono } = useAcademia();
-  const avisar = useAviso();
   const { executar, executando } = useAcao();
   const [email, setEmail] = useState('');
   const [papeis, setPapeis] = useState<Papel[]>(['professor']);
@@ -69,27 +68,7 @@ function NovoConvite({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => vo
       {link ? (
         <>
           <Texto cor="textoSuave">Envie este link para {email.trim().toLowerCase()}. Ele vale por 7 dias e só funciona com esse e-mail. Por segurança, não será mostrado de novo.</Texto>
-          <Texto selectable variante="rotulo">
-            {link}
-          </Texto>
-          {Platform.OS === 'web' ? (
-            <>
-              <Botao
-                titulo="Copiar link"
-                icone={Copy}
-                largo
-                aoTocar={() =>
-                  navigator.clipboard.writeText(link).then(
-                    () => avisar({ texto: 'Link copiado.' }),
-                    () => avisar({ texto: 'Não foi possível copiar. Selecione o link e copie.', tom: 'perigo' }),
-                  )
-                }
-              />
-              <Botao titulo="Abrir no WhatsApp" icone={MessageCircle} variante="secundario" largo aoTocar={() => void Linking.openURL(`https://wa.me/?text=${encodeURIComponent(texto)}`)} />
-            </>
-          ) : (
-            <Botao titulo="Enviar link" icone={Share2} largo aoTocar={() => void Share.share({ message: texto })} />
-          )}
+          <Compartilhar link={link} texto={texto} />
         </>
       ) : (
         <>
@@ -179,12 +158,12 @@ function FichaPessoa({ pessoa, euMesmo, aoFechar }: { pessoa: Pessoa; euMesmo: b
       <Confirmacao
         aberta={confirmar}
         titulo={`Retirar o acesso de ${pessoa.conta.nome}?`}
-        texto="A pessoa deixa de entrar na academia agora mesmo. O histórico dela continua guardado."
+        texto={daFamilia(pessoa.papeis) ? 'A pessoa sai da equipe agora mesmo. Ela continua com o acesso de aluno ou responsável.' : 'A pessoa deixa de entrar na academia agora mesmo. O histórico dela continua guardado.'}
         acao="Retirar acesso"
         aoFechar={() => setConfirmar(false)}
         aoConfirmar={() => {
           setConfirmar(false);
-          void executar(() => acesso(false), { sucesso: 'Acesso retirado.', desfazer: () => acesso(true) }).then((ok) => ok && aoFechar());
+          void executar(() => acesso(false), { sucesso: 'Acesso retirado.', desfazer: daFamilia(pessoa.papeis) ? undefined : () => acesso(true) }).then((ok) => ok && aoFechar());
         }}
       />
     </>

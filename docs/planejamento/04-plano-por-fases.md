@@ -23,7 +23,7 @@ Pagamento, e-mail e WhatsApp ficam atrás de uma interface própria, para trocar
 
 - *Cuidado:* se a cor escolhida pela academia não tiver contraste suficiente, o sistema ajusta o tom do texto e avisa.
 - *Situação:* construída e testada no ambiente local. Falta ligar ao projeto Supabase definitivo, configurar o envio de e-mails e testar em aparelhos Android e iPhone.
-- *Ajuste:* os formulários desta etapa são curtos e dispensaram React Hook Form e Zod, que entram com a matrícula, na fase 2.
+- *Ajuste:* os formulários desta etapa são curtos e dispensaram React Hook Form e Zod. A matrícula também ficou sem eles: cada passo tem poucos campos, e quem decide o que é válido é o servidor.
 - *Pronto quando:* duas academias convivem, cada perfil entra na sua área, o dono altera uma permissão e o efeito é imediato, e o teste de isolamento passa.
 
 ## Fase 2 — Alunos e agenda
@@ -34,9 +34,12 @@ Alunos, responsáveis, documentos, saúde, importação por planilha, matrícula
 |---|---|---|
 | 2.1 | alunos, responsáveis, situação da matrícula, observações, permissões por função | pronta e testada no ambiente local |
 | 2.2 | turmas, professores, grade semanal, aulas, reservas e lista de espera; professor passa a ver os alunos das turmas dele | pronta e testada no ambiente local |
-| 2.3 | matrícula online com consentimento, saúde (PAR-Q), documentos, foto, importação por planilha, acesso do aluno e do responsável, reserva feita por eles | próxima |
+| 2.3 | matrícula online com consentimento, saúde (PAR-Q), documentos, foto, importação por planilha, acesso do aluno e do responsável, reserva feita por eles | pronta e testada no ambiente local |
 
 A saúde ficou para a 2.3 porque esse dado exige autorização do aluno ou do responsável, colhida na própria matrícula.
+
+- *Falta conferir:* os textos de autorização são rascunho até a revisão de um advogado, e as perguntas de saúde, até a de um profissional da área.
+- *Fica para a fase 5:* avisar por e-mail ou push sobre matrícula aprovada, aula cancelada e vaga aberta. Por enquanto a resposta aparece ao abrir o sistema.
 
 - *Pronto quando:* uma mãe matricula dois filhos pelo celular, a recepção aprova, e ela reserva a aula dos dois. Duas pessoas disputando a última vaga: só uma consegue.
 

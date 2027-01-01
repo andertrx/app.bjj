@@ -24,7 +24,7 @@ As rotas são as mesmas em todos os formatos, então um link aberto no computado
 | Escolher academia e perfil | só aparece para quem tem mais de um vínculo | F1 |
 | Consentimentos | termos, privacidade e uso de imagem, com versão e data | F1 |
 | Primeiro acesso guiado | um roteiro por perfil; pode pular e retomar | F1, completado a cada fase |
-| Matrícula pública `/m/{código}` | formulário sem login, aberto por link ou QR | F2 |
+| Matrícula `/matricula/{código}` | aberta por link ou QR; mostra a academia sem login e pede uma conta para enviar | F2 |
 | Conferir certificado `/c/{código}` | página pública que confirma se um certificado é válido | F3 |
 | Minha conta | dados, senha, aparelhos, tema, reduzir movimento, exportar dados, excluir conta | F1 |
 

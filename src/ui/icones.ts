@@ -50,3 +50,7 @@ export { default as Ellipsis } from 'lucide-react-native/icons/ellipsis';
 export { default as LayoutGrid } from 'lucide-react-native/icons/layout-grid';
 export { default as PartyPopper } from 'lucide-react-native/icons/party-popper';
 export { default as Phone } from 'lucide-react-native/icons/phone';
+export { default as ClipboardList } from 'lucide-react-native/icons/clipboard-list';
+export { default as FileText } from 'lucide-react-native/icons/file-text';
+export { default as FileUp } from 'lucide-react-native/icons/file-up';
+export { default as HeartHandshake } from 'lucide-react-native/icons/heart-handshake';

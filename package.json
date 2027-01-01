@@ -9,6 +9,7 @@
     "@tanstack/react-query": "^5.109.0",
     "expo": "~58.1.5",
     "expo-constants": "~58.0.16",
+    "expo-document-picker": "~58.0.5",
     "expo-font": "~58.0.12",
     "expo-haptics": "~58.0.8",
     "expo-image": "~58.0.19",
@@ -18,7 +19,9 @@
     "expo-splash-screen": "~58.0.16",
     "expo-status-bar": "~58.0.6",
     "expo-system-ui": "~58.0.7",
+    "fflate": "^0.8.4",
     "lucide-react-native": "^1.98.0",
+    "qrcode-generator": "^2.0.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.2",
@@ -48,7 +51,7 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "test:banco": "supabase test db && bash supabase/tests/ultima-vaga.sh",
-    "test:navegador": "node testes/navegador/acesso.js && node testes/navegador/alunos.js && node testes/navegador/agenda.js"
+    "test:navegador": "node testes/navegador/acesso.js && node testes/navegador/alunos.js && node testes/navegador/agenda.js && node testes/navegador/matricula.js"
   },
   "private": true,
   "jest": {

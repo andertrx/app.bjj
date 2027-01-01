@@ -56,7 +56,7 @@ export function Campo({ rotulo, valor, aoMudar, ajuda, erro, tipo = 'texto', ...
           onBlur={() => setFoco(false)}
           style={[
             tipografia.corpo,
-            { lineHeight: undefined, flex: 1, minWidth: 0, color: cores.texto, paddingVertical: espaco.sm, paddingRight: espaco.sm, outlineWidth: 0 },
+            { lineHeight: undefined, flex: 1, minHeight: resto.multiline ? 96 : undefined, textAlignVertical: resto.multiline ? 'top' : undefined, minWidth: 0, color: cores.texto, paddingVertical: espaco.sm, paddingRight: espaco.sm, outlineWidth: 0 },
           ]}
         />
         {tipo === 'senha' && (

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
-import type { Papel, Permissao } from './acesso';
+import { daEquipe, type Papel, type Permissao } from './acesso';
 import { supabase } from './supabase';
 
 export type Unidade = { id: string; nome: string; endereco: string | null; ativa: boolean };
@@ -38,6 +38,7 @@ export function useEquipe(academia: string, ligado = true) {
       type Linha = Omit<Pessoa, 'papeis'> & { papeis: { papel: Papel }[] };
       const pessoas = (v.data as unknown as Linha[])
         .map((p): Pessoa => ({ ...p, papeis: p.papeis.map((x) => x.papel) }))
+        .filter((p) => daEquipe(p.papeis))
         .sort((a, b) => Number(b.ativo) - Number(a.ativo) || a.conta.nome.localeCompare(b.conta.nome, 'pt-BR'));
       return { pessoas, convites: c.data as Convite[] };
     },

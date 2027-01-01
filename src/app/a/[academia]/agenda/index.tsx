@@ -3,10 +3,11 @@ import { ScrollView, View } from 'react-native';
 
 import { useAcademia } from '@/dados/Academia';
 import { useUnidades } from '@/dados/consultas';
+import { useMinhasAulas, type MinhaAula } from '@/dados/familia';
 import { DIAS, DIAS_CURTOS } from '@/dados/horarios';
 import { fimDaAula, nomes, ocupacao, useAgenda, type Aula } from '@/dados/turmas';
 import { diaDaSemana, hojeIso, inicioDaSemana, mostrarData, somarDias } from '@/dados/validar';
-import { LinhaAula, seloDaAula } from '@/telas/LinhaAula';
+import { daFamilia, LinhaAula, seloDaAula } from '@/telas/LinhaAula';
 import { useFormato, useTema } from '@/tema/Tema';
 import { espaco, raio } from '@/tema/tokens';
 import { Cartao } from '@/ui/Basicos';
@@ -21,7 +22,7 @@ import { Toque } from '@/ui/Toque';
 
 const curta = (iso: string) => mostrarData(iso).slice(0, 5);
 
-function CartaoAula({ aula }: { aula: Aula }) {
+function CartaoAula({ aula, minhas }: { aula: Aula; minhas?: MinhaAula[] }) {
   const { cores } = useTema();
   const router = useRouter();
   const { academia } = useAcademia();
@@ -41,6 +42,11 @@ function CartaoAula({ aula }: { aula: Aula }) {
       <Texto variante="legenda" cor="textoSuave" numberOfLines={2}>
         {nomes(aula.professores)}
       </Texto>
+      {daFamilia(aula.id, minhas) !== '' && (
+        <Texto variante="legenda" cor="destaqueTexto">
+          {daFamilia(aula.id, minhas)}
+        </Texto>
+      )}
       {seloDaAula(aula) ?? (
         <Texto variante="legenda" cor="textoSuave">
           {aula.ocupadas}/{aula.vagas}
@@ -54,13 +60,14 @@ export default function Agenda() {
   const router = useRouter();
   const { cores } = useTema();
   const computador = useFormato() === 'computador';
-  const { academia, pode, ehProfessor } = useAcademia();
+  const { academia, pode, ehProfessor, ehFamilia } = useAcademia();
   // Dia e filtros ficam no endereço: voltar da aula devolve a mesma tela.
   const filtros = useLocalSearchParams<{ dia?: string; unidade?: string; todas?: string }>();
   const unidades = useUnidades(academia.id);
   const dia = /^\d{4}-\d{2}-\d{2}$/.test(filtros.dia ?? '') ? filtros.dia! : hojeIso();
   const inicio = inicioDaSemana(dia);
   const agenda = useAgenda(academia.id, inicio, 7);
+  const { data: minhas } = useMinhasAulas(academia.id, inicio, 7, ehFamilia);
   const semana = Array.from({ length: 7 }, (_, i) => somarDias(inicio, i));
   const varias = (unidades.data?.length ?? 0) > 1;
   const soMinhas = ehProfessor && filtros.todas !== 'sim';
@@ -90,7 +97,7 @@ export default function Agenda() {
             return visiveis.length === 0 ? (
               <Mensagem icone={CalendarX} titulo="Nenhuma aula nesta semana" texto={soMinhas ? 'Retire o filtro Minhas aulas para ver a grade toda.' : 'As aulas aparecem quando uma turma tem horário.'} />
             ) : (
-              <ScrollView horizontal contentContainerStyle={{ flexGrow: 1 }}>
+              <ScrollView horizontal contentContainerStyle={{ width: '100%', minWidth: 7 * 128 + 6 * espaco.xs }}>
                 <View style={{ flexDirection: 'row', gap: espaco.xs, flex: 1 }}>
                   {semana.map((d) => (
                     <View key={d} style={{ flex: 1, minWidth: 128, gap: espaco.xs }}>
@@ -103,7 +110,7 @@ export default function Agenda() {
                         </Texto>
                       </View>
                       {do_dia(d).map((a) => (
-                        <CartaoAula key={a.id} aula={a} />
+                        <CartaoAula key={a.id} aula={a} minhas={minhas} />
                       ))}
                     </View>
                   ))}
@@ -139,7 +146,7 @@ export default function Agenda() {
                 {lista.length === 0 ? (
                   <Mensagem icone={CalendarDays} titulo={`Nenhuma aula ${d_semana(dia)}`} texto={soMinhas ? 'Retire o filtro Minhas aulas para ver todas.' : 'Escolha outro dia da semana.'} />
                 ) : (
-                  lista.map((a, i) => <LinhaAula key={a.id} aula={a} comUnidade={varias && !filtros.unidade} ultimo={i === lista.length - 1} />)
+                  lista.map((a, i) => <LinhaAula key={a.id} aula={a} minhas={minhas} comUnidade={varias && !filtros.unidade} ultimo={i === lista.length - 1} />)
                 )}
               </Cartao>
             </>

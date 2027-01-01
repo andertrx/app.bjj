@@ -63,13 +63,13 @@ export default function CriarConta() {
 
   return (
     <SemConta>
-      <Pagina estreita titulo="Criar conta" texto="Para donos e equipe de academias." voltarPara="/entrar">
+      <Pagina estreita titulo="Criar conta" texto="Uma conta serve para dono, equipe, aluno e responsável." voltarPara="/entrar">
         <Campo rotulo="Seu nome" valor={nome} aoMudar={setNome} autoComplete="name" maxLength={120} erro={erros.nome} />
         <Campo rotulo="E-mail" valor={email} aoMudar={setEmail} inputMode="email" autoCapitalize="none" autoCorrect={false} autoComplete="email" erro={erros.email} />
         <Campo rotulo="Senha" tipo="senha" valor={senha} aoMudar={setSenha} autoComplete="new-password" ajuda="Pelo menos 8 caracteres." erro={erros.senha} onSubmitEditing={() => void criar()} />
         <Botao titulo="Criar conta" largo carregando={enviando} aoTocar={() => void criar()} />
         <Texto variante="legenda" cor="textoSuave" centro>
-          Alunos recebem o acesso pela própria academia.
+          É aluno ou responsável? Abra primeiro o link de matrícula da sua academia.
         </Texto>
       </Pagina>
     </SemConta>

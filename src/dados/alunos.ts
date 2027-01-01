@@ -1,5 +1,6 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 
+import type { Acesso, Consentimento, Documento, SituacaoSaude } from './familia';
 import { chamar } from './supabase';
 
 export type SituacaoAluno = 'ativo' | 'trancado' | 'inativo';
@@ -30,6 +31,16 @@ export type Aluno = {
   responsaveis: Responsavel[];
   dependentes: { id: string; nome: string }[];
   situacoes: { id: number; situacao: SituacaoAluno; motivo: string | null; criado_em: string; por: string }[];
+  foto: string | null;
+  alerta: string | null;
+  saude: SituacaoSaude;
+  ve_saude: boolean;
+  /** Nulo quando a pessoa não pode ver documentos. */
+  documentos: Documento[] | null;
+  consentimentos: Consentimento[];
+  /** Situação do login do aluno e de cada responsável. */
+  acessos: Record<string, Acesso>;
+  exclusao_pedida_em: string | null;
   observacoes: { id: string; texto: string; criado_em: string; autor: string; pode_apagar: boolean }[];
 };
 

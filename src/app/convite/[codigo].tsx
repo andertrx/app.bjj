@@ -3,7 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { View } from 'react-native';
 
 import { listarPapeis, type Papel } from '@/dados/acesso';
-import { esquecerConvite, guardarConvite } from '@/dados/convitePendente';
+import { esquecerDestino, guardarDestino } from '@/dados/destinoPendente';
 import { useSessao } from '@/dados/Sessao';
 import { chamar, supabase } from '@/dados/supabase';
 import { useAcao } from '@/dados/useAcao';
@@ -19,7 +19,7 @@ import { Marca } from '@/ui/Marca';
 import { Pagina } from '@/ui/Pagina';
 import { Texto } from '@/ui/Texto';
 
-type Convite = { academia: string; cidade: string; cor: string; logo: string | null; papeis: Papel[]; email: string };
+type Convite = { academia: string; cidade: string; cor: string; logo: string | null; papeis: Papel[]; email: string; /** Primeiro nome, no convite de aluno ou responsável. */ para: string | null };
 
 function Detalhe({ codigo, conta }: { codigo: string; conta?: string }) {
   const router = useRouter();
@@ -31,18 +31,18 @@ function Detalhe({ codigo, conta }: { codigo: string; conta?: string }) {
     const ok = await executar(
       async () => {
         academia = await chamar<string>('aceitar_convite', { p_codigo: codigo });
-        await esquecerConvite();
+        await esquecerDestino();
       },
-      { sucesso: 'Bem-vindo à equipe.' },
+      { sucesso: 'Acesso liberado.' },
     );
     if (ok) router.replace(`/a/${academia}`);
   };
   const seguir = async (para: '/criar-conta' | '/entrar') => {
-    await guardarConvite(codigo);
+    await guardarDestino(`/convite/${codigo}`);
     router.push(para);
   };
   const ignorar = async () => {
-    await esquecerConvite();
+    await esquecerDestino();
     router.replace('/');
   };
 
@@ -60,7 +60,7 @@ function Detalhe({ codigo, conta }: { codigo: string; conta?: string }) {
                 </View>
               </View>
               <Texto>
-                Função: {listarPapeis(c.papeis)}. Convite para {c.email}.
+                {c.para ? `Acesso de ${c.para}` : 'Função'}: {listarPapeis(c.papeis)}. Convite para {c.email}.
               </Texto>
               {conta ? (
                 <>
@@ -73,7 +73,7 @@ function Detalhe({ codigo, conta }: { codigo: string; conta?: string }) {
                     titulo="Usar outra conta"
                     variante="discreto"
                     largo
-                    aoTocar={() => void guardarConvite(codigo).then(() => supabase.auth.signOut({ scope: 'local' }))}
+                    aoTocar={() => void guardarDestino(`/convite/${codigo}`).then(() => supabase.auth.signOut({ scope: 'local' }))}
                   />
                 </>
               ) : (
@@ -96,7 +96,7 @@ export default function TelaConvite() {
   const { codigo } = useLocalSearchParams<{ codigo: string }>();
   const { usuario } = useSessao();
   const pagina = (conta?: string) => (
-    <Pagina estreita titulo="Convite para a equipe">
+    <Pagina estreita titulo="Você recebeu um convite">
       <Detalhe codigo={codigo} conta={conta} />
     </Pagina>
   );

@@ -7,7 +7,8 @@ import { DIAS } from '@/dados/horarios';
 import { chamar } from '@/dados/supabase';
 import { avisoDaFila, fimDaAula, nomes, ocupacao, useAula, useProfessores, type AlunoAula, type AulaCompleta } from '@/dados/turmas';
 import { useAcao } from '@/dados/useAcao';
-import { diaDaSemana, idade, mostrarData } from '@/dados/validar';
+import { agoraIso, diaDaSemana, idade, mostrarData } from '@/dados/validar';
+import { AulasFamilia } from '@/telas/AulasFamilia';
 import { EscolherAluno } from '@/telas/EscolherAluno';
 import { seloDaAula } from '@/telas/LinhaAula';
 import { espaco } from '@/tema/tokens';
@@ -23,7 +24,7 @@ import { Texto } from '@/ui/Texto';
 function Detalhe({ aula }: { aula: AulaCompleta }) {
   const router = useRouter();
   const avisar = useAviso();
-  const { academia } = useAcademia();
+  const { academia, ehEquipe } = useAcademia();
   const { executar, executando } = useAcao();
   const [folha, setFolha] = useState<'incluir' | 'cancelar' | 'professor'>('incluir');
   const [visivel, setVisivel] = useState(false);
@@ -36,6 +37,7 @@ function Detalhe({ aula }: { aula: AulaCompleta }) {
   };
   const fechar = () => setVisivel(false);
   const aberta = aula.situacao === 'agendada' && !aula.terminou;
+  const comecou = `${aula.data} ${aula.hora}` <= agoraIso();
   const confirmados = aula.alunos?.filter((a) => a.tipo !== 'espera') ?? [];
   const fila = aula.alunos?.filter((a) => a.tipo === 'espera') ?? [];
   const lotada = aula.ocupadas >= aula.vagas;
@@ -53,7 +55,7 @@ function Detalhe({ aula }: { aula: AulaCompleta }) {
         <Item
           key={a.id}
           titulo={a.nome}
-          detalhe={`${idade(a.nascimento)} anos. ${a.tipo === 'fixo' ? 'Lugar fixo na turma' : a.tipo === 'espera' ? `${i + 1}º da fila` : aula.exige_reserva ? 'Reserva' : 'Aula avulsa'}`}
+          detalhe={`${aula.alertas[a.id] ? `Saúde: ${aula.alertas[a.id]}. ` : ''}${a.nascimento ? `${idade(a.nascimento)} anos. ` : ''}${a.tipo === 'fixo' ? 'Lugar fixo na turma' : a.tipo === 'espera' ? `${i + 1}º da fila` : aula.exige_reserva ? 'Reserva' : 'Aula avulsa'}`}
           inicio={<Avatar nome={a.nome} />}
           fim={aula.pode_reservar && aberta && a.tipo !== 'fixo' ? <Botao titulo="Retirar" variante="discreto" aoTocar={() => setRetirar(a)} /> : undefined}
           ultimo={i === l.length - 1}
@@ -85,6 +87,12 @@ function Detalhe({ aula }: { aula: AulaCompleta }) {
         </Texto>
       </Cartao>
 
+      {aula.familia.length > 0 && (
+        <Secao titulo="Sua família nesta aula">
+          <AulasFamilia aberta={aberta && !comecou} linhas={aula.familia.map((f) => ({ chave: f.id, aula: aula.id, aluno: f.id, nome: f.nome.split(' ')[0], titulo: f.nome, estado: f.estado }))} />
+        </Secao>
+      )}
+
       {aula.pode_reservar && aberta && (
         <Botao titulo={lotada ? 'Colocar na espera' : aula.exige_reserva ? 'Reservar para aluno' : 'Incluir aula avulsa'} icone={UserPlus} largo aoTocar={() => abrir('incluir')} />
       )}
@@ -106,7 +114,7 @@ function Detalhe({ aula }: { aula: AulaCompleta }) {
             </Secao>
           )}
         </>
-      ) : (
+      ) : ehEquipe && (
         <Texto cor="textoSuave">Só os professores desta turma e quem cuida dos alunos veem os nomes.</Texto>
       )}
 

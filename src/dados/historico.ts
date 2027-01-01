@@ -52,8 +52,8 @@ export function descrever(r: Registro, permissoes: Record<string, string>): stri
       if ('ativa' in novo) return `${novo.ativa ? 'Reativou' : 'Desativou'} a unidade ${alvo}`;
       return `Na unidade ${alvo}, alterou ${mudancas()}`;
     case 'vinculos':
-      if (r.acao === 'insert') return `${alvo} entrou na equipe`;
-      if (r.acao === 'delete') return `${alvo} saiu da equipe`;
+      if (r.acao === 'insert') return `${alvo} passou a ter acesso`;
+      if (r.acao === 'delete') return `${alvo} deixou de ter acesso`;
       return `${novo.ativo ? 'Devolveu' : 'Retirou'} o acesso de ${alvo}`;
     case 'vinculo_papeis':
       return r.acao === 'delete' ? `Retirou a função ${papel(r.antes?.papel)} de ${alvo}` : `Deu a função ${papel(novo.papel)} a ${alvo}`;
@@ -88,6 +88,18 @@ export function descrever(r: Registro, permissoes: Record<string, string>): stri
     }
     case 'feriados':
       return `${r.acao === 'delete' ? 'Retirou' : 'Marcou'} o feriado ${alvo}`;
+    case 'matriculas':
+      return r.acao === 'delete' ? 'Recusou um pedido de matrícula' : `Aprovou a matrícula de ${alvo}`;
+    case 'links_matricula':
+      return novo.trocou ? 'Trocou o link de matrícula' : `${novo.aberta ? 'Abriu' : 'Fechou'} as matrículas pelo link`;
+    case 'acessos_pessoa':
+      return r.acao === 'delete' ? `Retirou o acesso de ${alvo}` : `Criou um convite de acesso para ${alvo}`;
+    case 'aluno_saude':
+      return r.acao === 'delete' ? `Apagou as respostas de saúde de ${alvo}` : `Respondeu o questionário de saúde de ${alvo}`;
+    case 'aluno_documentos':
+      return `${r.acao === 'delete' ? 'Apagou' : 'Enviou'} um documento de ${alvo}`;
+    case 'exclusoes':
+      return 'Excluiu os dados pessoais de um aluno';
     default:
       return 'Fez uma alteração';
   }

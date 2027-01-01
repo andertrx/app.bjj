@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
+import type { EstadoAula } from './familia';
 import type { Horario } from './horarios';
 import { chamar } from './supabase';
 
@@ -45,7 +46,7 @@ export type Aula = {
   minha: boolean;
   terminou: boolean;
 };
-export type AlunoAula = { id: string; nome: string; nascimento: string; tipo: 'fixo' | 'reserva' | 'espera' };
+export type AlunoAula = { id: string; nome: string; nascimento: string | null; tipo: 'fixo' | 'reserva' | 'espera' };
 export type AulaCompleta = Aula & {
   idade_min: number | null;
   idade_max: number | null;
@@ -53,6 +54,9 @@ export type AulaCompleta = Aula & {
   substituto_id: string | null;
   pode_reservar: boolean;
   pode_mudar: boolean;
+  familia: { id: string; nome: string; estado: EstadoAula }[];
+  /** Avisos de saúde autorizados, por aluno. */
+  alertas: Record<string, string>;
   alunos: AlunoAula[] | null;
 };
 

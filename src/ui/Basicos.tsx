@@ -1,4 +1,4 @@
-import { ChevronRight, CircleAlert, CircleCheck, Clock, Info, type Icone as TipoIcone } from '@/ui/icones';
+import { Check, ChevronRight, CircleAlert, CircleCheck, Clock, Info, type Icone as TipoIcone } from '@/ui/icones';
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
@@ -65,8 +65,10 @@ export function Avatar({ nome, corFaixa, tamanho = 44 }: { nome: string; corFaix
   );
 }
 
-type ItemProps = { titulo: string; detalhe?: string; inicio?: ReactNode; fim?: ReactNode; aoTocar?: () => void; ultimo?: boolean };
-export function Item({ titulo, detalhe, inicio, fim, aoTocar, ultimo }: ItemProps) {
+type ItemProps = {
+  /** Opção de uma escolha única: troca a seta pela marca. Use dentro de um radiogroup. */
+  marcado?: boolean; titulo: string; detalhe?: string; inicio?: ReactNode; fim?: ReactNode; aoTocar?: () => void; ultimo?: boolean };
+export function Item({ titulo, detalhe, inicio, fim, aoTocar, ultimo, marcado }: ItemProps) {
   const { cores } = useTema();
   const estilo: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: espaco.sm, minHeight: 68, paddingVertical: espaco.sm, paddingHorizontal: espaco.md, borderBottomWidth: ultimo ? 0 : 1, borderColor: cores.borda };
   // Só corta quando o toque abre o conteúdo inteiro.
@@ -85,11 +87,12 @@ export function Item({ titulo, detalhe, inicio, fim, aoTocar, ultimo }: ItemProp
         )}
       </View>
       {fim && <View style={{ justifyContent: 'center' }}>{fim}</View>}
-      {aoTocar && <ChevronRight size={20} color={cores.textoSuave} />}
+      {aoTocar && marcado === undefined && <ChevronRight size={20} color={cores.textoSuave} />}
+      {marcado !== undefined && <View style={{ width: 22 }}>{marcado && <Check size={22} color={cores.destaqueTexto} />}</View>}
     </>
   );
   return aoTocar ? (
-    <Toque onPress={aoTocar} fundoSobre={cores.elevado} style={estilo}>
+    <Toque onPress={aoTocar} role={marcado === undefined ? 'button' : 'radio'} aria-checked={marcado} fundoSobre={cores.elevado} style={estilo}>
       {conteudo}
     </Toque>
   ) : (

@@ -10,12 +10,12 @@ export function useAcao() {
   const cache = useQueryClient();
   const [executando, setExecutando] = useState(false);
 
-  async function executar(fazer: () => Promise<unknown>, op: { sucesso?: string; desfazer?: () => Promise<unknown>; aoErro?: (m: string) => void } = {}): Promise<boolean> {
+  async function executar(fazer: () => Promise<unknown>, op: { sucesso?: string; desfazer?: () => Promise<unknown>; aoErro?: (m: string) => void; /** Consultas que deixam de existir com esta ação. */ esquecer?: string[] } = {}): Promise<boolean> {
     if (executando) return false;
     setExecutando(true);
     try {
       await fazer();
-      await cache.invalidateQueries();
+      await cache.invalidateQueries({ predicate: (q) => !op.esquecer?.includes(String(q.queryKey[0])) });
       const { desfazer } = op;
       if (op.sucesso) avisar({ texto: op.sucesso, desfazer: desfazer && (() => void executar(desfazer, { sucesso: 'Desfeito.' })) });
       return true;

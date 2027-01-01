@@ -69,7 +69,7 @@ export function Navegacao({ itens, topo, children }: { itens: ItemMenu[]; topo?:
         }}>
         {formato === 'computador' && topo}
         {itens.map((i) => (
-          <Aba key={i.href} {...i} ativo={i.exato ? caminho === i.href : [i.href, ...(i.tambem ?? [])].some((h) => caminho === h || caminho.startsWith(`${h}/`))} />
+          <Aba key={i.href} {...i} ativo={caminho === i.href || [...(i.exato ? [] : [i.href]), ...(i.tambem ?? [])].some((h) => caminho === h || caminho.startsWith(`${h}/`))} />
         ))}
       </View>
     </View>

@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Platform, Share, View } from 'react-native';
+import { View } from 'react-native';
 
-import type { Acesso } from '@/dados/acesso';
+import { daEquipe, type Acesso } from '@/dados/acesso';
+import { salvarTexto } from '@/dados/arquivos';
 import { chamar, supabase } from '@/dados/supabase';
 import { useAcao } from '@/dados/useAcao';
 import { useTema } from '@/tema/Tema';
@@ -18,16 +19,7 @@ import { Interruptor, Segmentado } from '@/ui/Selecao';
 import { Folha } from '@/ui/Sobreposicao';
 import { Texto } from '@/ui/Texto';
 
-async function baixarDados() {
-  const texto = JSON.stringify(await chamar('exportar_meus_dados'), null, 2);
-  if (Platform.OS !== 'web') return void (await Share.share({ message: texto }));
-  const url = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'meus-dados.json';
-  a.click();
-  URL.revokeObjectURL(url);
-}
+const baixarDados = async () => salvarTexto('meus-dados.json', JSON.stringify(await chamar('exportar_meus_dados'), null, 2), 'application/json');
 
 function ExcluirConta() {
   const sozinho = useQuery({ queryKey: ['sem-outro-dono'], staleTime: 0, queryFn: () => chamar<{ id: string; nome: string }[]>('academias_sem_outro_dono') });
@@ -42,7 +34,7 @@ function ExcluirConta() {
     <Consulta consulta={sozinho} linhas={1}>
       {(academias) => (
         <>
-          <Texto>Seu acesso e seus dados pessoais são apagados agora. Não dá para desfazer.</Texto>
+          <Texto>Seu acesso e seus dados pessoais são apagados agora. Não dá para desfazer. As fichas de aluno continuam com a academia: para apagá-las, peça a exclusão em cada ficha antes.</Texto>
           {academias.length > 0 && (
             <Texto cor="perigo">
               Você é o único dono de {academias.map((a) => a.nome).join(', ')}. Se continuar, {academias.length === 1 ? 'ela será encerrada' : 'elas serão encerradas'} e toda a equipe perde o acesso. Para manter, dê a função de dono a outra pessoa antes.
@@ -117,7 +109,7 @@ export function MinhaConta({ acesso, voltarPara }: { acesso: Acesso; voltarPara?
       <Secao titulo="Acesso">
         <Cartao semPreenchimento>
           {(acesso.academias.length > 1 || acesso.admin) && <Item titulo="Trocar de academia" inicio={<Building2 {...icone} />} aoTocar={() => router.replace('/')} />}
-          {acesso.academias.length === 1 && !acesso.admin && <Item titulo="Criar outra academia" inicio={<Building2 {...icone} />} aoTocar={() => router.push('/criar-academia')} />}
+          {acesso.academias.length === 1 && !acesso.admin && daEquipe(acesso.academias[0].papeis) && <Item titulo="Criar outra academia" inicio={<Building2 {...icone} />} aoTocar={() => router.push('/criar-academia')} />}
           <Item titulo="Trocar senha" inicio={<KeyRound {...icone} />} aoTocar={() => setTrocarSenha(true)} />
           <Item titulo="Sair deste aparelho" inicio={<LogOut {...icone} />} aoTocar={() => void supabase.auth.signOut({ scope: 'local' })} ultimo />
         </Cartao>

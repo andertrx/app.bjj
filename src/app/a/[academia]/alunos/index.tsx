@@ -6,18 +6,31 @@ import { useAcademia } from '@/dados/Academia';
 import { nomeSituacao, useAlunos, type SituacaoAluno } from '@/dados/alunos';
 import { useUnidades } from '@/dados/consultas';
 import { mensagemDoErro } from '@/dados/erros';
+import { usePendencias } from '@/dados/matricula';
 import { idade } from '@/dados/validar';
 import { espaco } from '@/tema/tokens';
 import { Avatar, Cartao, Item, Selo } from '@/ui/Basicos';
 import { Botao } from '@/ui/Botao';
 import { Campo } from '@/ui/Campo';
 import { CarregandoLista, Mensagem, SemPermissao } from '@/ui/Estados';
-import { CircleAlert, GraduationCap, Search, UserPlus } from '@/ui/icones';
+import { CircleAlert, ClipboardList, FileUp, GraduationCap, Search, UserPlus } from '@/ui/icones';
 import { Pagina } from '@/ui/Pagina';
 import { Filtro } from '@/ui/Selecao';
 import { useEspera } from '@/ui/useEspera';
 
 const SITUACOES: SituacaoAluno[] = ['ativo', 'trancado', 'inativo'];
+
+function Atalhos() {
+  const router = useRouter();
+  const { academia } = useAcademia();
+  const quantos = usePendencias(academia.id).data?.matriculas ?? 0;
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.xs }}>
+      <Botao titulo={quantos > 0 ? `Matrículas (${quantos})` : 'Matrículas'} icone={ClipboardList} variante="secundario" aoTocar={() => router.push(`/a/${academia.id}/matriculas` as Href)} />
+      <Botao titulo="Importar" icone={FileUp} variante="secundario" aoTocar={() => router.push(`/a/${academia.id}/alunos/importar` as Href)} />
+    </View>
+  );
+}
 
 export default function Alunos() {
   const router = useRouter();
@@ -41,14 +54,18 @@ export default function Alunos() {
   return (
     <Pagina titulo="Alunos" texto={pode('alunos.ver') ? undefined : 'Alunos das suas turmas.'} acao={pode('alunos.editar') ? <Botao titulo="Novo aluno" icone={UserPlus} aoTocar={novo} /> : undefined}>
       {nenhumCadastrado ? (
-        <Mensagem
-          icone={GraduationCap}
-          titulo="Nenhum aluno ainda"
-          texto={pode('alunos.editar') ? 'Cadastre o primeiro. Leva menos de um minuto.' : 'Quando alguém entrar nas suas turmas, aparece aqui.'}
-          acao={pode('alunos.editar') ? { titulo: 'Cadastrar aluno', aoTocar: novo } : undefined}
-        />
+        <>
+          <Mensagem
+            icone={GraduationCap}
+            titulo="Nenhum aluno ainda"
+            texto={pode('alunos.editar') ? 'Cadastre o primeiro. Leva menos de um minuto.' : 'Quando alguém entrar nas suas turmas, aparece aqui.'}
+            acao={pode('alunos.editar') ? { titulo: 'Cadastrar aluno', aoTocar: novo } : undefined}
+          />
+          {pode('alunos.editar') && <Atalhos />}
+        </>
       ) : (
         <>
+          {pode('alunos.editar') && <Atalhos />}
           <Campo tipo="busca" rotulo="Aluno, responsável ou matrícula" valor={busca} aoMudar={setBusca} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.xs }}>
             {SITUACOES.map((s) => (

@@ -51,7 +51,7 @@ npm run test:banco
 
 ### Testar o fluxo completo
 
-Percorre o sistema no navegador como dono, gestor e administrador, incluindo alunos, turmas e agenda (também como professor), em telas de 320 a 1366 px. Cria contas de teste e só funciona com o Supabase local. Precisa do Playwright e do `psql`, e do conteúdo de `dist` (gerado por `npm run build:web`) servido em http://localhost:4173, com todas as rotas caindo em `index.html`.
+Percorre o sistema no navegador como dono, gestor, administrador, professor, recepção, responsável e aluno, incluindo turmas, agenda e matrícula online, em telas de 320 a 1366 px. Cria contas de teste e só funciona com o Supabase local. Precisa do Playwright e do `psql`, e do conteúdo de `dist` (gerado por `npm run build:web`) servido em http://localhost:4173, com todas as rotas caindo em `index.html`.
 
 ```bash
 npm run test:navegador

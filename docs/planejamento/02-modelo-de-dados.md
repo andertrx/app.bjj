@@ -77,15 +77,16 @@ erDiagram
 | `alunos` | matrícula, unidade, situação (ativo, trancado, inativo), início | 1 para 1 com pessoa |
 | `aluno_situacoes` | histórico de trancamento e saída, com motivo | base do cálculo de evasão |
 | `responsabilidades` | responsável + aluno, parentesco, financeiro?, pode ver saúde? | vários responsáveis por aluno |
-| `aluno_saude` | respostas do PAR-Q, restrições, validade | **leitura só por função que registra o acesso** |
-| `aluno_saude_alertas` | frase curta autorizada para o professor | ex.: "evitar impacto no joelho esquerdo" |
-| `saude_acessos` | quem viu, quando, motivo | só inclusão |
+| `aluno_saude` | respostas, aviso curto para o professor, validade de um ano | **leitura só por função que registra o acesso** |
+| `questionarios_saude` | as perguntas, por versão | resposta antiga continua ligada às perguntas da época |
+| `saude_acessos` | quem viu, o quê e quando | só inclusão |
 | `aluno_documentos` | tipo, arquivo, validade | arquivo privado, link temporário |
 | `aluno_observacoes` | texto, autor, visibilidade | interna nunca aparece ao aluno |
-| `pedidos_matricula` | dados enviados pelo link público, situação | quarentena: só vira aluno após aprovação |
+| `links_matricula`, `pedidos_matricula` | link da academia e dados enviados por ele | quarentena: só vira aluno após aprovação; recusado perde os dados na hora |
+| `convites_pessoa` | acesso de um aluno ou responsável já cadastrado | vale 7 dias, só para o e-mail convidado |
 | `links_matricula` | código, unidade, validade | |
-| `termos_versoes`, `consentimentos` | texto aceito, versão, data, por quem e em nome de quem | menor: aceite pelo responsável |
-| `pedidos_lgpd` | exportação ou exclusão, prazo, situação | |
+| `termos_versoes`, `consentimentos`, `aluno_consentimentos` | texto aceito, versão, data, por quem e em nome de quem | menor: aceite pelo responsável |
+| `alunos.exclusao_pedida_em` | pedido de exclusão feito pela família | o dono conclui; sobra um registro sem nome |
 
 ### Turmas e agenda (F2)
 

@@ -17,6 +17,8 @@ type Props = {
   /** Ocupa toda a largura. */
   largo?: boolean;
   dica?: string;
+  /** Nome completo para o leitor de tela, quando há vários botões iguais. */
+  rotulo?: string;
 };
 
 const aparencia: Record<Variante, { fundo?: keyof Cores; texto: keyof Cores | 'branco'; borda?: keyof Cores }> = {
@@ -26,7 +28,7 @@ const aparencia: Record<Variante, { fundo?: keyof Cores; texto: keyof Cores | 'b
   perigo: { fundo: 'perigoSolido', texto: 'branco' },
 };
 
-export function Botao({ titulo, aoTocar, variante = 'primario', icone: Icone, carregando, desativado, largo, dica }: Props) {
+export function Botao({ titulo, aoTocar, variante = 'primario', icone: Icone, carregando, desativado, largo, dica, rotulo = titulo }: Props) {
   const { cores } = useTema();
   const a = aparencia[variante];
   const parado = desativado || carregando;
@@ -38,7 +40,7 @@ export function Botao({ titulo, aoTocar, variante = 'primario', icone: Icone, ca
       aria-disabled={parado}
       aria-busy={carregando}
       accessibilityHint={dica}
-      aria-label={titulo}
+      aria-label={rotulo}
       fundoSobre={variante === 'discreto' || variante === 'secundario' ? cores.elevado : undefined}
       style={{
         minHeight: TOQUE_MINIMO,

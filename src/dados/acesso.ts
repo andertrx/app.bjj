@@ -4,7 +4,7 @@ import { useSessao } from './Sessao';
 import { chamar, supabase } from './supabase';
 
 export type Papel = 'dono' | 'gestor' | 'recepcao' | 'professor' | 'aluno' | 'responsavel';
-export type Permissao = 'academia.editar' | 'unidades.gerenciar' | 'equipe.gerenciar' | 'permissoes.gerenciar' | 'auditoria.ver' | 'alunos.ver' | 'alunos.contato' | 'alunos.editar' | 'alunos.situacao' | 'turmas.gerenciar' | 'aulas.gerenciar' | 'reservas.gerenciar';
+export type Permissao = 'academia.editar' | 'unidades.gerenciar' | 'equipe.gerenciar' | 'permissoes.gerenciar' | 'auditoria.ver' | 'alunos.ver' | 'alunos.contato' | 'alunos.editar' | 'alunos.situacao' | 'turmas.gerenciar' | 'aulas.gerenciar' | 'reservas.gerenciar' | 'saude.alerta' | 'saude.ver';
 export type Situacao = 'ativa' | 'suspensa' | 'encerrada';
 
 export const nomePapel: Record<Papel, string> = {
@@ -21,6 +21,9 @@ export const descricaoPapel: Partial<Record<Papel, string>> = {
   recepcao: 'Matrícula, presença e cobrança',
   professor: 'Turmas, chamada e graduação',
 };
+/** Tem alguma função na equipe? Aluno e responsável não contam. */
+export const daEquipe = (p: Papel[]) => p.some((x) => x !== 'aluno' && x !== 'responsavel');
+export const daFamilia = (p: Papel[]) => p.includes('aluno') || p.includes('responsavel');
 export const listarPapeis = (p: Papel[]) => p.map((x) => nomePapel[x]).join(', ');
 
 export type AcademiaAcesso = {
@@ -34,7 +37,8 @@ export type AcademiaAcesso = {
   papeis: Papel[];
   permissoes: Permissao[];
 };
-export type Acesso = { conta: { id: string; nome: string; email: string }; admin: boolean; termos_em_dia: boolean; academias: AcademiaAcesso[] };
+export type PedidoEnviado = { id: string; academia: string; nome: string; situacao: 'pendente' | 'recusado'; motivo: string | null; criado_em: string };
+export type Acesso = { pedidos: PedidoEnviado[]; conta: { id: string; nome: string; email: string }; admin: boolean; termos_em_dia: boolean; academias: AcademiaAcesso[] };
 
 /** Quem sou, onde entro e o que posso. A tela usa para mostrar; quem protege é o servidor. */
 export function useAcesso() {

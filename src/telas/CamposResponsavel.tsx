@@ -46,7 +46,7 @@ export const enviarResponsavel = (d: DadosResponsavel, comContato = true) => ({
   ...(d.existente ? { id: d.existente.id } : { nome: d.nome, ...(comContato ? { telefone: d.telefone, email: d.email, cpf: d.cpf } : {}) }),
 });
 
-const PARENTESCOS = ['Mãe', 'Pai', 'Avó', 'Avô', 'Tutor'];
+export const PARENTESCOS = ['Mãe', 'Pai', 'Avó', 'Avô', 'Tutor'];
 
 export function CamposResponsavel({ dados, aoMudar, erros, editando, comContato = true }: { dados: DadosResponsavel; aoMudar: (d: DadosResponsavel) => void; erros: ErrosResponsavel; editando?: boolean; comContato?: boolean }) {
   const { academia } = useAcademia();

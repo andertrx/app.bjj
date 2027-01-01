@@ -84,7 +84,8 @@ Se qualquer resposta for não, a ação é negada. A tela usa a mesma resposta p
 - As funções de permissão ficam num esquema que o app não consegue chamar diretamente.
 - Ações delicadas (check-in, graduação, baixa, estorno, leitura de saúde) são funções do servidor; a gravação direta nessas tabelas é bloqueada.
 - A chave de administrador do Supabase existe só nas funções de servidor. Nunca vai para o app.
-- Formulário público de matrícula: limite de envios, proteção contra robôs e nenhuma leitura de volta.
+- Matrícula online: quem envia precisa de conta com e-mail confirmado, o que barra robôs e liga o pedido à pessoa. Há limite de pedidos abertos por conta, e a página pública só mostra dados da academia.
+- Respostas de saúde e atestados: cada abertura por alguém da equipe grava quem viu e quando, e a família também vê essa lista.
 
 ## Teste que prova o isolamento
 

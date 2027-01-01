@@ -86,6 +86,9 @@ export const inicioDaSemana = (iso: string) => somarDias(iso, -((diaDaSemana(iso
 export const mostrarData = (iso: string) => iso.slice(0, 10).split('-').reverse().join('/');
 export const hojeIso = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 
+/** "2027-01-31 19:05", no horário da academia. */
+export const agoraIso = () => `${hojeIso()} ${new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }).format(new Date())}`;
+
 export function idade(nascimento: string, hoje = hojeIso()): number {
   return Number(hoje.slice(0, 4)) - Number(nascimento.slice(0, 4)) - (hoje.slice(5) < nascimento.slice(5) ? 1 : 0);
 }

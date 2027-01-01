@@ -5,9 +5,11 @@ import { useAcademia } from '@/dados/Academia';
 import { listarPapeis, useAcesso } from '@/dados/acesso';
 import { useAlunos } from '@/dados/alunos';
 import { useEquipe, useUnidades } from '@/dados/consultas';
+import { usePendencias } from '@/dados/matricula';
 import { useAgenda, useTurmas } from '@/dados/turmas';
 import { hojeIso } from '@/dados/validar';
 import { LinhaAula } from '@/telas/LinhaAula';
+import { PainelFamilia } from '@/telas/PainelFamilia';
 import { useTema } from '@/tema/Tema';
 import { espaco, raio } from '@/tema/tokens';
 import { Cartao, Indicador, Item, Progresso } from '@/ui/Basicos';
@@ -52,7 +54,39 @@ function PrimeirosPassos({ passos }: { passos: Passo[] }) {
   );
 }
 
-export default function InicioAcademia() {
+function Pendencias() {
+  const router = useRouter();
+  const { academia, pode, ehDono } = useAcademia();
+  const { data } = usePendencias(academia.id, pode('alunos.editar') || ehDono);
+  if (!data || data.matriculas + data.exclusoes.length === 0) return null;
+  const itens = [
+    ...(data.matriculas > 0 ? [{ titulo: data.matriculas === 1 ? '1 matrícula para analisar' : `${data.matriculas} matrículas para analisar`, detalhe: 'Enviadas pelo link da academia', href: 'matriculas' }] : []),
+    ...data.exclusoes.map((e) => ({ titulo: `${e.nome} pediu a exclusão dos dados`, detalhe: `Em ${new Date(e.pedido_em).toLocaleDateString('pt-BR')}. Inative o aluno e exclua pela ficha`, href: `alunos/${e.id}` })),
+  ];
+  return (
+    <Secao titulo="Precisa de você">
+      <Cartao semPreenchimento>
+        {itens.map((x, i) => (
+          <Item key={x.href} titulo={x.titulo} detalhe={x.detalhe} aoTocar={() => router.push(`/a/${academia.id}/${x.href}` as Href)} ultimo={i === itens.length - 1} />
+        ))}
+      </Cartao>
+    </Secao>
+  );
+}
+
+/** Alunos e responsáveis têm um início próprio; a equipe vê o painel da academia. */
+export default function Inicio() {
+  const { academia, ehEquipe } = useAcademia();
+  const { data: acesso } = useAcesso();
+  if (ehEquipe) return <InicioAcademia />;
+  return (
+    <Pagina titulo={`Olá, ${acesso?.conta.nome.split(' ')[0] ?? ''}`} texto={academia.nome}>
+      <PainelFamilia />
+    </Pagina>
+  );
+}
+
+function InicioAcademia() {
   const { cores } = useTema();
   const { academia, pode, ehProfessor } = useAcademia();
   const { data: acesso } = useAcesso();
@@ -78,6 +112,7 @@ export default function InicioAcademia() {
 
   return (
     <Pagina titulo={`Olá, ${acesso?.conta.nome.split(' ')[0] ?? ''}`} texto={`${academia.nome}. Sua função: ${listarPapeis(academia.papeis)}.`}>
+      <Pendencias />
       <PrimeirosPassos passos={passos} />
       <Secao titulo={ehProfessor ? 'Suas aulas de hoje' : 'Aulas de hoje'}>
         <Cartao semPreenchimento>

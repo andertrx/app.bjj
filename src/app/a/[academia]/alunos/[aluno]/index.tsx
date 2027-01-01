@@ -4,11 +4,17 @@ import { Linking, View } from 'react-native';
 
 import { useAcademia } from '@/dados/Academia';
 import { nomeSituacao, useAluno, type Aluno, type Privado, type Responsavel, type SituacaoAluno } from '@/dados/alunos';
+import { excluirDadosAluno } from '@/dados/arquivos';
 import { chamar } from '@/dados/supabase';
 import { resumoHorarios, useTurmasDoAluno } from '@/dados/turmas';
 import { useAcao } from '@/dados/useAcao';
 import { idade, mascaraCpf, mascaraTelefone, mostrarData } from '@/dados/validar';
 import { CamposResponsavel, conferirResponsavel, deResponsavel, enviarResponsavel, responsavelVazio } from '@/telas/CamposResponsavel';
+import { ConvidarPessoa } from '@/telas/ConvidarPessoa';
+import { Consentimentos, Documentos } from '@/telas/Documentos';
+import { BotoesFoto, FotoAluno } from '@/telas/FotoAluno';
+import { Linha } from '@/telas/Linha';
+import { Saude } from '@/telas/Saude';
 import { espaco } from '@/tema/tokens';
 import { Avatar, Cartao, Item, Selo } from '@/ui/Basicos';
 import { Botao, BotaoIcone } from '@/ui/Botao';
@@ -21,18 +27,6 @@ import { Confirmacao, Folha } from '@/ui/Sobreposicao';
 import { Texto } from '@/ui/Texto';
 
 const dia = (d: string) => new Date(d).toLocaleDateString('pt-BR');
-
-function Linha({ rotulo, valor }: { rotulo: string; valor: string | null | undefined }) {
-  if (!valor) return null;
-  return (
-    <View>
-      <Texto variante="legenda" cor="textoSuave">
-        {rotulo}
-      </Texto>
-      <Texto selectable>{valor}</Texto>
-    </View>
-  );
-}
 
 function Telefones({ numero, nome }: { numero: string; nome: string }) {
   return (
@@ -173,11 +167,38 @@ function TurmasDoAluno({ aluno }: { aluno: Aluno }) {
   );
 }
 
-type Aberta = { tipo: 'responsavel'; responsavel: Responsavel | null } | { tipo: 'situacao'; para: SituacaoAluno };
+type PessoaAcesso = { id: string; nome: string; email: string | null };
+type Aberta = { tipo: 'acesso'; pessoa: PessoaAcesso } | { tipo: 'responsavel'; responsavel: Responsavel | null } | { tipo: 'situacao'; para: SituacaoAluno };
+
+function ExcluirDados({ aluno }: { aluno: Aluno }) {
+  const router = useRouter();
+  const { academia } = useAcademia();
+  const { executar, executando } = useAcao();
+  const [aberta, setAberta] = useState(false);
+  const [texto, setTexto] = useState('');
+  const nome = aluno.nome_social ?? aluno.nome;
+  return (
+    <Secao titulo="Excluir dados pessoais" texto={aluno.exclusao_pedida_em ? `A família pediu a exclusão em ${dia(aluno.exclusao_pedida_em)}.` : 'Para atender a um pedido da família ou limpar cadastros antigos.'}>
+      <Botao titulo="Excluir dados do aluno" variante="secundario" aoTocar={() => setAberta(true)} />
+      <Folha aberta={aberta} titulo={`Excluir os dados de ${nome}?`} aoFechar={() => setAberta(false)}>
+        <Texto>Nome, contato, documentos, foto, saúde e observações são apagados agora. Fica só um registro sem nome, para os totais da academia não mudarem. Não dá para desfazer.</Texto>
+        <Campo rotulo="Digite EXCLUIR para confirmar" valor={texto} aoMudar={setTexto} autoCapitalize="characters" autoCorrect={false} />
+        <Botao
+          titulo="Excluir de vez"
+          variante="perigo"
+          largo
+          desativado={texto.trim().toUpperCase() !== 'EXCLUIR'}
+          carregando={executando}
+          aoTocar={() => void executar(() => excluirDadosAluno(aluno.id), { sucesso: 'Dados excluídos.', esquecer: ['aluno', 'turmas-aluno', 'foto'] }).then((ok) => ok && router.replace(`/a/${academia.id}/alunos` as Href))}
+        />
+      </Folha>
+    </Secao>
+  );
+}
 
 function Ficha({ aluno }: { aluno: Aluno }) {
   const router = useRouter();
-  const { academia, pode } = useAcademia();
+  const { academia, pode, ehDono } = useAcademia();
   const { executar, executando } = useAcao();
   const [aberta, setAberta] = useState<Aberta | null>(null);
   const [visivel, setVisivel] = useState(false);
@@ -191,13 +212,14 @@ function Ficha({ aluno }: { aluno: Aluno }) {
     setVisivel(true);
   };
   const fechar = () => setVisivel(false);
-  const titulo = aberta?.tipo === 'situacao' ? acaoPara[aberta.para] : aberta?.responsavel ? 'Editar responsável' : 'Novo responsável';
+  const pessoas: PessoaAcesso[] = [...(aluno.menor ? [] : [{ id: aluno.id, nome: aluno.nome_social ?? aluno.nome, email: aluno.privado?.email ?? null }]), ...aluno.responsaveis.map((r) => ({ id: r.id, nome: r.nome, email: r.privado?.email ?? null }))];
+  const titulo = aberta?.tipo === 'acesso' ? `Acesso de ${aberta.pessoa.nome}` : aberta?.tipo === 'situacao' ? acaoPara[aberta.para] : aberta?.responsavel ? 'Editar responsável' : 'Novo responsável';
 
   return (
     <>
       <Cartao>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: espaco.md }}>
-          <Avatar nome={aluno.nome_social ?? aluno.nome} tamanho={64} />
+          <FotoAluno nome={aluno.nome_social ?? aluno.nome} foto={aluno.foto} tamanho={72} />
           <View style={{ flex: 1, gap: espaco.xxs }}>
             <Texto>
               {idade(aluno.nascimento)} anos. Nascimento em {mostrarData(aluno.nascimento)}
@@ -211,6 +233,7 @@ function Ficha({ aluno }: { aluno: Aluno }) {
         <View style={{ flexDirection: 'row' }}>
           <Selo titulo={nomeSituacao[aluno.situacao]} tom={aluno.situacao === 'ativo' ? 'sucesso' : aluno.situacao === 'trancado' ? 'alerta' : 'neutro'} />
         </View>
+        {pode('alunos.editar') && pode('alunos.contato') && <BotoesFoto aluno={aluno.id} foto={aluno.foto} />}
       </Cartao>
 
       <Secao titulo="Contato">
@@ -220,6 +243,10 @@ function Ficha({ aluno }: { aluno: Aluno }) {
       </Secao>
 
       <TurmasDoAluno aluno={aluno} />
+
+      <Saude aluno={aluno.id} nome={(aluno.nome_social ?? aluno.nome).split(' ')[0]} situacao={aluno.saude} podeLer={aluno.ve_saude} alerta={aluno.alerta} />
+
+      {aluno.documentos && <Documentos aluno={aluno.id} documentos={aluno.documentos} podeEnviar={pode('alunos.editar') && pode('alunos.contato')} />}
 
       {(aluno.menor || aluno.responsaveis.length > 0 || pode('alunos.editar')) && (
         <Secao titulo="Responsáveis">
@@ -255,6 +282,19 @@ function Ficha({ aluno }: { aluno: Aluno }) {
         </Secao>
       )}
 
+      {pode('alunos.editar') && pode('alunos.contato') && (
+        <Secao titulo="Acesso ao sistema" texto={aluno.menor ? 'A família acompanha as aulas e reserva pela conta do responsável.' : 'Com o acesso, a pessoa vê a própria ficha e reserva as aulas.'}>
+          <Cartao semPreenchimento>
+            {pessoas.map((x, i) => {
+              const s = aluno.acessos[x.id] ?? 'sem';
+              return <Item key={x.id} titulo={x.nome} detalhe={s === 'sem' ? 'Ainda sem acesso. Toque para convidar' : undefined} fim={s === 'ativo' ? <Selo titulo="Tem acesso" tom="sucesso" /> : s === 'convidado' ? <Selo titulo="Convidado" tom="alerta" /> : undefined} aoTocar={() => abrir({ tipo: 'acesso', pessoa: x })} ultimo={i === pessoas.length - 1} />;
+            })}
+          </Cartao>
+        </Secao>
+      )}
+
+      <Consentimentos lista={aluno.consentimentos} />
+
       <Secao titulo="Observações internas" texto="Só a equipe vê. Não escreva aqui dados de saúde.">
         <Campo rotulo="Nova observação" valor={nota} aoMudar={setNota} maxLength={1000} />
         {nota.trim() !== '' && (
@@ -286,7 +326,10 @@ function Ficha({ aluno }: { aluno: Aluno }) {
         )}
       </Secao>
 
+      {ehDono && aluno.situacao === 'inativo' && <ExcluirDados aluno={aluno} />}
+
       <Folha aberta={visivel} titulo={titulo} aoFechar={fechar}>
+        {aberta?.tipo === 'acesso' && visivel && <ConvidarPessoa key={vez} pessoa={aberta.pessoa.id} nome={aberta.pessoa.nome.split(' ')[0]} acesso={aluno.acessos[aberta.pessoa.id] ?? 'sem'} email={aberta.pessoa.email} aoFechar={fechar} />}
         {aberta?.tipo === 'responsavel' && <FichaResponsavel key={vez} aluno={aluno} responsavel={aberta.responsavel} aoFechar={fechar} />}
         {aberta?.tipo === 'situacao' && <MudarSituacao key={vez} aluno={aluno} para={aberta.para} aoFechar={fechar} />}
       </Folha>
