@@ -1,0 +1,105 @@
+import { Check } from '@/ui/icones';
+import { View } from 'react-native';
+import Animated, { cubicBezier } from 'react-native-reanimated';
+
+import { useTema } from '@/tema/Tema';
+import { espaco, movimento, raio, TOQUE_MINIMO } from '@/tema/tokens';
+import { Texto } from './Texto';
+import { Toque } from './Toque';
+
+type Opcao<T extends string> = { valor: T; titulo: string };
+
+/** Escolha única entre poucas opções. */
+export function Segmentado<T extends string>({ rotulo, opcoes, valor, aoMudar }: { rotulo: string; opcoes: Opcao<T>[]; valor: T; aoMudar: (v: T) => void }) {
+  const { cores } = useTema();
+  return (
+    <View role="radiogroup" aria-label={rotulo} style={{ flexDirection: 'row', backgroundColor: cores.elevado, borderRadius: raio.md, padding: 3 }}>
+      {opcoes.map((o) => {
+        const ativo = o.valor === valor;
+        return (
+          <Toque
+            key={o.valor}
+            role="radio"
+            aria-checked={ativo}
+            onPress={() => aoMudar(o.valor)}
+            style={{
+              flex: 1,
+              minHeight: TOQUE_MINIMO - 4,
+              paddingHorizontal: espaco.xs,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: raio.md - 3,
+              backgroundColor: ativo ? cores.superficie : 'transparent',
+            }}>
+            <Texto variante="rotulo" cor={ativo ? 'texto' : 'textoSuave'} centro>
+              {o.titulo}
+            </Texto>
+          </Toque>
+        );
+      })}
+    </View>
+  );
+}
+
+/** Filtro que liga e desliga. */
+export function Filtro({ titulo, ativo, aoMudar, quantidade }: { titulo: string; ativo: boolean; aoMudar: (v: boolean) => void; quantidade?: number }) {
+  const { cores } = useTema();
+  return (
+    <Toque
+      role="checkbox"
+      aria-checked={ativo}
+      aria-label={quantidade === undefined ? titulo : `${titulo}, ${quantidade}`}
+      onPress={() => aoMudar(!ativo)}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: espaco.xxs + 2,
+        minHeight: TOQUE_MINIMO - 4,
+        paddingHorizontal: espaco.md,
+        borderRadius: raio.cheio,
+        borderWidth: 1,
+        borderColor: ativo ? cores.destaqueTexto : cores.bordaControle,
+        backgroundColor: ativo ? cores.destaqueSuave : 'transparent',
+      }}>
+      {ativo && <Check size={16} color={cores.destaqueTexto} strokeWidth={2.5} />}
+      <Texto variante="rotulo" cor={ativo ? 'destaqueTexto' : 'texto'}>
+        {titulo}
+      </Texto>
+      {quantidade !== undefined && (
+        <Texto variante="rotulo" cor={ativo ? 'destaqueTexto' : 'textoSuave'}>
+          {quantidade}
+        </Texto>
+      )}
+    </Toque>
+  );
+}
+
+export function Interruptor({ titulo, descricao, ligado, aoMudar }: { titulo: string; descricao?: string; ligado: boolean; aoMudar: (v: boolean) => void }) {
+  const { cores, semMovimento } = useTema();
+  return (
+    <Toque
+      role="switch"
+      aria-checked={ligado}
+      aria-label={titulo}
+      onPress={() => aoMudar(!ligado)}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: espaco.md, minHeight: TOQUE_MINIMO + 8 }}>
+      <View style={{ flex: 1 }}>
+        <Texto variante="destaque">{titulo}</Texto>
+        {descricao && (
+          <Texto variante="legenda" cor="textoSuave">
+            {descricao}
+          </Texto>
+        )}
+      </View>
+      <View style={{ width: 52, height: 32, borderRadius: 16, padding: 3, backgroundColor: ligado ? cores.destaque : cores.bordaControle }}>
+        <Animated.View
+          style={[
+            { width: 26, height: 26, borderRadius: 13, backgroundColor: ligado ? cores.sobreDestaque : cores.superficie },
+            { transform: [{ translateX: ligado ? 20 : 0 }] },
+            !semMovimento && { transitionProperty: 'transform', transitionDuration: movimento.estado, transitionTimingFunction: cubicBezier(...movimento.curva) },
+          ]}
+        />
+      </View>
+    </Toque>
+  );
+}

@@ -69,7 +69,7 @@ Se qualquer resposta for não, a ação é negada. A tela usa a mesma resposta p
 - **"Quem gradua é o professor."** Dono e gestor começam sem essa ação. Dono que também dá aula recebe o papel de professor.
 - **Professor e financeiro.** O dono ajusta permissões, mas o papel de professor nunca recebe o financeiro. Se um professor também cuida do caixa, ele ganha o papel de recepção ou gestor, e isso fica registrado.
 - **Aluno bloqueado por atraso.** O professor vê apenas "Encaminhar à recepção", sem valor nem motivo.
-- **Plataforma.** O administrador do sistema não lê dados das academias. Suporte que precise ver dados será um acesso temporário, autorizado pelo dono e registrado. Isso fica fora da primeira versão.
+- **Central.** Você vê a lista de academias, a situação e as quantidades, mas não lê alunos, pagamentos nem saúde. Suporte que precise ver dados será um acesso temporário, autorizado pelo dono e registrado. Isso fica fora da primeira versão.
 
 ## Travas que ninguém desliga
 

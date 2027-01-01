@@ -18,6 +18,7 @@ As rotas são as mesmas em todos os formatos, então um link aberto no computado
 | Tela | O que faz | Fase |
 |---|---|---|
 | Entrar | e-mail e senha, ou código por e-mail | F1 |
+| Criar minha academia | cadastro do dono e da academia, com nome, cidade, logo e cor | F1 |
 | Recuperar senha | envio de código e nova senha | F1 |
 | Convite | aceita convite da academia e cria o acesso | F1 |
 | Escolher academia e perfil | só aparece para quem tem mais de um vínculo | F1 |
@@ -39,7 +40,7 @@ Abas no celular: **Painel · Alunos · Agenda · Financeiro · Mais**
 | | presença e graduação · financeiro · contatos de retenção | F3 · F4 · F5 |
 | Importar alunos | planilha com prévia, apontamento de erros e confirmação | F2 |
 | Matrículas | pedidos pendentes, aprovar, recusar com motivo; gerar link e QR | F2 |
-| Modalidades e turmas | modalidades, turmas, vagas, professores, lista de espera | F2 |
+| Turmas | turmas, vagas, professores, lista de espera | F2 |
 | Grade semanal | visão da semana, mudança de horário, cancelamento, professor substituto, feriado | F2 |
 | Graduação | modelos, níveis, cores, graus e exigências; prévia da faixa enquanto edita | F3 |
 | Financeiro: resumo | recebido, previsto, atrasado, resultado do mês | F4 |
@@ -97,7 +98,7 @@ Abas: **Início · Agenda · Jornada · Pagamentos · Mais**
 | Cartão recorrente | cadastrar, trocar, remover (tela do provedor) | F4 |
 | Avisos | comunicados e notificações, com preferências por canal | F5 |
 | Minha ficha | dados, documentos, saúde, consentimentos | F2 |
-| Vídeos · Loja · Eventos · Competições | conteúdo por modalidade e faixa, compras, inscrições | F6 |
+| Vídeos · Loja · Eventos · Competições | conteúdo por faixa, compras, inscrições | F6 |
 
 **Check-in em 2 toques:** um toque quando há uma única aula possível; dois quando é preciso escolher a aula. Quando não é permitido, o botão já mostra o motivo e o que fazer.
 
@@ -105,13 +106,13 @@ Abas: **Início · Agenda · Jornada · Pagamentos · Mais**
 
 Mesmas abas do aluno, com um seletor de dependente fixo no topo. A tela **Família** (F2, com valores na F4) reúne próxima aula, presença da semana e mensalidade de todos. Se o responsável também treina, ele aparece no seletor como mais um perfil.
 
-## Plataforma (você, dono do sistema)
+## Central (você, dono do sistema)
 
-O pedido não previa este perfil, mas alguém precisa liberar e suspender academias.
+Área só sua, para acompanhar todas as academias.
 
 | Tela | O que faz | Fase |
 |---|---|---|
-| Academias | criar, convidar o dono, suspender, ver uso (quantidade de alunos e unidades) | F1 |
+| Academias | lista de quem se cadastrou, situação, suspender e reativar, uso (quantidade de alunos e unidades) | F1 |
 
 Este perfil **não** enxerga alunos, pagamentos nem dados de saúde das academias.
 

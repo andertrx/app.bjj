@@ -12,6 +12,8 @@ Postgres no Supabase. Nomes em português, sem acento.
 6. **Histórico não se apaga.** Graduação, pagamento e auditoria só recebem linhas novas; correção é um novo registro que anula o anterior.
 7. **Regra de negócio mora no servidor.** Aptidão, check-in, baixa e multa são funções do banco, usadas igualmente pela web e pelo celular.
 
+8. **Uma modalidade nesta versão.** O app trata só de jiu-jitsu e não mostra escolha de modalidade. A tabela `modalidades` continua existindo, com um registro por academia: custa pouco agora e permite unir os aplicativos depois sem migrar dados.
+
 ## Visão geral
 
 ```mermaid
@@ -113,7 +115,7 @@ erDiagram
 | Tabela | Guarda | Observações |
 |---|---|---|
 | `trilhas` | modalidade, nome (ex.: adulto, infantil), critério de idade | idade completa **ou** idade no ano corrente |
-| `niveis` | ordem, nome, cores e desenho da faixa, quantidade de graus | muay thai usa o mesmo formato, com outro desenho |
+| `niveis` | ordem, nome, cores e desenho da faixa, quantidade de graus | o desenho inclui listra central, ponteira e cor dos graus |
 | `exigencias` | nível + grau: mínimo de aulas, tempo e idade | qualquer uma pode ficar vazia |
 | `nivel_equivalencias` | passagem entre trilhas | ex.: verde infantil → opções no adulto |
 | `aluno_modalidades` | aluno + modalidade + trilha + aulas anteriores ao sistema | uma por modalidade |

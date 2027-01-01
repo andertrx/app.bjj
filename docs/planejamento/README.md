@@ -1,23 +1,31 @@
 # Planejamento
 
-Situação: **aguardando aprovação.** Nenhum código do produto foi escrito.
+Situação: **aprovado, fase 1 em andamento.** Etapa 1.1 (design system) pronta para aprovação visual.
 
 1. [Mapa de telas](01-mapa-de-telas.md)
 2. [Modelo de dados](02-modelo-de-dados.md)
 3. [Regras de permissão](03-permissoes.md)
 4. [Plano por fases](04-plano-por-fases.md)
 
-## Decisões em aberto
+## Decisões tomadas
 
-| # | Decisão | Recomendação | O que muda |
-|---|---|---|---|
-| 1 | Nome do produto | – | identificador nas lojas (definitivo após publicar), domínio, marca |
-| 2 | Um app para todas as academias ou um por academia | **Um app**, com logo e cor da academia após o login | um por academia multiplica contas, publicações e manutenção |
-| 3 | Quem cria a academia | **Você libera e convida o dono** | cadastro livre exige proteção contra abuso e cobrança da sua assinatura |
-| 4 | Conta de pagamento | **Asaas, cada academia com a própria conta**; o dinheiro vai direto para ela | subcontas suas permitem comissão por transação, mas trazem avaliação regulatória e responsabilidade |
-| 5 | Login de menores | **Menor de 13: só pelo responsável. De 13 a 17: login próprio opcional, autorizado e vinculado ao responsável** | consentimento, LGPD e ECA Digital |
-| 6 | WhatsApp | **Começar abrindo a conversa com a mensagem pronta; API oficial na F5** | a API oficial é paga por mensagem; conexões não oficiais podem ter o número banido |
-| 7 | Servidor | **Desenvolver localmente e criar um projeto Supabase novo, em São Paulo**, para você testar | pode ter custo mensal; confirmar o valor antes de criar |
+| Assunto | Decisão |
+|---|---|
+| Modalidade | **Só jiu-jitsu.** Judô e muay thai virão como aplicativos separados, depois; talvez unificados no futuro |
+| Academias | Multi-tenant. Cada academia tem o próprio espaço, isolado, com logo e cor. O dono do sistema acompanha tudo pela central |
+| Pagamento | Começar com Asaas; a escolha final fica para a fase 4 |
+| Servidor | Projeto Supabase novo em São Paulo, criado no início da etapa 1.2 |
+| Publicação web | Vercel por enquanto; Cloudflare depois |
+
+## Ainda em aberto
+
+| Assunto | Situação | Precisa estar decidido |
+|---|---|---|
+| Nome | usando "nome provisório" | antes de publicar nas lojas |
+| Forma do aplicativo de cada academia | **entendido como** um app só nas lojas, em que cada academia vê a própria marca. A alternativa é um app por academia nas lojas, com publicação e manutenção separadas | antes da fase 7; não muda o banco |
+| Quem cria a academia | entendido como: a pessoa se cadastra e a academia nasce; você vê e pode suspender pela central | início da etapa 1.2 |
+| Login de menores | recomendado: menor de 13 só pelo responsável; de 13 a 17 opcional e vinculado | início da etapa 1.2 |
+| WhatsApp | recomendado: abrir a conversa pronta; API oficial depois | fase 5 |
 
 ## Assumido, salvo correção
 

@@ -1,0 +1,27 @@
+/** Ícones do app. Importados um a um: o pacote inteiro pesa megabytes na web. */
+export type { LucideIcon as Icone } from 'lucide-react-native';
+export { default as CalendarX } from 'lucide-react-native/icons/calendar-x';
+export { default as Check } from 'lucide-react-native/icons/check';
+export { default as ChevronRight } from 'lucide-react-native/icons/chevron-right';
+export { default as CircleAlert } from 'lucide-react-native/icons/circle-alert';
+export { default as CircleCheck } from 'lucide-react-native/icons/circle-check';
+export { default as CircleDashed } from 'lucide-react-native/icons/circle-dashed';
+export { default as Clock } from 'lucide-react-native/icons/clock';
+export { default as Eye } from 'lucide-react-native/icons/eye';
+export { default as EyeOff } from 'lucide-react-native/icons/eye-off';
+export { default as HeartPulse } from 'lucide-react-native/icons/heart-pulse';
+export { default as Info } from 'lucide-react-native/icons/info';
+export { default as Layers } from 'lucide-react-native/icons/layers';
+export { default as Lock } from 'lucide-react-native/icons/lock';
+export { default as Minus } from 'lucide-react-native/icons/minus';
+export { default as Palette } from 'lucide-react-native/icons/palette';
+export { default as Play } from 'lucide-react-native/icons/play';
+export { default as Plus } from 'lucide-react-native/icons/plus';
+export { default as RectangleEllipsis } from 'lucide-react-native/icons/rectangle-ellipsis';
+export { default as ScanLine } from 'lucide-react-native/icons/scan-line';
+export { default as Search } from 'lucide-react-native/icons/search';
+export { default as Smartphone } from 'lucide-react-native/icons/smartphone';
+export { default as Trash2 } from 'lucide-react-native/icons/trash-2';
+export { default as UserPlus } from 'lucide-react-native/icons/user-plus';
+export { default as WifiOff } from 'lucide-react-native/icons/wifi-off';
+export { default as X } from 'lucide-react-native/icons/x';

@@ -11,7 +11,7 @@
 | Servidor | Supabase: funções SQL e Edge Functions | regra única para todos os aparelhos |
 | Tarefas automáticas | agendador do Supabase | aulas, cobranças, lembretes, risco |
 | Testes | pgTAP (banco), Jest (app), Playwright (web), Maestro (celular) | cobre regra, tela e fluxo completo |
-| Publicação | EAS (lojas); hospedagem estática (web) | gera o app de iPhone sem precisar de Mac |
+| Publicação | EAS (lojas); Vercel (web), Cloudflare depois | gera o app de iPhone sem precisar de Mac |
 
 Pagamento, e-mail e WhatsApp ficam atrás de uma interface própria, para trocar de fornecedor sem mexer nas regras.
 
@@ -19,7 +19,7 @@ Pagamento, e-mail e WhatsApp ficam atrás de uma interface própria, para trocar
 
 **Etapa 1.1, com parada para sua aprovação visual:** design system. Cores nos dois temas, tipografia, espaçamentos, ícones, componentes, estados e o **componente de faixa**, numa galeria navegável. Ajustar o visual aqui é barato; depois de 40 telas, não.
 
-**Etapa 1.2:** login, convites, academias, unidades, papéis, permissões, auditoria, configurações de identidade, minha conta, exclusão de conta e consentimentos.
+**Etapa 1.2:** login, cadastro de academia, central, convites, unidades, papéis, permissões, auditoria, configurações de identidade, minha conta, exclusão de conta e consentimentos.
 
 - *Cuidado:* se a cor escolhida pela academia não tiver contraste suficiente, o sistema ajusta o tom do texto e avisa.
 - *Pronto quando:* duas academias convivem, cada perfil entra na sua área, o dono altera uma permissão e o efeito é imediato, e o teste de isolamento passa.
@@ -32,7 +32,7 @@ Alunos, responsáveis, documentos, saúde, importação por planilha, matrícula
 
 ## Fase 3 — Tatame
 
-Check-in por QR e botão, chamada (também sem internet), regras de atraso e limite, graduação, aptos, certificado, jornada e calendário. Modelos iniciais de jiu-jitsu adulto e infantil, judô e muay thai, marcados "a conferir com a sua federação".
+Check-in por QR e botão, chamada (também sem internet), regras de atraso e limite, graduação, aptos, certificado, jornada e calendário. Modelos iniciais de jiu-jitsu adulto e infantil, marcados "a conferir com a sua federação".
 
 - *Pronto quando:* check-in em até 2 toques, chamada em até 3, e a presença confirmada aproxima o aluno da próxima faixa.
 - *Observação:* o limite por plano entra aqui como regra e passa a valer com os planos da fase 4.
@@ -51,7 +51,7 @@ Início completo do aluno e do responsável, push, e-mail, WhatsApp, comunicados
 
 ## Fase 6 — Loja e conteúdo
 
-Loja com estoque, vídeos por modalidade e faixa, eventos e competições.
+Loja com estoque, vídeos por faixa, eventos e competições.
 
 - *Cuidado:* vídeos incluídos para alunos, **sem venda avulsa no app**. Conteúdo digital vendido no app exige a compra própria da Apple e do Google.
 
@@ -82,6 +82,11 @@ O que testar, passo a passo por perfil; acesso à versão web; resultado dos tes
 - **Asaas.** A documentação e os preços não puderam ser abertos neste ambiente; usei só resultados de busca. Eles indicam que um aviso pode chegar mais de uma vez (já tratado) e que criar subcontas passa por avaliação regulatória. Tarifas, liberação do cartão tokenizado e Pix Automático precisam ser confirmados antes da F4.
 - **Para a F4** será preciso liberar os endereços do provedor na rede deste ambiente.
 
+- **Planos gratuitos.** O Supabase gratuito pausa projetos sem uso e não serve para academias reais. O plano Hobby da Vercel é só para uso não comercial. Os dois precisam de plano pago antes do lançamento.
+- **Cloudflare na frente da Vercel.** Dois serviços de entrega em sequência podem atrapalhar o cache em vez de acelerar. Antes de conectar, vale decidir entre usar só o DNS da Cloudflare ou hospedar a web direto nela.
+
 ## Fora do escopo
+
+Judô e muay thai: aplicativos separados, depois deste.
 
 Não estavam no pedido e não serão feitos sem você pedir: nota fiscal de serviço (NFS-e), comissão de professores, catraca, cobrança da sua assinatura às academias, e chat entre alunos. Nota fiscal e comissão podem entrar depois sem refazer o modelo.

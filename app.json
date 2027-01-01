@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Jiu-jitsu (nome provisório)",
+    "slug": "app-bjj",
+    "version": "0.1.0",
+    "orientation": "default",
+    "scheme": "appbjj",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#121416",
+    "ios": { "supportsTablet": true },
+    "android": { "predictiveBackGestureEnabled": false },
+    "web": { "output": "single", "lang": "pt-BR", "themeColor": "#121416", "backgroundColor": "#121416" },
+    "plugins": ["expo-router", ["expo-splash-screen", { "backgroundColor": "#121416" }]],
+    "experiments": { "typedRoutes": true, "reactCompiler": true }
+  }
+}
