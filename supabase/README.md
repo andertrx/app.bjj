@@ -34,3 +34,7 @@ O `config.jsonc` vale só para o ambiente local. No projeto de verdade, confira 
 1. Autenticação: exigir confirmação do e-mail, pedir a senha atual para trocar a senha, senha com pelo menos 8 caracteres, recusar senhas vazadas (plano pago) e os limites de tentativas. Os limites altos do arquivo local são só para os testes.
 2. API: expor somente o esquema `public`.
 3. Em `vercel.json`, troque `https://*.supabase.co` e `wss://*.supabase.co` pelo endereço do projeto, para o site só conversar com ele.
+
+## Conferir se o projeto de verdade está igual ao local
+
+Rode `supabase/conferir.sql` nos dois bancos e compare. Cada linha resume uma parte do banco (funções, tabelas, regras de acesso, tarefas). Qualquer diferença aparece no código da linha.
