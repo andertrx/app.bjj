@@ -23,6 +23,7 @@ import { AulasFamilia } from './AulasFamilia';
 import { CheckinHoje } from './CheckinHoje';
 import { FotoAluno } from './FotoAluno';
 import { FaixaNoInicio } from './Jornada';
+import { EventosNoInicio } from './Eventos';
 import { VideosNoInicio } from './Videos';
 import { Pedidos } from './Pedidos';
 
@@ -149,6 +150,7 @@ export function PainelFamilia() {
               ))}
             {pessoas.length > 0 && <Treinos />}
             {pessoas.length > 0 && <Proximas />}
+            {pessoas.length > 0 && <EventosNoInicio />}
             {pessoas.length > 0 && <VideosNoInicio />}
             <Secao titulo={pessoas.length === 1 && pessoas[0].eu ? 'Sua ficha' : 'Quem treina'}>
               <Cartao semPreenchimento>

@@ -17,7 +17,7 @@ export type Online = {
   aberto: { link: string | null; pix: string | null; linha: string | null; boleto: string | null; valor: number | null; vencimento: string | null; atual: boolean; falhas_cartao: number } | null;
 };
 export type Cobranca = ResumoCobranca & {
-  minha: boolean; equipe: boolean; motivo: string | null; carencia_ate: string | null; pix: { chave: string; nome: string | null } | null; online: Online; pedido: { id: string; numero: number } | null;
+  minha: boolean; equipe: boolean; motivo: string | null; carencia_ate: string | null; pix: { chave: string; nome: string | null } | null; online: Online; pedido: { id: string; numero: number } | null; evento: { id: string; titulo: string } | null;
   itens: { aluno: string; aluno_id: string; descricao: string; referencia: string | null; valor: number; desconto: number }[];
   pagamentos: Pagamento[]; comprovantes: Comprovante[];
 };

@@ -16,6 +16,7 @@ import { Consentimentos, Documentos } from '@/telas/Documentos';
 import { BotoesFoto, FotoAluno } from '@/telas/FotoAluno';
 import { FinanceiroAluno } from '@/telas/FinanceiroAluno';
 import { Linha } from '@/telas/Linha';
+import { Competicoes } from '@/telas/Eventos';
 import { Jornada } from '@/telas/Jornada';
 import { Presencas } from '@/telas/Presencas';
 import { Saude } from '@/telas/Saude';
@@ -193,7 +194,7 @@ function ExcluirDados({ aluno }: { aluno: Aluno }) {
           largo
           desativado={texto.trim().toUpperCase() !== 'EXCLUIR'}
           carregando={executando}
-          aoTocar={() => void executar(() => excluirDadosAluno(aluno.id), { sucesso: 'Dados excluídos.', esquecer: ['aluno', 'turmas-aluno', 'presencas', 'jornada', 'foto', 'financeiro-aluno', 'contatos'] }).then((ok) => ok && router.replace(`/a/${academia.id}/alunos` as Href))}
+          aoTocar={() => void executar(() => excluirDadosAluno(aluno.id), { sucesso: 'Dados excluídos.', esquecer: ['aluno', 'turmas-aluno', 'presencas', 'jornada', 'competicoes', 'foto', 'financeiro-aluno', 'contatos'] }).then((ok) => ok && router.replace(`/a/${academia.id}/alunos` as Href))}
         />
       </Folha>
     </Secao>
@@ -247,6 +248,7 @@ function Ficha({ aluno }: { aluno: Aluno }) {
       </Secao>
 
       <Jornada aluno={aluno.id} nome={aluno.nome_social ?? aluno.nome} />
+      <Competicoes aluno={aluno.id} />
 
       <Presencas aluno={aluno.id} podeLimitar={pode('alunos.editar')} />
 

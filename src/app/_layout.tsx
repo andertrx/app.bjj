@@ -6,7 +6,7 @@ import { Archivo_600SemiBold } from '@expo-google-fonts/archivo/600SemiBold';
 import { Archivo_700Bold } from '@expo-google-fonts/archivo/700Bold';
 import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
-import { Stack, useRouter, type Href } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter, type Href } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import { AppState, Platform } from 'react-native';
@@ -27,12 +27,16 @@ function App() {
   useEffect(() => {
     if (usuario) void renovarPush().catch(() => undefined); // tenta de novo na próxima abertura
   }, [usuario]);
+  // Sem isto, a navegação pinta de claro o fundo entre uma tela e outra, mesmo no tema escuro.
+  const base = temaAtual === 'escuro' ? DarkTheme : DefaultTheme;
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: cores.fundo }}>
       <StatusBar style={temaAtual === 'escuro' ? 'light' : 'dark'} />
-      <AvisoProvider>
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cores.fundo }, animation: semMovimento ? 'none' : 'default' }} />
-      </AvisoProvider>
+      <ThemeProvider value={{ ...base, colors: { ...base.colors, background: cores.fundo, card: cores.superficie, text: cores.texto, border: cores.borda } }}>
+        <AvisoProvider>
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cores.fundo }, animation: semMovimento ? 'none' : 'default' }} />
+        </AvisoProvider>
+      </ThemeProvider>
     </GestureHandlerRootView>
   );
 }

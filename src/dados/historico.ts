@@ -1,5 +1,6 @@
 import { tipos } from './lembretes';
 import { nomeForma, reais, type Forma } from './financeiro';
+import { nomeColocacao, type Colocacao } from './eventos';
 import { nomePapel, type Papel } from './acesso';
 import { nomePendencia, type TipoPendencia } from './provedor';
 
@@ -105,6 +106,14 @@ export function descrever(r: Registro, permissoes: Record<string, string>): stri
       const ligados = ((novo.ligados as string[] | undefined) ?? []).map((t) => tipos.find((x) => x.tipo === t)?.titulo.toLowerCase());
       return `Mudou os lembretes. ${ligados.length > 0 ? `Ligados: ${ligados.join(', ')}` : 'Todos desligados'}. Envios das ${novo.das}h às ${novo.ate}h`;
     }
+    case 'eventos':
+      if (r.acao === 'delete') return `Apagou o evento ${alvo}`;
+      if (novo.cancelado) return `Cancelou o evento ${alvo}. Motivo: ${novo.motivo}`;
+      return `${r.acao === 'insert' ? 'Criou' : 'Alterou'} o evento ${alvo}, dia ${novo.quando}, ${Number(novo.valor) ? reais(Number(novo.valor)) : 'de graça'}${novo.publicado ? '' : '. Está como rascunho'}`;
+    case 'evento_inscricoes':
+      return r.acao === 'delete' ? `Cancelou a inscrição de ${alvo} em ${novo.evento}` : `Inscreveu ${alvo} em ${novo.evento}${Number(novo.valor) ? `, ${reais(Number(novo.valor))}` : ''}${novo.app ? ', pelo app' : ''}`;
+    case 'competicao_resultados':
+      return r.acao === 'delete' ? `Apagou o resultado de ${alvo} em ${novo.evento}: ${novo.categoria}` : `${r.acao === 'insert' ? 'Registrou' : 'Corrigiu'} o resultado de ${alvo} em ${novo.evento}: ${nomeColocacao[novo.colocacao as Colocacao]}, ${novo.categoria}`;
     case 'videos':
       if (r.acao === 'delete') return `Apagou o vídeo ${alvo}`;
       return `${r.acao === 'insert' ? 'Cadastrou' : 'Alterou'} o vídeo ${alvo}. ${novo.publicado ? `Publicado para ${novo.para}` : 'Está como rascunho'}`;

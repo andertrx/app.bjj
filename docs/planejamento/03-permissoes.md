@@ -63,7 +63,8 @@ Se qualquer resposta for não, a ação é negada. A tela usa a mesma resposta p
 | **Loja, vídeos, eventos** | | | | | | |
 | Cadastrar produtos, estoque e abrir a loja | ✅ | ✅ | ⚙️ | ❌ | ❌ | ❌ |
 | Vender e entregar | ✅ | ✅ | ✅ | ❌ | 🔸 comprar | 🔸 comprar |
-| Publicar vídeos e eventos | ✅ | ✅ | ❌ | ⚙️ | 🔸 ver | 🔸 ver |
+| Publicar vídeos | ✅ | ✅ | ❌ | ⚙️ | 🔸 ver | 🔸 ver |
+| Criar eventos, inscrever, presença e resultados | ✅ | ✅ | ⚙️ | ⚙️ | 🔸 inscrever-se | 🔸 inscrever |
 
 ## Pontos que exigiram interpretação
 

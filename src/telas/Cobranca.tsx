@@ -106,7 +106,7 @@ function ComMotivo({ c, acao, aoFechar }: { c: Dados; acao: 'recusar' | 'cancela
   };
   return (
     <>
-      <Texto>{recusar ? 'A cobrança continua em aberto, e quem enviou lê o motivo.' : c.pedido ? 'A cobrança deixa de valer. Se as peças ainda não foram entregues, o pedido se cancela e elas voltam ao estoque. Quem comprou lê o motivo.' : 'A cobrança deixa de valer. Ela continua guardada, com o motivo. A mensalidade deste mês não é gerada de novo.'}</Texto>
+      <Texto>{recusar ? 'A cobrança continua em aberto, e quem enviou lê o motivo.' : c.pedido ? 'A cobrança deixa de valer. Se as peças ainda não foram entregues, o pedido se cancela e elas voltam ao estoque. Quem comprou lê o motivo.' : c.evento ? 'A cobrança deixa de valer, a inscrição no evento se cancela e a vaga fica livre. A família lê o motivo.' : 'A cobrança deixa de valer. Ela continua guardada, com o motivo. A mensalidade deste mês não é gerada de novo.'}</Texto>
       <Campo rotulo="Motivo" valor={motivo} aoMudar={setMotivo} maxLength={300} />
       <Erro texto={erro} />
       <Botao
@@ -157,6 +157,7 @@ function Estornar({ c, aoFechar }: { c: Dados; aoFechar: () => void }) {
       <Texto>{pelaConta ? 'O dinheiro sai da conta da academia no Asaas e volta para quem pagou.' : tipo === 'engano' ? 'O pagamento não aconteceu. A cobrança volta a ficar em aberto.' : 'Registre aqui depois de devolver. O sistema não envia dinheiro.'}</Texto>
       {tipo === 'devolucao' && <Campo rotulo={pelaConta ? 'Valor a devolver (R$)' : 'Valor devolvido (R$)'} valor={valor} aoMudar={(v) => setValor(mascaraDinheiro(v))} inputMode="numeric" ajuda={`Até ${reais(resta)}.`} />}
       {temCaixa && <Interruptor titulo="Devolvi em dinheiro, do meu caixa" ligado={doCaixa} aoMudar={setDoCaixa} />}
+      {c.evento && tipo === 'devolucao' && <Texto cor="textoSuave">Devolvendo tudo antes do evento, a inscrição se cancela e a vaga fica livre.</Texto>}
       {c.pedido && tipo === 'devolucao' && <Texto cor="textoSuave">Devolvendo tudo, o pedido da loja que ainda não foi entregue se cancela, e as peças voltam ao estoque.</Texto>}
       <Campo rotulo="Motivo" valor={motivo} aoMudar={setMotivo} maxLength={300} />
       <Erro texto={erro} />
@@ -246,6 +247,7 @@ function Detalhe({ c }: { c: Dados }) {
         {emAberto && encargos === 0 && c.carencia_ate && c.carencia_ate > c.vencimento && c.carencia_ate >= hojeIso() && <Linha rotulo="Sem multa nem juros até" valor={mostrarData(c.carencia_ate)} />}
         <Linha rotulo="Quem paga" valor={c.pagador} />
         {c.motivo && <Linha rotulo="Motivo do cancelamento" valor={c.motivo} />}
+        {c.evento && <Botao titulo="Ver o evento" variante="secundario" aoTocar={() => router.push(`/a/${academia.id}/eventos/${c.evento!.id}` as Href)} />}
         {c.pedido && (c.minha || pode('loja.vender')) && <Botao titulo={`Ver o pedido ${c.pedido.numero}`} variante="secundario" aoTocar={() => router.push(`/a/${academia.id}/loja/pedidos/${c.pedido!.id}` as Href)} />}
       </Cartao>
 

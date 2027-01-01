@@ -3,7 +3,7 @@ import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-quer
 import { chamar } from './supabase';
 import { horaValida, lerData } from './validar';
 
-export type TipoAviso = 'comunicado' | 'aula' | 'vaga' | 'graduacao' | 'pagamento' | 'vencimento' | 'lembrete_aula' | 'pedido';
+export type TipoAviso = 'comunicado' | 'aula' | 'vaga' | 'graduacao' | 'pagamento' | 'vencimento' | 'lembrete_aula' | 'pedido' | 'evento';
 export type Aviso = { id: number; tipo: TipoAviso; titulo: string; texto: string; destino: string | null; lido_em: string | null; criado_em: string; por: string | null };
 type Caixa = { nao_lidos: number; avisos: Aviso[] };
 const PAGINA = 30;

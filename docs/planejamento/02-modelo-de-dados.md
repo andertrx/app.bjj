@@ -258,7 +258,13 @@ Criança: a mensagem é sempre para o responsável. O telefone só chega a quem 
 
 *Privacidade:* a capa vem do YouTube ao abrir a lista; o vídeo só é pedido depois do toque, na versão sem cookies de propaganda. Isso precisa constar na política de privacidade (fase 7).
 
-Ainda por fazer: `eventos`, `evento_inscricoes`, `competicoes`, `competicao_resultados`. Pedidos e inscrições pagas usam as mesmas `cobrancas`.
+| Tabela (6.3) | O que guarda | Cuidado |
+|---|---|---|
+| `eventos` | tipo (seminário, competição, encontro), dia, local, preço, vagas, prazo e idades | competição é um tipo de evento, sem tabela própria; com inscritos não se apaga, só se cancela com motivo |
+| `evento_inscricoes` | quem vai, a cobrança e a presença | uma inscrição ativa por pessoa; a última vaga sai para uma pessoa só (`ultima-inscricao.sh`) |
+| `competicao_resultados` | categoria e colocação | a mesma pessoa pode ter várias categorias |
+
+Pedidos e inscrições pagas usam as mesmas `cobrancas`. Cobrança cancelada, ou devolvida por inteiro antes do evento, solta a vaga. Dívida de evento não impede de treinar. Sem pagamento, a inscrição feita pelo app se cancela três dias depois do vencimento.
 
 ## Arquivos
 

@@ -7,7 +7,7 @@ export type Grupo = 'comunicados' | 'aulas' | 'graduacao' | 'pagamentos';
 export type Aparelho = { id: string; nome: string; plataforma: 'ios' | 'android'; visto_em: string };
 export type Preferencias = { email: boolean; push: boolean; endereco: string; grupos: { grupo: Grupo; email: boolean; push: boolean }[]; aparelhos: Aparelho[] };
 export const nomeGrupo: Record<Grupo, { titulo: string; detalhe: string }> = {
-  comunicados: { titulo: 'Comunicados', detalhe: 'Recados da academia' },
+  comunicados: { titulo: 'Comunicados e eventos', detalhe: 'Recados da academia, eventos e mudanças de data' },
   aulas: { titulo: 'Aulas', detalhe: 'Cancelamento, vaga aberta e lembrete de aula reservada' },
   graduacao: { titulo: 'Graduação', detalhe: 'Faixas e graus novos' },
   pagamentos: { titulo: 'Pagamentos e loja', detalhe: 'Vencimentos, confirmações e pedidos' },
