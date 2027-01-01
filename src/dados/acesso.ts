@@ -18,7 +18,7 @@ export const nomePapel: Record<Papel, string> = {
   responsavel: 'Responsável',
 };
 export const descricaoPapel: Partial<Record<Papel, string>> = {
-  dono: 'Acesso a tudo. Para graduar, libere em Permissões',
+  dono: 'Acesso a tudo. Para graduar, marque também Professor',
   gestor: 'Cuida da academia, conforme as permissões',
   recepcao: 'Matrícula, presença e cobrança',
   professor: 'Turmas, chamada e graduação',
@@ -59,6 +59,12 @@ export function useAcesso() {
     },
   });
 }
+
+/** Cada uma abre uma parte do Financeiro: basta ter uma para o menu aparecer. */
+export const abreFinanceiro = (pode: (p: Permissao) => boolean) => (['cobrancas.ver', 'financeiro.ver', 'caixa.operar', 'despesas.gerenciar'] as const).some(pode);
+
+/** Marca que a pessoa usou a academia hoje. A central conta quantas entraram, sem saber o que fizeram. */
+export const useRegistrarAcesso = (academia: string, ligado: boolean) => useQuery({ queryKey: ['registrar-acesso', academia], enabled: ligado, staleTime: 60 * 60_000, queryFn: () => chamar<null>('registrar_acesso', { p_academia: academia }) });
 
 export function urlLogo(caminho: string | null): string | null {
   return caminho ? supabase.storage.from('marca').getPublicUrl(caminho).data.publicUrl : null;

@@ -65,7 +65,7 @@ function Formulario({ e }: { e?: Evento }) {
         <Dupla a={<Campo rotulo="Idade mínima" valor={r.idadeMin} aoMudar={(v) => mudar({ idadeMin: numeros(v) })} inputMode="numeric" maxLength={2} placeholder="Qualquer" />} b={<Campo rotulo="Idade máxima" valor={r.idadeMax} aoMudar={(v) => mudar({ idadeMax: numeros(v) })} inputMode="numeric" maxLength={2} placeholder="Qualquer" />} />
       </Cartao>
       <Cartao>
-        <Interruptor titulo="Publicar" descricao={r.publicado ? 'As famílias veem e se inscrevem' : 'Fica como rascunho, só para quem cuida de eventos'} ligado={r.publicado} aoMudar={(publicado) => mudar({ publicado })} />
+        <Interruptor titulo="Publicar" descricao={r.publicado ? 'Os alunos veem e se inscrevem' : 'Fica como rascunho, só para quem cuida de eventos'} ligado={r.publicado} aoMudar={(publicado) => mudar({ publicado })} />
         {r.publicado && !e?.publicado && <Interruptor titulo="Avisar quem pode participar" descricao="Aviso no app para os alunos ativos dessas idades" ligado={avisar} aoMudar={setAvisar} />}
         {e?.publicado && e.inscritos > 0 && <Texto cor="textoSuave">Se o dia, a hora ou o local mudar, quem se inscreveu é avisado.</Texto>}
       </Cartao>

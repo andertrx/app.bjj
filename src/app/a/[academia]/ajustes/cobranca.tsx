@@ -54,7 +54,7 @@ function Formulario({ inicial }: { inicial: RegrasCobranca }) {
       <Secao titulo="Geração das mensalidades">
         <Campo rotulo="Gerar quantos dias antes do vencimento" valor={antes} aoMudar={(v) => setAntes(dias(v))} inputMode="numeric" />
         <Cartao>
-          <Interruptor titulo="Juntar a família em uma cobrança" descricao="Quando a mesma pessoa paga mais de um aluno com vencimento no mesmo dia" ligado={junta} aoMudar={setJunta} />
+          <Interruptor titulo="Juntar em uma cobrança só" descricao="Quando a mesma pessoa paga mais de um aluno com vencimento no mesmo dia" ligado={junta} aoMudar={setJunta} />
         </Cartao>
       </Secao>
       <Secao titulo="Atraso" texto="Multa e juros só podem ser cobrados se estiverem no contrato da academia com o aluno.">

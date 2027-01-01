@@ -15,7 +15,7 @@ export type Registro = {
   criado_em: string;
 };
 
-const campos: Record<string, string> = { vagas: 'vagas', idade_min: 'idade mínima', idade_max: 'idade máxima', exige_reserva: 'modo de reserva', unidade_id: 'unidade', nome: 'nome', cidade: 'cidade', cnpj: 'CNPJ', cor: 'cor', logo: 'logo', endereco: 'endereço' };
+const campos: Record<string, string> = { vagas: 'vagas', idade_min: 'idade mínima', idade_max: 'idade máxima', exige_reserva: 'modo de reserva', unidade_id: 'unidade', nome: 'nome', cidade: 'cidade', cnpj: 'CNPJ', telefone: 'telefone', cor: 'cor', logo: 'logo', endereco: 'endereço' };
 const camposPessoa: Record<string, string> = {
   nome: 'nome',
   nome_social: 'nome social',

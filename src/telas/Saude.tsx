@@ -129,7 +129,7 @@ export function Saude({ aluno, nome, situacao, familia, podeLer, alerta }: { alu
           <Selo titulo={situacao === 'respondida' ? 'Respondido' : situacao === 'vencida' ? 'Vencido' : 'Pendente'} tom={situacao === 'respondida' ? 'sucesso' : 'alerta'} />
         </View>
         <Texto>{frase[situacao]}</Texto>
-        {alerta && <Texto variante="destaque">Aviso da família: {alerta}</Texto>}
+        {alerta && <Texto variante="destaque">Aviso de saúde: {alerta}</Texto>}
         {!familia && !podeLer && <Texto cor="textoSuave">As respostas só abrem para quem o dono autorizar.</Texto>}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.xs }}>
           {familia && <Botao titulo={situacao === 'pendente' ? 'Responder agora' : 'Responder de novo'} variante={situacao === 'respondida' ? 'secundario' : 'primario'} aoTocar={() => abrir('responder')} />}
@@ -138,7 +138,7 @@ export function Saude({ aluno, nome, situacao, familia, podeLer, alerta }: { alu
         </View>
         {!familia && podeLer && situacao !== 'pendente' && (
           <Texto variante="legenda" cor="textoSuave">
-            Sua leitura fica registrada, e a família pode ver.
+            Sua leitura fica registrada, e o aluno ou o responsável pode ver.
           </Texto>
         )}
       </Cartao>

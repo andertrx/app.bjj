@@ -1,7 +1,7 @@
 import { useRouter, type Href } from 'expo-router';
 
 import { useAcademia } from '@/dados/Academia';
-import type { Permissao } from '@/dados/acesso';
+import { abreFinanceiro, type Permissao } from '@/dados/acesso';
 import { useLojaAberta } from '@/dados/loja';
 import { useEventos } from '@/dados/eventos';
 import { useVideos } from '@/dados/videos';
@@ -20,7 +20,7 @@ const opcoes: { rota: string; titulo: string; detalhe: string; icone: Icone; per
   { rota: 'lembretes', titulo: 'Lembretes', detalhe: 'Vencimentos, aulas e horário dos envios', icone: BellRing, permissao: 'academia.editar' },
   { rota: 'cobranca', titulo: 'Cobrança', detalhe: 'Pix, multa, juros e bloqueio', icone: Wallet, permissao: 'financeiro.planos' },
   { rota: 'asaas', titulo: 'Receber pelo app', detalhe: 'Pix, boleto e cartão pela sua conta do Asaas', icone: CreditCard, permissao: 'provedor.conectar' },
-  { rota: 'loja', titulo: 'Loja no app', detalhe: 'Abrir para as famílias, prazo e recado', icone: ShoppingBag, permissao: 'loja.gerenciar' },
+  { rota: 'loja', titulo: 'Loja no app', detalhe: 'Abrir para os alunos, prazo e recado', icone: ShoppingBag, permissao: 'loja.gerenciar' },
   { rota: 'permissoes', titulo: 'Permissões', detalhe: 'O que cada função pode fazer', icone: ShieldCheck, permissao: 'permissoes.gerenciar' },
   { rota: 'historico', titulo: 'Histórico de alterações', detalhe: 'Quem mudou o quê, e quando', icone: History, permissao: 'auditoria.ver' },
 ];
@@ -31,7 +31,7 @@ const soCelular: typeof opcoes = [
   { rota: '../matriculas', titulo: 'Matrículas', detalhe: 'Link da academia e pedidos recebidos', icone: ClipboardList, permissao: 'alunos.editar' },
   { rota: '../vendas', titulo: 'Loja', detalhe: 'Pedidos, vendas, produtos e estoque', icone: ShoppingBag, permissao: 'loja.vender' },
   { rota: '../retencao', titulo: 'Alunos em risco', detalhe: 'Quem parou de treinar e os contatos', icone: LifeBuoy, permissao: 'retencao.ver' },
-  { rota: '../comunicados', titulo: 'Comunicados', detalhe: 'Avise alunos, famílias e equipe', icone: Megaphone, permissao: 'comunicados.enviar' },
+  { rota: '../comunicados', titulo: 'Comunicados', detalhe: 'Avise alunos e equipe', icone: Megaphone, permissao: 'comunicados.enviar' },
   { rota: '../equipe', titulo: 'Equipe', detalhe: 'Pessoas, funções e convites', icone: Users, permissao: 'equipe.gerenciar' },
   { rota: '../conta', titulo: 'Minha conta', detalhe: 'Senha, aparência e seus dados', icone: UserRound },
 ];
@@ -49,7 +49,7 @@ export default function Ajustes() {
   const temEventos = (useEventos(academia.id).data?.length ?? 0) > 0;
   const temVideos = (useVideos(academia.id).data?.videos.length ?? 0) > 0;
   // O que não coube na barra depende da função; a ordem de preferência é a mesma do menu.
-  const veFinanceiro = pode('cobrancas.ver') || pode('financeiro.ver');
+  const veFinanceiro = abreFinanceiro(pode);
   const semAba: typeof opcoes = [
     ...(veFinanceiro || pode('graduacao.registrar') ? [{ rota: '../turmas', titulo: 'Turmas', detalhe: 'Horários, vagas e alunos de cada turma', icone: LayoutGrid }] : []),
     ...(veFinanceiro || !pode('graduacao.registrar') ? [{ rota: '../graduacao', titulo: 'Graduação', detalhe: 'Quem está apto e quem está perto', icone: Award, permissao: 'graduacao.ver' as const }] : []),

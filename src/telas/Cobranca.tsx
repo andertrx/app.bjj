@@ -106,7 +106,7 @@ function ComMotivo({ c, acao, aoFechar }: { c: Dados; acao: 'recusar' | 'cancela
   };
   return (
     <>
-      <Texto>{recusar ? 'A cobrança continua em aberto, e quem enviou lê o motivo.' : c.pedido ? 'A cobrança deixa de valer. Se as peças ainda não foram entregues, o pedido se cancela e elas voltam ao estoque. Quem comprou lê o motivo.' : c.evento ? 'A cobrança deixa de valer, a inscrição no evento se cancela e a vaga fica livre. A família lê o motivo.' : 'A cobrança deixa de valer. Ela continua guardada, com o motivo. A mensalidade deste mês não é gerada de novo.'}</Texto>
+      <Texto>{recusar ? 'A cobrança continua em aberto, e quem enviou lê o motivo.' : c.pedido ? 'A cobrança deixa de valer. Se as peças ainda não foram entregues, o pedido se cancela e elas voltam ao estoque. Quem comprou lê o motivo.' : c.evento ? 'A cobrança deixa de valer, a inscrição no evento se cancela e a vaga fica livre. Quem se inscreveu lê o motivo.' : 'A cobrança deixa de valer. Ela continua guardada, com o motivo. A mensalidade deste mês não é gerada de novo.'}</Texto>
       <Campo rotulo="Motivo" valor={motivo} aoMudar={setMotivo} maxLength={300} />
       <Erro texto={erro} />
       <Botao

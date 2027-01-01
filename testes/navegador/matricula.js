@@ -40,6 +40,7 @@ const { chromium, fs, SITE, mail, sql, problemas, abrir, conferir, botao, campo,
       await botao(dona, 'Criar minha academia').click();
       await campo(dona, 'Nome da academia').fill('Academia Demonstração');
       await campo(dona, 'Cidade').fill('Recife');
+      await campo(dona, 'Telefone da academia').fill('81999990000');
       await botao(dona, 'Criar academia').click();
       await dona.waitForURL(/\/a\/[0-9a-f-]{36}$/);
       base = dona.url();
@@ -162,7 +163,7 @@ const { chromium, fs, SITE, mail, sql, problemas, abrir, conferir, botao, campo,
       await ver(mae, /Caio: .*Lia: /);
       await conferir(mae, 'familia-agenda');
       await mae.getByText('Kids').filter({ visible: true }).first().click();
-      await ver(mae, 'Sua família nesta aula');
+      await ver(mae, 'Sua reserva nesta aula');
       await conferir(mae, 'familia-aula');
       await mae.goto(base);
       await botao(mae, /^Cancelar: Lia: Kids, Amanhã/).click();
@@ -204,7 +205,7 @@ const { chromium, fs, SITE, mail, sql, problemas, abrir, conferir, botao, campo,
       await conferir(dona, 'inicio-pendencias');
       await dona.goto(`${base}/alunos`);
       await dona.getByText('Caio Lima').click();
-      await ver(dona, 'Aviso da família: Asma: bombinha na mochila');
+      await ver(dona, 'Aviso de saúde: Asma: bombinha na mochila');
       await botao(dona, 'Ver respostas').click();
       await ver(dona, /Leu o questionário/);
       await conferir(dona, 'saude-respostas');

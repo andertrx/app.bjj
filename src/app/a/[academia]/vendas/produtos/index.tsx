@@ -33,7 +33,7 @@ export default function Produtos() {
             <>
               {cuida && (
                 <Cartao semPreenchimento>
-                  <Item titulo={d.aberta ? 'Loja aberta no app' : 'Loja fechada no app'} detalhe={d.aberta ? 'Alunos e famílias podem comprar' : 'Só a equipe vende, no balcão. Toque para abrir'} inicio={<Settings size={22} />} aoTocar={() => router.push(`${base}/ajustes/loja` as Href)} ultimo />
+                  <Item titulo={d.aberta ? 'Loja aberta no app' : 'Loja fechada no app'} detalhe={d.aberta ? 'Os alunos podem comprar' : 'Só a equipe vende, no balcão. Toque para abrir'} inicio={<Settings size={22} />} aoTocar={() => router.push(`${base}/ajustes/loja` as Href)} ultimo />
                 </Cartao>
               )}
               {d.produtos.length > 6 && <Campo tipo="busca" rotulo="Nome ou código" valor={busca} aoMudar={setBusca} />}

@@ -32,7 +32,7 @@ export const tipos: { tipo: TipoLembrete; titulo: string; detalhe: string; opcoe
   { tipo: 'vence', titulo: 'Antes de vencer', detalhe: 'Para quem paga. Não sai para quem usa cartão automático', opcoes: [1, 2, 3, 5, 7], variaveis: '{nome}, {valor} e {vencimento}' },
   { tipo: 'venceu', titulo: 'Logo depois de vencer', detalhe: 'Não sai se houver comprovante em análise', opcoes: [1, 2, 3, 5], variaveis: '{nome}, {valor} e {vencimento}' },
   { tipo: 'atrasada', titulo: 'Se continuar em aberto', detalhe: 'Um segundo lembrete, uma única vez', opcoes: [5, 7, 10, 15, 30], variaveis: '{nome}, {valor} e {vencimento}' },
-  { tipo: 'aula', titulo: 'Aula reservada', detalhe: 'Para o aluno ou a família, nas turmas com reserva', opcoes: [1, 2, 3, 6, 12], variaveis: '{nome}, {turma} e {quando}' },
+  { tipo: 'aula', titulo: 'Aula reservada', detalhe: 'Para o aluno ou o responsável, nas turmas com reserva', opcoes: [1, 2, 3, 6, 12], variaveis: '{nome}, {turma} e {quando}' },
 ];
 export const mostrarPrazo = (tipo: TipoLembrete, n: number) => `${n} ${tipo === 'aula' ? (n === 1 ? 'hora' : 'horas') : n === 1 ? 'dia' : 'dias'} ${tipo === 'vence' || tipo === 'aula' ? 'antes' : 'depois'}`;
 /** As opções da tela e, se for outro, o valor que já estava guardado. */

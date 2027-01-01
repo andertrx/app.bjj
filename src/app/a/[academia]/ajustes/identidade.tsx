@@ -6,7 +6,7 @@ import { View } from 'react-native';
 import { useAcademia } from '@/dados/Academia';
 import { supabase } from '@/dados/supabase';
 import { useAcao } from '@/dados/useAcao';
-import { cnpjValido, formatarCnpj, limparCnpj } from '@/dados/validar';
+import { cnpjValido, formatarCnpj, limparCnpj, mascaraTelefone, telefoneValido } from '@/dados/validar';
 import { TemaAcademia } from '@/tema/Tema';
 import { espaco } from '@/tema/tokens';
 import { Cartao } from '@/ui/Basicos';
@@ -23,7 +23,7 @@ import { Texto } from '@/ui/Texto';
 import { useQuery } from '@tanstack/react-query';
 
 const TIPOS: Record<string, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
-type Dados = { nome: string; cidade: string; cnpj: string | null; cor: string };
+type Dados = { nome: string; cidade: string; cnpj: string | null; telefone: string | null; cor: string };
 
 function Logo() {
   const { academia } = useAcademia();
@@ -75,18 +75,20 @@ function Formulario({ inicial }: { inicial: Dados }) {
   const [nome, setNome] = useState(inicial.nome);
   const [cidade, setCidade] = useState(inicial.cidade);
   const [cnpj, setCnpj] = useState(formatarCnpj(inicial.cnpj ?? ''));
+  const [telefone, setTelefone] = useState(mascaraTelefone(inicial.telefone ?? ''));
   const [cor, setCor] = useState(inicial.cor);
   const [tentou, setTentou] = useState(false);
   const erroNome = nome.trim().length < 2 ? 'Informe o nome.' : undefined;
   const erroCidade = cidade.trim().length < 2 ? 'Informe a cidade.' : undefined;
   const erroCnpj = cnpj.trim() && !cnpjValido(cnpj) ? 'CNPJ inválido. Confira os números.' : undefined;
+  const erroTelefone = telefoneValido(telefone) ? undefined : 'Informe o telefone com DDD.';
 
   const salvar = () => {
     setTentou(true);
-    if (erroNome || erroCidade || erroCnpj) return;
+    if (erroNome || erroCidade || erroTelefone || erroCnpj) return;
     void executar(
       async () => {
-        const { error } = await supabase.from('academias').update({ nome: nome.trim(), cidade: cidade.trim(), cnpj: limparCnpj(cnpj) || null, cor }).eq('id', academia.id);
+        const { error } = await supabase.from('academias').update({ nome: nome.trim(), cidade: cidade.trim(), telefone: telefone.replace(/\D/g, ''), cnpj: limparCnpj(cnpj) || null, cor }).eq('id', academia.id);
         if (error) throw error;
       },
       { sucesso: 'Identidade atualizada.' },
@@ -96,6 +98,7 @@ function Formulario({ inicial }: { inicial: Dados }) {
     <TemaAcademia cor={cor}>
       <Campo rotulo="Nome da academia" valor={nome} aoMudar={setNome} maxLength={80} erro={tentou ? erroNome : undefined} />
       <Campo rotulo="Cidade" valor={cidade} aoMudar={setCidade} maxLength={80} erro={tentou ? erroCidade : undefined} />
+      <Campo rotulo="Telefone da academia" valor={telefone} aoMudar={(v) => setTelefone(mascaraTelefone(v))} inputMode="tel" ajuda="Com DDD. A administração do sistema usa para falar com você." erro={tentou ? erroTelefone : undefined} />
       <Campo rotulo="CNPJ (opcional)" valor={cnpj} aoMudar={setCnpj} maxLength={18} autoCapitalize="characters" erro={tentou ? erroCnpj : undefined} />
       <Secao titulo="Cor">
         <Cartao>
@@ -113,7 +116,7 @@ export default function Identidade() {
   const dados = useQuery({
     queryKey: ['academia', academia.id],
     queryFn: async () => {
-      const { data, error } = await supabase.from('academias').select('nome, cidade, cnpj, cor').eq('id', academia.id).single();
+      const { data, error } = await supabase.from('academias').select('nome, cidade, telefone, cnpj, cor').eq('id', academia.id).single();
       if (error) throw error;
       return data as Dados;
     },

@@ -103,7 +103,7 @@ function EditarDesconto({ d, aoFechar }: { d: Desconto | null; aoFechar: () => v
         }}
       />
       <Campo rotulo={tipo === 'percentual' ? 'Desconto (%)' : 'Desconto (R$)'} valor={valor} aoMudar={(v) => setValor(tipo === 'percentual' ? v.replace(/[^\d,.]/g, '') : mascaraDinheiro(v))} inputMode="decimal" ajuda={tipo === 'percentual' ? 'Com 100%, a cobrança não é gerada.' : undefined} />
-      <Interruptor titulo="Aplicar sozinho à família" descricao="Vale a partir do segundo aluno pago pela mesma pessoa. O de maior valor paga inteiro" ligado={familia} aoMudar={setFamilia} />
+      <Interruptor titulo="Aplicar sozinho a irmãos e parentes" descricao="Vale a partir do segundo aluno pago pela mesma pessoa. O de maior valor paga inteiro" ligado={familia} aoMudar={setFamilia} />
       {d && <Interruptor titulo="Desconto disponível" descricao={familia ? 'Desligado, deixa de valer nas próximas cobranças' : 'Desligado, não entra em novos contratos. Quem já tem continua'} ligado={ativo} aoMudar={setAtivo} />}
       {d && <Texto cor="textoSuave">A mudança vale nas próximas cobranças, não nas que já foram geradas.</Texto>}
       <Erro texto={erro} />
@@ -150,11 +150,11 @@ export default function Planos() {
               <Cartao semPreenchimento>
                 {descontos.length === 0 && (
                   <View style={{ padding: espaco.md }}>
-                    <Texto cor="textoSuave">Nenhum desconto. Use para bolsas, convênios e família.</Texto>
+                    <Texto cor="textoSuave">Nenhum desconto. Use para bolsas, convênios e irmãos.</Texto>
                   </View>
                 )}
                 {descontos.map((d, i) => (
-                  <Item key={d.id} titulo={d.nome} detalhe={`${descreverDesconto(d)}. ${d.regra === 'familia' ? 'Aplicado sozinho a partir do segundo aluno da família' : 'Aplicado na ficha do aluno'}`} fim={d.ativo ? undefined : <Selo titulo="Desligado" />} aoTocar={edita ? () => setFolha({ tipo: 'desconto', d }) : undefined} ultimo={i === descontos.length - 1} />
+                  <Item key={d.id} titulo={d.nome} detalhe={`${descreverDesconto(d)}. ${d.regra === 'familia' ? 'Aplicado sozinho a partir do segundo aluno pago pela mesma pessoa' : 'Aplicado na ficha do aluno'}`} fim={d.ativo ? undefined : <Selo titulo="Desligado" />} aoTocar={edita ? () => setFolha({ tipo: 'desconto', d }) : undefined} ultimo={i === descontos.length - 1} />
                 ))}
               </Cartao>
               {edita && <Botao titulo="Novo desconto" icone={Plus} variante="secundario" aoTocar={() => setFolha({ tipo: 'desconto', d: null })} />}

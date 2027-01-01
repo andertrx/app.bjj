@@ -19,7 +19,7 @@ Nós fornecemos o sistema. As aulas, os produtos, os eventos, os preços e as gr
 - Cadastre só pessoas que sabem do cadastro e de quem você pode usar os dados.
 - Use os dados só para cuidar da academia. Não copie nem repasse a terceiros.
 - Dê a cada pessoa da equipe apenas o acesso de que ela precisa e retire o acesso de quem sair.
-- Responda aos pedidos de correção e exclusão das famílias.
+- Responda aos pedidos de correção e exclusão dos alunos e responsáveis.
 - Confira os valores, as faixas e as exigências antes de usar. Os modelos iniciais são só um ponto de partida.
 - As regras entre a academia e nós, inclusive preço, se houver, são combinadas à parte.
 

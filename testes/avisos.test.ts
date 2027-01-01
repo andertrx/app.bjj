@@ -25,7 +25,7 @@ test('agendar só para um horário que ainda vem, em até um ano', () => {
 });
 test('alcance e prévia em linguagem simples', () => {
   expect([alcance({ contas: 0, lidos: 0 }), alcance({ contas: 1, lidos: 0 }), alcance({ contas: 1, lidos: 1 }), alcance({ contas: 3, lidos: 1 }), alcance({ contas: 3, lidos: 3 })]).toEqual(['Não chegou a ninguém', 'Chegou a 1 pessoa. Ninguém leu ainda', 'Chegou a 1 pessoa. Já leu', 'Chegou a 3 pessoas. 1 leu', 'Chegou a 3 pessoas. Todas leram']);
-  expect(descreverPrevia({ alunos: 4, contas: 2, sem_acesso: 1 }, 'todos')).toBe('Vai chegar a 2 pessoas. 1 aluno fica de fora, porque ninguém da família tem acesso ao app.');
+  expect(descreverPrevia({ alunos: 4, contas: 2, sem_acesso: 1 }, 'todos')).toBe('Vai chegar a 2 pessoas. 1 aluno fica de fora, porque ele e o responsável não têm acesso ao app.');
   expect(descreverPrevia({ alunos: 0, contas: 0, sem_acesso: 0 }, 'turmas')).toBe('Nenhum aluno ativo neste público.');
   expect(descreverPrevia({ alunos: 2, contas: 0, sem_acesso: 2 }, 'turmas')).toBe('Ninguém deste público tem acesso ao app ainda.');
   expect(descreverPrevia({ alunos: 0, contas: 5, sem_acesso: 0 }, 'equipe')).toBe('Vai chegar a 5 pessoas.');

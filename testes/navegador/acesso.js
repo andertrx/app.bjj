@@ -44,6 +44,8 @@ const { chromium, fs, SITE, mail, problemas, sql, codigo, abrir, conferir, botao
       await ver(dono, 'Informe o nome.');
       await campo(dono, 'Nome da academia').fill('Academia Demonstração');
       await campo(dono, 'Cidade').fill('Recife');
+      await campo(dono, 'Telefone da academia').fill('81999990000');
+      await dono.getByRole('switch', { name: /Você também dá aulas/ }).click();
       await dono.getByRole('radio', { name: 'Azul' }).click();
       await conferir(dono, 'criar-academia');
       await botao(dono, 'Criar academia').click();
@@ -146,9 +148,13 @@ const { chromium, fs, SITE, mail, problemas, sql, codigo, abrir, conferir, botao
       await dono.waitForURL((u) => !u.pathname.includes('central'));
       sql(`insert into administradores_plataforma select id from contas where email = '${mail('dono')}'`);
       await dono.goto(`${SITE}/central`);
-      await campo(dono, 'Buscar por nome ou cidade').fill('demonstracao');
+      await campo(dono, 'Buscar por academia, cidade ou dono').fill('dora');
+      await ver(dono, 'Entraram nos últimos 30 dias');
       await conferir(dono, 'central');
       await dono.getByText('Academia Demonstração').first().click();
+      await ver(dono, '(81) 99999-0000');
+      await ver(dono, mail('dono'));
+      await conferir(dono, 'central-cliente');
       await botao(dono, 'Suspender academia').click();
       await botao(dono, 'Suspender').click();
       await ver(dono, 'Academia suspensa.');

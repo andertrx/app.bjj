@@ -48,6 +48,7 @@ insert into t.v (n, txt) values ('cvB', criar_convite(t.id('B'), 'alguem@teste.l
 select definir_permissao_papel(t.id('B'), 'gestor', 'auditoria.ver', false);
 select t.sair();
 insert into vinculo_permissoes select academia_id, id, 'auditoria.ver', true from vinculos where academia_id = t.id('B');
+insert into acessos (academia_id, conta_id) select academia_id, conta_id from vinculos where academia_id = t.id('B');
 create function t.aluno(ac text, nome text, nasc date, extra jsonb default '{}', resp jsonb default null) returns uuid language sql as $$
   select salvar_aluno(t.id(ac), null, jsonb_build_object('nome', nome, 'nascimento', nasc, 'inicio', '2026-01-10',
     'unidade_id', (select id from unidades where academia_id = t.id(ac) order by criado_em limit 1)) || extra, resp) $$;
@@ -592,6 +593,7 @@ select throws_ok('select * from central_academias()', '42501', null, 'dono não 
 select throws_ok(format('select central_mudar_situacao(%L, true)', t.id('B')), '42501', null, 'dono não suspende academias');
 select t.entrar(t.id('admin'));
 select ok((select count(*) from central_academias()) >= 2, 'administrador vê a lista de academias');
+select is((select donos -> 0 ->> 'email' from central_academias() where id = t.id('A')), (select lower('donoA@teste.local')), 'a central mostra quem é o dono');
 select is((select count(*)::int from contas), 1, 'administrador não lê contas das academias');
 select central_mudar_situacao(t.id('A'), true);
 select t.entrar(t.id('donoA'));
@@ -686,7 +688,7 @@ select is_empty('select caso, funcao from ataque where mexeu', 'invasão: nada d
 select is_empty($$ select caso, funcao from ataque where t.vazou(trouxe, t.id('B')) $$, 'invasão: nenhuma resposta traz algo da outra academia');
 -- O que não é recusado por permissão: só o que trata da própria conta ou depende de um código secreto.
 select is_empty($$ select caso, funcao, codigo, recado from ataque where caso <> 'códigos trocados' and codigo <> '42501' and funcao not in ('abrir_checkin', 'aceitar_convite', 'aceitar_termos', 'criar_academia', 'enviar_matricula', 'esquecer_aparelho',
-  'excluir_minha_conta', 'link_aberto', 'loja_aberta', 'manter_so_este_aparelho', 'meus_checkins', 'meus_pedidos', 'minha_familia', 'minhas_aulas', 'registrar_aparelho', 'retirar_pedido', 'salvar_preferencia', 'treinos_da_familia', 'ver_certificado', 'ver_convite', 'ver_matricula') $$,
+  'excluir_minha_conta', 'link_aberto', 'loja_aberta', 'manter_so_este_aparelho', 'meus_checkins', 'meus_pedidos', 'minha_familia', 'minhas_aulas', 'registrar_acesso', 'registrar_aparelho', 'retirar_pedido', 'salvar_preferencia', 'treinos_da_familia', 'ver_certificado', 'ver_convite', 'ver_matricula') $$,
   'invasão: o resto é recusado por falta de permissão');
 
 -- Por dentro: aluno e professor sem nenhum vínculo com os alunos da B. Função nova precisa ser recusada ou entrar na lista de propósito.
@@ -700,11 +702,11 @@ with p as (insert into pessoas (academia_id, nome, nascimento, conta_id) values 
 create temp table dentro as select 'aluno' caso, * from t.chamar_tudo('curioso', t.id('B'), t.id('B')) union all select 'professor', * from t.chamar_tudo('profB', t.id('B'), t.id('B'));
 select is_empty($$ select funcao, codigo, recado from dentro where caso = 'aluno' and codigo <> '42501' and funcao not in ('abrir_checkin', 'aceitar_convite', 'aceitar_termos', 'autorizar_cartao', 'criar_academia', 'enviar_matricula', 'esquecer_aparelho',
   'excluir_minha_conta', 'informar_meu_cpf', 'link_aberto', 'listar_turmas', 'loja_aberta', 'manter_so_este_aparelho', 'marcar_avisos', 'meus_checkins', 'meus_pedidos', 'minha_familia', 'minhas_aulas', 'minhas_cobrancas', 'pendencias',
-  'registrar_aparelho', 'retirar_pedido', 'salvar_preferencia', 'treinos_da_familia', 'ver_agenda', 'ver_aula', 'ver_avisos', 'ver_certificado', 'ver_convite', 'ver_evento', 'ver_eventos', 'ver_loja', 'ver_matricula', 'ver_meu_cartao', 'ver_trilhas', 'ver_turma', 'ver_videos') $$,
+  'registrar_acesso', 'registrar_aparelho', 'retirar_pedido', 'salvar_preferencia', 'treinos_da_familia', 'ver_agenda', 'ver_aula', 'ver_avisos', 'ver_certificado', 'ver_convite', 'ver_evento', 'ver_eventos', 'ver_loja', 'ver_matricula', 'ver_meu_cartao', 'ver_trilhas', 'ver_turma', 'ver_videos') $$,
   'por dentro: o aluno só alcança o que é dele ou de todos');
 select is_empty($$ select funcao, codigo, recado from dentro where caso = 'professor' and codigo <> '42501' and funcao not in ('abrir_checkin', 'aceitar_convite', 'aceitar_termos', 'criar_academia', 'enviar_matricula', 'esquecer_aparelho', 'excluir_minha_conta',
   'informar_faixas', 'link_aberto', 'listar_alunos', 'listar_turmas', 'loja_aberta', 'manter_so_este_aparelho', 'marcar_avisos', 'meus_checkins', 'meus_pedidos', 'minha_familia', 'minhas_aulas', 'minhas_cobrancas', 'pendencias', 'presencas_do_dia',
-  'registrar_aparelho', 'registrar_graduacoes', 'retirar_pedido', 'salvar_preferencia', 'treinos_da_familia', 'ver_agenda', 'ver_aula', 'ver_avisos', 'ver_certificado', 'ver_convite', 'ver_evento', 'ver_eventos', 'ver_graduacao', 'ver_loja',
+  'registrar_acesso', 'registrar_aparelho', 'registrar_graduacoes', 'retirar_pedido', 'salvar_preferencia', 'treinos_da_familia', 'ver_agenda', 'ver_aula', 'ver_avisos', 'ver_certificado', 'ver_convite', 'ver_evento', 'ver_eventos', 'ver_graduacao', 'ver_loja',
   'ver_matricula', 'ver_meu_cartao', 'ver_trilhas', 'ver_turma', 'ver_videos') $$, 'por dentro: o professor não alcança o financeiro nem alunos de outras turmas');
 select is_empty($$ select caso, funcao from dentro where trouxe ~ 'Bia Rocha|Rui Rocha|Beto B|52998224725|529\.982' $$, 'por dentro: nome e CPF de outras famílias não aparecem');
 

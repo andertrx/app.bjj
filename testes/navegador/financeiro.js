@@ -60,7 +60,7 @@ const { chromium, SITE, mail, sql, problemas, abrir, conferir, botao, campo, ver
       await botao(dona, 'Novo desconto').click();
       await campo(dona, 'Nome do desconto').fill('Família');
       await campo(dona, 'Desconto (%)').fill('20');
-      await dona.getByRole('switch', { name: 'Aplicar sozinho à família' }).click();
+      await dona.getByRole('switch', { name: 'Aplicar sozinho a irmãos e parentes' }).click();
       await botao(dona, 'Salvar desconto').click();
       await ver(dona, 'Desconto salvo.');
       await conferir(dona, 'planos');

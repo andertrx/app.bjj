@@ -22,6 +22,7 @@ const br = (iso) => iso.split('-').reverse().join('');
       await botao(p, 'Criar minha academia').click();
       await campo(p, 'Nome da academia').fill('Academia Demonstração');
       await campo(p, 'Cidade').fill('Recife');
+      await campo(p, 'Telefone da academia').fill('81999990000');
       await botao(p, 'Criar academia').click();
       await p.waitForURL(/\/a\/[0-9a-f-]{36}$/);
       base = p.url();

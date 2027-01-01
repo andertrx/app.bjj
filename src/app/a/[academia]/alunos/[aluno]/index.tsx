@@ -183,7 +183,7 @@ function ExcluirDados({ aluno }: { aluno: Aluno }) {
   const [texto, setTexto] = useState('');
   const nome = aluno.nome_social ?? aluno.nome;
   return (
-    <Secao titulo="Excluir dados pessoais" texto={aluno.exclusao_pedida_em ? `A família pediu a exclusão em ${dia(aluno.exclusao_pedida_em)}.` : 'Para atender a um pedido da família ou limpar cadastros antigos.'}>
+    <Secao titulo="Excluir dados pessoais" texto={aluno.exclusao_pedida_em ? `A exclusão foi pedida pelo app em ${dia(aluno.exclusao_pedida_em)}.` : 'Para atender a um pedido do aluno ou limpar cadastros antigos.'}>
       <Botao titulo="Excluir dados do aluno" variante="secundario" aoTocar={() => setAberta(true)} />
       <Folha aberta={aberta} titulo={`Excluir os dados de ${nome}?`} aoFechar={() => setAberta(false)}>
         <Texto>Nome, contato, documentos, foto, saúde e observações são apagados agora. Fica só um registro sem nome, para os totais da academia não mudarem. Pagamentos e comprovantes continuam guardados, com o nome de quem pagou. Não dá para desfazer.</Texto>
@@ -297,7 +297,7 @@ function Ficha({ aluno }: { aluno: Aluno }) {
       )}
 
       {pode('alunos.editar') && pode('alunos.contato') && (
-        <Secao titulo="Acesso ao sistema" texto={aluno.menor ? 'A família acompanha as aulas e reserva pela conta do responsável.' : 'Com o acesso, a pessoa vê a própria ficha e reserva as aulas.'}>
+        <Secao titulo="Acesso ao sistema" texto={aluno.menor ? 'O responsável acompanha as aulas e reserva pela conta dele.' : 'Com o acesso, a pessoa vê a própria ficha e reserva as aulas.'}>
           <Cartao semPreenchimento>
             {pessoas.map((x, i) => {
               const s = aluno.acessos[x.id] ?? 'sem';

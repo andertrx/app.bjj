@@ -105,7 +105,7 @@ function Detalhe({ aula }: { aula: AulaCompleta }) {
       {planeja && aula.situacao === 'agendada' && <PlanoAula aula={aula.id} comecou={comecou} />}
 
       {aula.familia.length > 0 && (
-        <Secao titulo="Sua família nesta aula">
+        <Secao titulo="Sua reserva nesta aula">
           <AulasFamilia aberta={aberta && !comecou} linhas={aula.familia.map((f) => ({ chave: f.id, aula: aula.id, aluno: f.id, nome: f.nome.split(' ')[0], titulo: f.nome, estado: f.estado }))} />
         </Secao>
       )}

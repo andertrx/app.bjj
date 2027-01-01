@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { useAcademia } from '@/dados/Academia';
+import { abreFinanceiro } from '@/dados/acesso';
 import { nomeForma, reais, useCobrancas, useResumo, type GrupoCobranca } from '@/dados/financeiro';
 import { mensagemDoErro } from '@/dados/erros';
 import { hojeIso } from '@/dados/validar';
@@ -98,7 +99,7 @@ export default function Financeiro() {
   const consulta = useCobrancas(academia.id, grupo.valor, useEspera(busca.trim()), pode('cobrancas.ver'));
   const base = `/a/${academia.id}`;
   const trocar = (g: GrupoCobranca) => router.setParams({ grupo: g });
-  if (!pode('cobrancas.ver') && !pode('financeiro.ver')) return <SemPermissao voltar={() => router.replace(base as Href)} />;
+  if (!abreFinanceiro(pode)) return <SemPermissao voltar={() => router.replace(base as Href)} />;
   const lista = consulta.data?.pages.flatMap((p) => p.cobrancas);
   const contagem = consulta.data?.pages[0].contagem;
   return (

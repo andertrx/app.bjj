@@ -8,7 +8,7 @@ A sua academia decide quais dados de alunos, responsáveis e equipe cadastra e c
 
 Nós, {{empresa}}, {{documento}}, com endereço em {{endereco}}, fornecemos o sistema e guardamos esses dados em nome da academia. Pela lei, somos a operadora.
 
-Dos dados da sua conta de acesso (nome, e-mail, senha e aceites) nós somos a controladora.
+Dos dados da sua conta de acesso (nome, e-mail, senha, aceites e último acesso) e do contato de cada academia cliente nós somos a controladora.
 
 Para falar sobre privacidade, escreva para {{email}}. Para assuntos da sua matrícula, fale primeiro com a academia.
 
@@ -21,7 +21,7 @@ Para falar sobre privacidade, escreva para {{email}}. Para assuntos da sua matr�
 - Documentos: os arquivos que você ou a academia anexam.
 - Pagamentos: planos, cobranças, recibos, comprovantes e compras na loja.
 - Contatos da academia: avisos enviados e o registro das conversas sobre faltas.
-- Uso e segurança: endereço de internet, tipo de aparelho, código de notificação do celular e o histórico de mudanças importantes.
+- Uso e segurança: endereço de internet, tipo de aparelho, código de notificação do celular, a data do último acesso a cada academia e o histórico de mudanças importantes.
 
 Não pedimos a sua localização, não lemos os seus contatos e não mostramos anúncios. A câmera é usada só para ler o código da aula, e a imagem não é guardada.
 
@@ -34,6 +34,7 @@ Os pagamentos pelo app são feitos na página do Asaas, uma empresa de pagamento
 - Fazer a matrícula, organizar aulas e registrar presença e graduação, para cumprir o combinado entre você e a academia.
 - Cobrar, receber e guardar registros de pagamento, para cumprir o contrato e a lei.
 - Avisar sobre aulas, cobranças, faltas e comunicados. Você escolhe os avisos que quer receber.
+- Atender as academias e saber quanto o sistema é usado.
 - Cuidar da segurança no treino, com os dados de saúde que você autorizou.
 - Proteger o sistema, evitar fraude e atender a ordens da lei.
 
@@ -45,6 +46,7 @@ Não vendemos dados, não usamos dados para publicidade e não deixamos um compu
 - A equipe da academia vê o que a função de cada pessoa permite. O professor vê os alunos das turmas dele, sem CPF nem endereço.
 - Dados de saúde aparecem só para quem o dono da academia autorizar, e cada leitura fica registrada.
 - Uma academia nunca vê dados de outra.
+- Nós vemos o contato de cada academia, o nome e o e-mail do dono e quantas pessoas usam o sistema. Nessa lista não aparecem nomes, saúde nem pagamentos de alunos.
 - A nossa equipe técnica só acessa dados quando é necessário para manter o sistema, resolver um problema ou cumprir a lei.
 - Se você usar o link público do certificado de graduação, quem tiver o link vê o que está nele.
 
@@ -73,6 +75,7 @@ Se você tem menos de 18 anos: este app guarda os seus treinos, as suas faixas e
 ## Por quanto tempo guardamos
 
 - Dados da conta: até você excluir a conta.
+- Último acesso: guardamos só a data mais recente, enquanto você tiver acesso à academia.
 - Ficha do aluno: enquanto a academia precisar dela ou até a exclusão ser pedida e concluída.
 - Pedido de matrícula recusado: os dados são apagados na recusa e fica só o nome do aluno no pedido.
 - Registro de mensagens enviadas: 90 dias.

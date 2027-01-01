@@ -31,7 +31,7 @@ export default function Eventos() {
           if (lista.length === 0)
             return (
               <Cartao semPreenchimento>
-                <Mensagem icone={Ticket} titulo="Nenhum evento ainda" texto={cuida ? 'Crie um seminário, um encontro ou uma competição. As famílias se inscrevem pelo app.' : 'Quando a academia marcar um, ele aparece aqui.'} acao={cuida ? { titulo: 'Criar o primeiro', aoTocar: novo } : undefined} />
+                <Mensagem icone={Ticket} titulo="Nenhum evento ainda" texto={cuida ? 'Crie um seminário, um encontro ou uma competição. Os alunos se inscrevem pelo app.' : 'Quando a academia marcar um, ele aparece aqui.'} acao={cuida ? { titulo: 'Criar o primeiro', aoTocar: novo } : undefined} />
               </Cartao>
             );
           const { rascunhos, proximos, anteriores } = separarEventos(lista);

@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { AcademiaProvider } from '@/dados/Academia';
 import { daEquipe, daFamilia, type Permissao } from '@/dados/acesso';
-import { useAcesso } from '@/dados/acesso';
+import { abreFinanceiro, useAcesso, useRegistrarAcesso } from '@/dados/acesso';
 import { useLojaAberta } from '@/dados/loja';
 import { useEventos } from '@/dados/eventos';
 import { useVideos } from '@/dados/videos';
@@ -21,6 +21,7 @@ export default function AreaAcademia() {
   const celular = useFormato() === 'celular';
   const meu = useAcesso().data?.academias.find((a) => a.id === id && a.situacao === 'ativa');
   const lojaAberta = useLojaAberta(id, Boolean(meu && daFamilia(meu.papeis)));
+  useRegistrarAcesso(id, Boolean(meu));
   const temEventos = (useEventos(id, Boolean(meu)).data?.length ?? 0) > 0;
   const temVideos = (useVideos(id, Boolean(meu)).data?.videos.length ?? 0) > 0;
   return (
@@ -34,7 +35,7 @@ export default function AreaAcademia() {
         const turmas = { href: `${base}/turmas`, titulo: 'Turmas', icone: LayoutGrid };
         const graduacao = { href: `${base}/graduacao`, titulo: 'Graduação', icone: Award };
         const financeiro = { href: `${base}/financeiro`, titulo: 'Financeiro', icone: Wallet };
-        const veFinanceiro = pode('cobrancas.ver') || pode('financeiro.ver');
+        const veFinanceiro = abreFinanceiro(pode);
         const conta = { href: `${base}/conta`, titulo: 'Conta', icone: UserRound, tambem: [`${base}/notificacoes`] };
         const familia = daFamilia(academia.papeis) ? [{ href: `${base}/familia`, titulo: 'Minha área', icone: HeartHandshake }] : [];
         const avisos = { href: `${base}/avisos`, titulo: 'Avisos', icone: Bell };

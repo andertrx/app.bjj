@@ -25,7 +25,7 @@ function Formulario({ d }: { d: Catalogo }) {
   return (
     <>
       <Cartao>
-        <Interruptor titulo="Vender pelo app" descricao="Alunos e famílias veem a loja e fazem pedidos" ligado={aberta} aoMudar={setAberta} />
+        <Interruptor titulo="Vender pelo app" descricao="Os alunos veem a loja e fazem pedidos" ligado={aberta} aoMudar={setAberta} />
       </Cartao>
       {aberta && d.produtos.every((p) => !p.ativo || p.variacoes.length === 0) && <Texto cor="textoSuave">Ainda não há produtos à venda. Cadastre para a loja não abrir vazia.</Texto>}
       <View style={{ gap: espaco.xs }}>

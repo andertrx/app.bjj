@@ -163,7 +163,7 @@ export function ContatosDoAluno({ aluno, nome, ativo }: { aluno: string; nome: s
   const [apagar, setApagar] = useState<string | null>(null);
   if (contatos.data === null) return null;
   return (
-    <Secao titulo="Contatos" texto="Conversas da academia com o aluno ou a família. Só a equipe vê.">
+    <Secao titulo="Contatos" texto="Conversas da academia com o aluno ou o responsável. Só a equipe vê.">
       <Consulta consulta={contatos} linhas={1}>
         {(d) =>
           d && d.contatos.length === 0 ? (

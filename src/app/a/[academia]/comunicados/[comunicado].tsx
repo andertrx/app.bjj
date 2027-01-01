@@ -50,7 +50,7 @@ function Detalhe({ c }: { c: ComunicadoCompleto }) {
         </Secao>
       )}
       {c.sem_acesso.length > 0 && (
-        <Secao titulo="Não foi possível avisar" texto="Ninguém da família tem acesso ao app. Convide pela ficha do aluno.">
+        <Secao titulo="Não foi possível avisar" texto="Nem o aluno nem o responsável tem acesso ao app. Convide pela ficha do aluno.">
           <Cartao semPreenchimento>
             {c.sem_acesso.map((a, i) => (
               <Item key={a.id} titulo={a.nome} aoTocar={veAlunos ? () => router.push(`/a/${academia.id}/alunos/${a.id}` as Href) : undefined} ultimo={i === c.sem_acesso.length - 1} />

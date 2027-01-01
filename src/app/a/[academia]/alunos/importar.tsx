@@ -95,7 +95,7 @@ export default function Importar() {
             </Texto>
           )}
           <Texto variante="legenda" cor="textoSuave">
-            Importe só dados que a academia já tem e pode usar. Dados de saúde não entram aqui: cada família responde no próprio acesso.
+            Importe só dados que a academia já tem e pode usar. Dados de saúde não entram aqui: cada aluno ou responsável responde no próprio acesso.
           </Texto>
         </>
       ) : (

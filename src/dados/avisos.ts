@@ -68,7 +68,7 @@ export const alcance = (c: Pick<Comunicado, 'contas' | 'lidos'>) => (c.contas ==
 export function descreverPrevia(p: Previa, publico: Publico): string {
   if (publico !== 'equipe' && p.alunos === 0) return 'Nenhum aluno ativo neste público.';
   const base = p.contas === 0 ? 'Ninguém deste público tem acesso ao app ainda.' : `Vai chegar a ${pessoas(p.contas)}.`;
-  return p.sem_acesso > 0 && p.contas > 0 ? `${base} ${p.sem_acesso === 1 ? '1 aluno fica de fora, porque ninguém da família tem' : `${p.sem_acesso} alunos ficam de fora, porque ninguém da família tem`} acesso ao app.` : base;
+  return p.sem_acesso > 0 && p.contas > 0 ? `${base} ${p.sem_acesso === 1 ? '1 aluno fica de fora, porque ele e o responsável não têm' : `${p.sem_acesso} alunos ficam de fora, porque eles e os responsáveis não têm`} acesso ao app.` : base;
 }
 
 /** Data e hora no fuso das academias, para mostrar e para preencher o formulário. */
