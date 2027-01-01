@@ -76,7 +76,7 @@ Início completo do aluno e do responsável, push, e-mail, WhatsApp, comunicados
 | Etapa | O que entra | Situação |
 |---|---|---|
 | 5.1 | comunicados com público, agendamento e alcance; avisos dentro do app (aula cancelada, vaga, graduação, pagamento); Início completo do aluno e do responsável | pronta e testada no ambiente local; falta testar em Android e iPhone |
-| 5.2 | fila de risco, mensagem pronta aberta no WhatsApp da própria pessoa, registro do contato e do resultado, contatos na ficha | a fazer |
+| 5.2 | fila de risco, mensagem pronta aberta no WhatsApp da própria pessoa, registro do contato e do resultado, contatos na ficha, aviso no Início, regra e textos ajustáveis | pronta e testada no ambiente local; falta testar o WhatsApp em Android e iPhone |
 | 5.3 | lembretes automáticos, modelos, e-mail e push, com horário permitido e preferências por canal; WhatsApp oficial só se for contratado | a fazer; precisa de serviço de e-mail e contas Apple e Google |
 
 Os avisos da 5.1 aparecem só dentro do app: o celular ainda não toca. Isso é o push da 5.3. As preferências por canal entram junto com os canais.

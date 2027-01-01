@@ -9,6 +9,7 @@ import { noGrupo, useGraduacao } from '@/dados/graduacao';
 import { reais, useCobrancas, usePlanos, useResumo } from '@/dados/financeiro';
 import { usePendencias } from '@/dados/matricula';
 import { usePresencasDoDia } from '@/dados/presenca';
+import { useRetencao } from '@/dados/retencao';
 import { useAgenda, useTurmas } from '@/dados/turmas';
 import { hojeIso } from '@/dados/validar';
 import { AulaDaVez } from '@/telas/AulaDaVez';
@@ -110,6 +111,8 @@ function InicioAcademia() {
   const graduacao = useGraduacao(academia.id, pode('graduacao.ver'));
   const dinheiro = useResumo(academia.id, `${hojeIso().slice(0, 7)}-01`, pode('financeiro.ver')).data;
   const planos = usePlanos(academia.id, pode('financeiro.planos'));
+  const risco = useRetencao(academia.id, pode('retencao.ver')).data;
+  const falar = risco?.abertos.filter((r) => r.falar).length ?? 0;
   const aptos = graduacao.data?.filter((a) => noGrupo(a, 'aptos')).length;
   const contar = (s: string) => doDia.data?.reduce((n, a) => n + a.alunos.filter((x) => x.situacao === s).length, 0);
   const presentes = contar('confirmada');
@@ -153,10 +156,11 @@ function InicioAcademia() {
           </Consulta>
         </Cartao>
       </Secao>
-      {(contagem || presentes !== undefined || aptos !== undefined || dinheiro) && (
+      {(contagem || presentes !== undefined || aptos !== undefined || dinheiro || risco) && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.sm }}>
           {presentes !== undefined && <Indicador titulo="Presenças hoje" valor={`${presentes}`} detalhe={esperando > 0 ? `${esperando} esperando confirmação` : undefined} tom="alerta" aoTocar={() => router.push(`${base}/presencas` as Href)} />}
           {aptos !== undefined && <Indicador titulo="Aptos a graduar" valor={`${aptos}`} aoTocar={() => router.push(`${base}/graduacao` as Href)} />}
+          {risco?.usa_presenca && <Indicador titulo="Em risco" valor={`${risco.abertos.length}`} detalhe={falar > 0 ? `${falar} para falar agora` : undefined} tom="alerta" aoTocar={() => router.push(`${base}/retencao` as Href)} />}
           {dinheiro && <Indicador titulo="Recebido no mês" valor={reais(dinheiro.recebido)} aoTocar={() => router.push(`${base}/financeiro?grupo=pagas` as Href)} />}
           {dinheiro && <Indicador titulo="Atrasado" valor={reais(dinheiro.atrasado)} detalhe={dinheiro.devedores > 0 ? (dinheiro.devedores === 1 ? '1 pessoa' : `${dinheiro.devedores} pessoas`) : undefined} tom="perigo" aoTocar={() => router.push(`${base}/financeiro?grupo=atrasadas` as Href)} />}
           {contagem && <Indicador titulo="Alunos ativos" valor={`${contagem.ativo}`} aoTocar={() => router.push(`${base}/alunos` as Href)} />}

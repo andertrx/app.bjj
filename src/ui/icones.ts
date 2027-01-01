@@ -67,3 +67,4 @@ export { default as ChartColumn } from 'lucide-react-native/icons/chart-column';
 export { default as TrendingUp } from 'lucide-react-native/icons/trending-up';
 export { default as Bell } from 'lucide-react-native/icons/bell';
 export { default as Megaphone } from 'lucide-react-native/icons/megaphone';
+export { default as LifeBuoy } from 'lucide-react-native/icons/life-buoy';

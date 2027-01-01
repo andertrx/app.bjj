@@ -100,6 +100,8 @@ export function descrever(r: Registro, permissoes: Record<string, string>): stri
         .filter((k) => regras[k])
         .map((k) => regras[k])
         .join(', ')}`;
+    case 'regras_retencao':
+      return `Mudou o aviso de alunos em risco: ${novo.dias} dias sem treinar e mensagens prontas`;
     case 'graduacoes': {
       const g = Number(novo.grau);
       const faixa = `faixa ${novo.faixa}${Number(novo.graus) === 0 ? '' : g === 0 ? '' : `, ${g} ${g === 1 ? 'grau' : 'graus'}`}`;

@@ -10,6 +10,7 @@ import { resumoHorarios, useTurmasDoAluno } from '@/dados/turmas';
 import { useAcao } from '@/dados/useAcao';
 import { idade, mascaraCpf, mascaraTelefone, mostrarData } from '@/dados/validar';
 import { CamposResponsavel, conferirResponsavel, deResponsavel, enviarResponsavel, responsavelVazio } from '@/telas/CamposResponsavel';
+import { ContatosDoAluno } from '@/telas/Contato';
 import { ConvidarPessoa } from '@/telas/ConvidarPessoa';
 import { Consentimentos, Documentos } from '@/telas/Documentos';
 import { BotoesFoto, FotoAluno } from '@/telas/FotoAluno';
@@ -192,7 +193,7 @@ function ExcluirDados({ aluno }: { aluno: Aluno }) {
           largo
           desativado={texto.trim().toUpperCase() !== 'EXCLUIR'}
           carregando={executando}
-          aoTocar={() => void executar(() => excluirDadosAluno(aluno.id), { sucesso: 'Dados excluídos.', esquecer: ['aluno', 'turmas-aluno', 'presencas', 'jornada', 'foto', 'financeiro-aluno'] }).then((ok) => ok && router.replace(`/a/${academia.id}/alunos` as Href))}
+          aoTocar={() => void executar(() => excluirDadosAluno(aluno.id), { sucesso: 'Dados excluídos.', esquecer: ['aluno', 'turmas-aluno', 'presencas', 'jornada', 'foto', 'financeiro-aluno', 'contatos'] }).then((ok) => ok && router.replace(`/a/${academia.id}/alunos` as Href))}
         />
       </Folha>
     </Secao>
@@ -248,6 +249,8 @@ function Ficha({ aluno }: { aluno: Aluno }) {
       <Jornada aluno={aluno.id} nome={aluno.nome_social ?? aluno.nome} />
 
       <Presencas aluno={aluno.id} podeLimitar={pode('alunos.editar')} />
+
+      {pode('retencao.ver') && <ContatosDoAluno aluno={aluno.id} nome={aluno.nome_social ?? aluno.nome} ativo={aluno.situacao === 'ativo'} />}
 
       <FinanceiroAluno aluno={aluno} />
 

@@ -54,7 +54,7 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "test:banco": "supabase test db && bash supabase/tests/ultima-vaga.sh",
-    "test:navegador": "node testes/navegador/acesso.js && node testes/navegador/alunos.js && node testes/navegador/agenda.js && node testes/navegador/matricula.js && node testes/navegador/presenca.js && node testes/navegador/graduacao.js && node testes/navegador/financeiro.js && node testes/navegador/caixa.js && node testes/navegador/avisos.js && node testes/navegador/asaas.js"
+    "test:navegador": "node testes/navegador/acesso.js && node testes/navegador/alunos.js && node testes/navegador/agenda.js && node testes/navegador/matricula.js && node testes/navegador/presenca.js && node testes/navegador/graduacao.js && node testes/navegador/financeiro.js && node testes/navegador/caixa.js && node testes/navegador/avisos.js && node testes/navegador/retencao.js && node testes/navegador/asaas.js"
   },
   "private": true,
   "jest": {

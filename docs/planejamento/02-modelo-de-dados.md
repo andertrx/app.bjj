@@ -206,7 +206,18 @@ O aviso serve só para dizer qual cobrança olhar. Valor e situação vêm de um
 
 Criança recebe pela conta do responsável. Adulto com conta própria recebe sozinho.
 
-Nas próximas etapas: `modelos_mensagem`, `regras_lembrete`, `mensagens` (fila única com canal, situação, tentativas e chave contra envio repetido), `preferencias_contato`, `aparelhos_push`, `riscos` (início, motivo, situação), `contatos_retencao` (canal, autor, resultado, retorno previsto).
+| Tabela (5.2) | O que guarda | Cuidado |
+|---|---|---|
+| `regras_retencao` | dias sem treinar e se avisa queda de frequência | uma linha por academia, com limites |
+| `modelos_mensagem` | o texto que a academia mudou | sem linha, vale o texto padrão |
+| `riscos` | início, motivo e como terminou (voltou, trancou, saiu) | no máximo um aberto por aluno |
+| `contatos_retencao` | canal, resultado, observação, retorno e quem falou | entra na exportação da pessoa e some com a exclusão do aluno |
+
+*Quando há risco:* o aluno ativo passou dos dias sem treinar (padrão: 10) **e** a academia treinou em pelo menos 3 dias nesse período; ou, nas últimas 4 semanas, treinou metade ou menos das 4 anteriores (que precisam ter ao menos 6 treinos), sem que a academia também tenha parado. Conta a partir do último treino, da matrícula, do cadastro ou da reativação, o que for mais recente. É avaliado de hora em hora e termina na hora em que o aluno treina. Atraso de pagamento não entra na regra nem aparece na lista.
+
+Criança: a mensagem é sempre para o responsável. O telefone só chega a quem tem "Ver contato e documentos".
+
+Na próxima etapa: `regras_lembrete`, `mensagens` (fila única com canal, situação, tentativas e chave contra envio repetido), `preferencias_contato`, `aparelhos_push`.
 
 ### Loja, conteúdo e eventos (F6)
 

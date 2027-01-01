@@ -14,9 +14,11 @@ type Props = Omit<TextInputProps, 'style' | 'onChangeText' | 'value'> & {
   ajuda?: string;
   erro?: string;
   tipo?: 'texto' | 'senha' | 'busca';
+  /** Altura inicial de um texto longo. */
+  linhas?: number;
 };
 
-export function Campo({ rotulo, valor, aoMudar, ajuda, erro, tipo = 'texto', ...resto }: Props) {
+export function Campo({ rotulo, valor, aoMudar, ajuda, erro, tipo = 'texto', linhas = 3, ...resto }: Props) {
   const { cores } = useTema();
   const [foco, setFoco] = useState(false);
   const [visivel, setVisivel] = useState(false);
@@ -56,7 +58,7 @@ export function Campo({ rotulo, valor, aoMudar, ajuda, erro, tipo = 'texto', ...
           onBlur={() => setFoco(false)}
           style={[
             tipografia.corpo,
-            { lineHeight: undefined, flex: 1, minHeight: resto.multiline ? 96 : undefined, textAlignVertical: resto.multiline ? 'top' : undefined, minWidth: 0, color: cores.texto, paddingVertical: espaco.sm, paddingRight: espaco.sm, outlineWidth: 0 },
+            { lineHeight: undefined, flex: 1, minHeight: resto.multiline ? 24 + linhas * 24 : undefined, textAlignVertical: resto.multiline ? 'top' : undefined, minWidth: 0, color: cores.texto, paddingVertical: espaco.sm, paddingRight: espaco.sm, outlineWidth: 0 },
           ]}
         />
         {tipo === 'senha' && (
