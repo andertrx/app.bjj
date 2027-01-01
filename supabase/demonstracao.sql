@@ -85,7 +85,7 @@ begin
   insert into public.lojas (academia_id, aberta) values (ac, true) on conflict (academia_id) do update set aberta = true;
   insert into public.eventos (id, academia_id, tipo, titulo, descricao, local, comeca, termina, vagas, preco, publicado_em) values
     (ev, ac, 'seminario', 'Seminário de passagem de guarda', 'Duas horas de técnica e uma de treino. Traga kimono.', 'Unidade Centro', (hoje + 16 + time '10:00') at time zone 'America/Sao_Paulo', (hoje + 16 + time '13:00') at time zone 'America/Sao_Paulo', 40, 9000, now()),
-    (gen_random_uuid(), ac, 'encontro', 'Troca de faixas', 'Cerimônia aberta às famílias.', 'Unidade Centro', (hoje + 30 + time '18:00') at time zone 'America/Sao_Paulo', null, null, 0, now());
+    (gen_random_uuid(), ac, 'encontro', 'Troca de faixas', 'Cerimônia aberta a alunos e convidados.', 'Unidade Centro', (hoje + 30 + time '18:00') at time zone 'America/Sao_Paulo', null, null, 0, now());
   insert into public.comunicados (academia_id, titulo, texto, publico, publicar_em, publicado_em, alunos) values (ac, 'Treino aberto no sábado', 'Neste sábado o treino das 7h é aberto a todas as faixas. Traga um amigo.', 'todos', now(), now(), 25);
 end $$;
 commit;
