@@ -149,11 +149,12 @@ Como ficou na etapa 3.2:
 
 | Tabela | Guarda | Observações |
 |---|---|---|
-| `planos`, `plano_modalidades` | valor, periodicidade, limite de treinos | limite por semana, por mês ou livre |
+| `regras_cobranca` | multa, juros, carência, bloqueio, chave Pix, junção da família | uma linha por academia |
+| `planos` | valor, periodicidade, limite de treinos | limite por semana ou livre |
 | `contratos` | aluno, plano, pagador, dia de vencimento, valor combinado, situação | reajuste do plano não muda contrato sem ação do dono |
 | `descontos`, `contrato_descontos` | tipo, valor, validade, regra família | |
 | `cobrancas` | pagador, vencimento, valor, situação, referência no provedor | pagador pode ser o responsável |
-| `cobranca_itens` | aluno, contrato ou pedido, valor, desconto | permite **uma cobrança para a família** ou uma por aluno |
+| `cobranca_itens` | aluno, contrato, mês, valor, desconto | permite **uma cobrança para a família** ou uma por aluno |
 | `pagamentos` | valor, forma, origem (provedor, dinheiro, comprovante), tarifa | |
 | `estornos` | valor, motivo, situação | total ou parcial |
 | `comprovantes` | arquivo, situação, quem avaliou | |
@@ -170,7 +171,7 @@ Como ficou na etapa 3.2:
 ```mermaid
 stateDiagram-v2
   [*] --> aberta
-  aberta --> vencida: passou o vencimento
+  aberta --> vencida: passou o vencimento (calculado, não gravado)
   aberta --> paga
   vencida --> paga
   aberta --> cancelada

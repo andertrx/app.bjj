@@ -4,7 +4,7 @@ import { useAcademia } from '@/dados/Academia';
 import type { Permissao } from '@/dados/acesso';
 import { useFormato, useTema } from '@/tema/Tema';
 import { Cartao, Item } from '@/ui/Basicos';
-import { Award, CalendarCheck, ClipboardList, HeartHandshake, History, LayoutGrid, MapPin, Palette, PartyPopper, ShieldCheck, UserRound, Users, type Icone } from '@/ui/icones';
+import { Award, CalendarCheck, ClipboardList, HeartHandshake, History, LayoutGrid, MapPin, Palette, PartyPopper, ShieldCheck, UserRound, Users, Wallet, type Icone } from '@/ui/icones';
 import { Pagina } from '@/ui/Pagina';
 
 const opcoes: { rota: string; titulo: string; detalhe: string; icone: Icone; permissao?: Permissao }[] = [
@@ -13,6 +13,7 @@ const opcoes: { rota: string; titulo: string; detalhe: string; icone: Icone; per
   { rota: 'feriados', titulo: 'Feriados e folgas', detalhe: 'Dias sem aula', icone: PartyPopper, permissao: 'turmas.gerenciar' },
   { rota: 'presenca', titulo: 'Presença', detalhe: 'Check-in, atraso e confirmação', icone: CalendarCheck, permissao: 'academia.editar' },
   { rota: 'graduacao', titulo: 'Faixas e exigências', detalhe: 'Cores, graus e o que cada passo exige', icone: Award, permissao: 'graduacao.configurar' },
+  { rota: 'cobranca', titulo: 'Cobrança', detalhe: 'Pix, multa, juros e bloqueio', icone: Wallet, permissao: 'financeiro.planos' },
   { rota: 'permissoes', titulo: 'Permissões', detalhe: 'O que cada função pode fazer', icone: ShieldCheck, permissao: 'permissoes.gerenciar' },
   { rota: 'historico', titulo: 'Histórico de alterações', detalhe: 'Quem mudou o quê, e quando', icone: History, permissao: 'auditoria.ver' },
 ];
@@ -24,17 +25,20 @@ const soCelular: typeof opcoes = [
 ];
 
 const minhaArea: (typeof opcoes)[number] = { rota: '../familia', titulo: 'Minha área', detalhe: 'Suas aulas e as de quem você acompanha', icone: HeartHandshake };
+const meusPagamentos: (typeof opcoes)[number] = { rota: '../pagamentos', titulo: 'Meus pagamentos', detalhe: 'Cobranças no seu nome', icone: Wallet };
 
 export default function Ajustes() {
   const router = useRouter();
   const { cores } = useTema();
   const { academia, pode, ehFamilia } = useAcademia();
   const celular = useFormato() === 'celular';
-  // A aba que não coube depende da função: quem gradua tem Graduação na barra.
-  const semAba = pode('graduacao.registrar')
-    ? { rota: '../turmas', titulo: 'Turmas', detalhe: 'Horários, vagas e alunos de cada turma', icone: LayoutGrid }
-    : { rota: '../graduacao', titulo: 'Graduação', detalhe: 'Quem está apto e quem está perto', icone: Award, permissao: 'graduacao.ver' as const };
-  const visiveis = [...(celular && ehFamilia ? [minhaArea] : []), ...(celular ? [semAba, ...soCelular] : []), ...opcoes].filter((o) => !o.permissao || pode(o.permissao));
+  // O que não coube na barra depende da função; a ordem de preferência é a mesma do menu.
+  const veFinanceiro = pode('cobrancas.ver') || pode('financeiro.ver');
+  const semAba: typeof opcoes = [
+    ...(veFinanceiro || pode('graduacao.registrar') ? [{ rota: '../turmas', titulo: 'Turmas', detalhe: 'Horários, vagas e alunos de cada turma', icone: LayoutGrid }] : []),
+    ...(veFinanceiro || !pode('graduacao.registrar') ? [{ rota: '../graduacao', titulo: 'Graduação', detalhe: 'Quem está apto e quem está perto', icone: Award, permissao: 'graduacao.ver' as const }] : []),
+  ];
+  const visiveis = [...(ehFamilia ? [...(celular ? [minhaArea] : []), meusPagamentos] : []), ...(celular ? [...semAba, ...soCelular] : []), ...opcoes].filter((o) => !o.permissao || pode(o.permissao));
   return (
     <Pagina titulo={celular ? 'Mais' : 'Ajustes'} texto={academia.nome}>
       <Cartao semPreenchimento>

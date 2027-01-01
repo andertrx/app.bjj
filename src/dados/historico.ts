@@ -1,3 +1,4 @@
+import { nomeForma, reais, type Forma } from './financeiro';
 import { nomePapel, type Papel } from './acesso';
 
 export type Registro = {
@@ -105,6 +106,25 @@ export function descrever(r: Registro, permissoes: Record<string, string>): stri
       if (r.acao === 'delete') return `Anulou a graduação de ${alvo}: ${faixa}, de ${quando}`;
       return novo.tipo === 'inicial' ? `Informou a faixa atual de ${alvo}: ${faixa}` : `Graduou ${alvo}: ${faixa}, em ${quando}${novo.fora ? '. Fora das exigências, com justificativa' : ''}`;
     }
+    case 'planos':
+    case 'descontos': {
+      const o = r.tabela === 'planos' ? 'o plano' : 'o desconto';
+      if (r.acao === 'insert') return `Criou ${o} ${alvo}`;
+      return `${'ativo' in novo ? (novo.ativo ? 'Ligou' : 'Desligou') : 'Alterou'} ${o} ${alvo}${typeof novo.valor === 'number' && r.tabela === 'planos' ? `. Valor: ${reais(novo.valor)}` : ''}`;
+    }
+    case 'regras_cobranca':
+      return 'Mudou as regras de cobrança';
+    case 'contratos':
+      if (r.acao === 'delete') return `Encerrou o plano de ${alvo}`;
+      return `${r.acao === 'insert' ? 'Aplicou' : 'Mudou'} o plano de ${alvo}: ${novo.plano}, ${reais(Number(novo.valor))}${novo.valor_antes && novo.valor_antes !== novo.valor ? `. Antes: ${reais(Number(novo.valor_antes))}` : ''}`;
+    case 'cobrancas':
+      return r.acao === 'delete' ? `Cancelou a cobrança ${novo.numero} de ${alvo}, ${reais(Number(novo.valor))}` : `Criou uma cobrança para ${alvo}: ${novo.descricao}, ${reais(Number(novo.valor))}`;
+    case 'pagamentos':
+      return `Recebeu de ${alvo}: ${reais(Number(novo.valor))} em ${nomeForma[novo.forma as Forma] ?? novo.forma}, cobrança ${novo.numero}${Number(novo.dispensado) > 0 ? `. Dispensou ${reais(Number(novo.dispensado))} de multa e juros` : ''}`;
+    case 'estornos':
+      return `${novo.tipo === 'engano' ? 'Desfez a baixa' : 'Devolveu'} de ${alvo}: ${reais(Number(novo.valor))}, cobrança ${novo.numero}`;
+    case 'comprovantes':
+      return `Recusou o comprovante de ${alvo}, cobrança ${novo.numero}`;
     case 'trilhas':
       if (r.acao !== 'update') return `${r.acao === 'insert' ? 'Criou' : 'Apagou'} a trilha de graduação ${alvo}`;
       return `${'conferida_em' in novo ? 'Conferiu' : 'Alterou'} a trilha de graduação ${alvo}`;

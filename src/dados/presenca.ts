@@ -38,6 +38,8 @@ export type Presencas = {
   total: number;
   semana: number;
   limite: number | null;
+  /** Definido na ficha. Vale por cima do limite do plano. */
+  limite_proprio: number | null;
   sequencia: number;
 };
 export const usePresencas = (aluno: string, mes: string) => useQuery({ queryKey: ['presencas', aluno, mes], queryFn: () => chamar<Presencas>('ver_presencas', { p_aluno: aluno, p_mes: mes }) });

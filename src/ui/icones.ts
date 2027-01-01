@@ -59,3 +59,4 @@ export { default as CalendarCheck } from 'lucide-react-native/icons/calendar-che
 export { default as HeartHandshake } from 'lucide-react-native/icons/heart-handshake';
 export { default as Award } from 'lucide-react-native/icons/award';
 export { default as Printer } from 'lucide-react-native/icons/printer';
+export { default as Wallet } from 'lucide-react-native/icons/wallet';

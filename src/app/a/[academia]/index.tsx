@@ -6,6 +6,7 @@ import { listarPapeis, useAcesso } from '@/dados/acesso';
 import { useAlunos } from '@/dados/alunos';
 import { useEquipe, useUnidades } from '@/dados/consultas';
 import { noGrupo, useGraduacao } from '@/dados/graduacao';
+import { reais, useCobrancas, usePlanos, useResumo } from '@/dados/financeiro';
 import { usePendencias } from '@/dados/matricula';
 import { usePresencasDoDia } from '@/dados/presenca';
 import { useAgenda, useTurmas } from '@/dados/turmas';
@@ -63,10 +64,12 @@ function Pendencias() {
   const router = useRouter();
   const { academia, pode, ehDono } = useAcademia();
   const { data } = usePendencias(academia.id, pode('alunos.editar') || ehDono);
-  if (!data || data.matriculas + data.exclusoes.length === 0) return null;
+  const comprovantes = useCobrancas(academia.id, 'comprovantes', '', pode('cobrancas.receber')).data?.pages[0].contagem.comprovantes ?? 0;
+  if ((data ? data.matriculas + data.exclusoes.length : 0) + comprovantes === 0) return null;
   const itens = [
-    ...(data.matriculas > 0 ? [{ titulo: data.matriculas === 1 ? '1 matrícula para analisar' : `${data.matriculas} matrículas para analisar`, detalhe: 'Enviadas pelo link da academia', href: 'matriculas' }] : []),
-    ...data.exclusoes.map((e) => ({ titulo: `${e.nome} pediu a exclusão dos dados`, detalhe: `Em ${new Date(e.pedido_em).toLocaleDateString('pt-BR')}. Inative o aluno e exclua pela ficha`, href: `alunos/${e.id}` })),
+    ...(comprovantes > 0 ? [{ titulo: comprovantes === 1 ? '1 comprovante para conferir' : `${comprovantes} comprovantes para conferir`, detalhe: 'Pagamentos informados pelas famílias', href: 'financeiro?grupo=comprovantes' }] : []),
+    ...(data && data.matriculas > 0 ? [{ titulo: data.matriculas === 1 ? '1 matrícula para analisar' : `${data.matriculas} matrículas para analisar`, detalhe: 'Enviadas pelo link da academia', href: 'matriculas' }] : []),
+    ...(data?.exclusoes ?? []).map((e) => ({ titulo: `${e.nome} pediu a exclusão dos dados`, detalhe: `Em ${new Date(e.pedido_em).toLocaleDateString('pt-BR')}. Inative o aluno e exclua pela ficha`, href: `alunos/${e.id}` })),
   ];
   return (
     <Secao titulo="Precisa de você">
@@ -103,6 +106,8 @@ function InicioAcademia() {
   const router = useRouter();
   const doDia = usePresencasDoDia(academia.id, hojeIso(), pode('presenca.chamada'));
   const graduacao = useGraduacao(academia.id, pode('graduacao.ver'));
+  const dinheiro = useResumo(academia.id, `${hojeIso().slice(0, 7)}-01`, pode('financeiro.ver')).data;
+  const planos = usePlanos(academia.id, pode('financeiro.planos'));
   const aptos = graduacao.data?.filter((a) => noGrupo(a, 'aptos')).length;
   const contar = (s: string) => doDia.data?.reduce((n, a) => n + a.alunos.filter((x) => x.situacao === s).length, 0);
   const presentes = contar('confirmada');
@@ -118,6 +123,7 @@ function InicioAcademia() {
         ...(pode('equipe.gerenciar') ? [{ titulo: 'Convidar a equipe', detalhe: 'Professores, recepção e gestores', feito: (equipe.data?.pessoas.length ?? 0) > 1 || (equipe.data?.convites.length ?? 0) > 0, href: `${base}/equipe` }] : []),
         ...(pode('turmas.gerenciar') ? [{ titulo: 'Criar a primeira turma', detalhe: 'Com dias, horários e vagas', feito: turmas.data.length > 0, href: `${base}/turmas/nova` }] : []),
         ...(pode('alunos.editar') && contagem ? [{ titulo: 'Cadastrar o primeiro aluno', detalhe: 'Com o responsável, se for menor de idade', feito: contagem.ativo + contagem.trancado + contagem.inativo > 0, href: `${base}/alunos/novo` }] : []),
+        ...(planos.data ? [{ titulo: 'Criar o primeiro plano', detalhe: 'Para as mensalidades saírem sozinhas', feito: planos.data.planos.length > 0, href: `${base}/financeiro/planos` }] : []),
       ]
     : [];
 
@@ -144,10 +150,12 @@ function InicioAcademia() {
           </Consulta>
         </Cartao>
       </Secao>
-      {(contagem || presentes !== undefined || aptos !== undefined) && (
+      {(contagem || presentes !== undefined || aptos !== undefined || dinheiro) && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.sm }}>
           {presentes !== undefined && <Indicador titulo="Presenças hoje" valor={`${presentes}`} detalhe={esperando > 0 ? `${esperando} esperando confirmação` : undefined} tom="alerta" aoTocar={() => router.push(`${base}/presencas` as Href)} />}
           {aptos !== undefined && <Indicador titulo="Aptos a graduar" valor={`${aptos}`} aoTocar={() => router.push(`${base}/graduacao` as Href)} />}
+          {dinheiro && <Indicador titulo="Recebido no mês" valor={reais(dinheiro.recebido)} aoTocar={() => router.push(`${base}/financeiro?grupo=pagas` as Href)} />}
+          {dinheiro && <Indicador titulo="Atrasado" valor={reais(dinheiro.atrasado)} detalhe={dinheiro.devedores > 0 ? (dinheiro.devedores === 1 ? '1 pessoa' : `${dinheiro.devedores} pessoas`) : undefined} tom="perigo" aoTocar={() => router.push(`${base}/financeiro?grupo=atrasadas` as Href)} />}
           {contagem && <Indicador titulo="Alunos ativos" valor={`${contagem.ativo}`} aoTocar={() => router.push(`${base}/alunos` as Href)} />}
           {contagem && <Indicador titulo="Trancados" valor={`${contagem.trancado}`} aoTocar={() => router.push(`${base}/alunos?situacao=trancado` as Href)} />}
         </View>

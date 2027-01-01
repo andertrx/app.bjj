@@ -110,9 +110,9 @@ export function Presencas({ aluno, podeLimitar }: { aluno: string; podeLimitar?:
                   <Numero valor={`${d.sequencia}`} rotulo={d.sequencia === 1 ? 'semana seguida' : 'semanas seguidas'} />
                   <Numero valor={`${d.total}`} rotulo="no total" />
                 </View>
-                {podeLimitar && <Botao titulo={d.limite ? `Limite: ${d.limite} por semana` : 'Definir limite por semana'} variante="secundario" aoTocar={() => setLimite(true)} />}
+                {podeLimitar && <Botao titulo={d.limite ? `Limite: ${d.limite} por semana${d.limite_proprio ? '' : ', do plano'}` : 'Definir limite por semana'} variante="secundario" aoTocar={() => setLimite(true)} />}
                 <Folha aberta={limite} titulo="Limite de treinos" aoFechar={() => setLimite(false)}>
-                  {limite && <Limite aluno={aluno} atual={d.limite} aoFechar={() => setLimite(false)} />}
+                  {limite && <Limite aluno={aluno} atual={d.limite_proprio} aoFechar={() => setLimite(false)} />}
                 </Folha>
               </>
             );

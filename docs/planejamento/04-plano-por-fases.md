@@ -59,6 +59,14 @@ Check-in por QR e botão, chamada (também sem internet), regras de atraso e lim
 
 Planos, contratos, descontos, cobranças, Pix, cartão recorrente, boleto, baixa por aviso do provedor, dinheiro, comprovantes, estorno, multa, juros, carência, bloqueio, despesas, caixa, fluxo, relatório e exportação.
 
+| Etapa | O que entra | Situação |
+|---|---|---|
+| 4.1 | planos, contratos, descontos, mensalidades automáticas, cobrança avulsa, baixa manual, comprovantes, estorno, multa, juros, carência, bloqueio | pronta e testada no ambiente local; falta testar em Android e iPhone |
+| 4.2 | despesas, caixa, fluxo, relatório mensal, recibo, exportação em CSV e PDF | a fazer |
+| 4.3 | Pix, cartão recorrente e boleto pelo provedor, baixa por aviso validado, conferência diária | depende da conta de teste no provedor |
+
+Multa e juros nascem desligados e têm teto de 2% e 1% ao mês; a academia só deve ligar se estiverem no contrato com o aluno. O teto precisa da conferência do advogado.
+
 - *Pronto quando:* o ciclo completo funciona no ambiente de teste, um aviso repetido não gera baixa dupla e um aviso falso é recusado.
 
 ## Fase 5 — Relacionamento

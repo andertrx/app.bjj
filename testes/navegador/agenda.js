@@ -43,7 +43,11 @@ const br = (iso) => iso.split('-').reverse().join('');
       await ver(p, 'Criar a primeira turma');
       await ver(p, 'Nenhuma aula hoje.');
       await conferir(p, 'inicio');
-      await p.getByRole('link', { name: 'Turmas' }).filter({ visible: true }).first().click();
+      await p.getByRole('link', { name: 'Agenda' }).filter({ visible: true }).first().waitFor();
+      if (await p.getByRole('link', { name: 'Mais' }).filter({ visible: true }).count()) {
+        await p.getByRole('link', { name: 'Mais' }).filter({ visible: true }).first().click();
+        await p.getByRole('button', { name: /^Turmas/ }).filter({ visible: true }).first().click();
+      } else await p.getByRole('link', { name: 'Turmas' }).filter({ visible: true }).first().click();
       await ver(p, 'Nenhuma turma ainda');
       await conferir(p, 'turmas-vazio');
       await botao(p, 'Criar turma').click();

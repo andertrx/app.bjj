@@ -109,7 +109,7 @@ export function Indicador({ titulo, valor, detalhe, tom, aoTocar }: { titulo: st
       aria-label={`${titulo}: ${valor}. ${detalhe ?? ''}`}
       accessibilityHint="Abre a lista"
       fundoSobre={cores.elevado}
-      style={{ flexGrow: 1, flexBasis: 156, padding: espaco.md, gap: espaco.xxs, borderRadius: raio.lg, borderWidth: 1, borderColor: cores.borda, backgroundColor: cores.superficie }}>
+      style={{ flexGrow: 1, flexBasis: valor.length > 8 ? 220 : 156, padding: espaco.md, gap: espaco.xxs, borderRadius: raio.lg, borderWidth: 1, borderColor: cores.borda, backgroundColor: cores.superficie }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: espaco.xs }}>
         <Texto variante="rotulo" cor="textoSuave" style={{ flex: 1 }}>
           {titulo}

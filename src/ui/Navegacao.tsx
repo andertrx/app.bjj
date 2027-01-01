@@ -34,7 +34,7 @@ function Aba({ href, titulo, icone: Icone, ativo }: ItemMenu & { ativo: boolean 
           backgroundColor: ativo && !celular ? cores.destaqueSuave : 'transparent',
         }}>
         <Icone size={22} color={cores[cor]} strokeWidth={ativo ? 2.3 : 1.9} />
-        <Texto variante={computador ? 'rotulo' : 'legenda'} cor={cor} maxFontSizeMultiplier={1.3} numberOfLines={1}>
+        <Texto variante={computador ? 'rotulo' : 'legenda'} cor={cor} maxFontSizeMultiplier={1.3} numberOfLines={1} style={formato === 'celular' && { fontSize: 12, letterSpacing: 0 }}>
           {titulo}
         </Texto>
       </Pressable>

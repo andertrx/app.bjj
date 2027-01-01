@@ -33,7 +33,7 @@ export async function escolherPlanilha(): Promise<{ bytes: Uint8Array; nome: str
   return { bytes: new Uint8Array(dados), nome: r.assets[0].name };
 }
 
-const balde = () => supabase.storage.from('alunos');
+const balde = (nome: 'alunos' | 'comprovantes' = 'alunos') => supabase.storage.from(nome);
 async function enviar(academia: string, aluno: string, prefixo: 'foto' | 'doc', a: Arquivo): Promise<string> {
   const sorteio = Math.random().toString(36).slice(2, 10);
   const caminho = `${academia}/${aluno}/${prefixo}-${Date.now()}-${sorteio}.${TIPOS[a.tipo]}`;
@@ -68,18 +68,31 @@ export async function apagarDocumento(id: string) {
   await removerArquivos([caminho]);
   await chamar('apagar_documento', { p_documento: id });
 }
-export async function abrirDocumento(id: string) {
+async function abrirArquivo(nome: 'alunos' | 'comprovantes', achar: () => Promise<string>) {
   // A aba precisa nascer no toque; depois da espera, o navegador bloqueia.
   const aba = Platform.OS === 'web' ? window.open('', '_blank') : null;
   try {
-    const caminho = await chamar<string>('abrir_documento', { p_documento: id });
-    const { data, error } = await balde().createSignedUrl(caminho, 60);
+    const caminho = await achar();
+    const { data, error } = await balde(nome).createSignedUrl(caminho, 60);
     if (error) throw error;
     if (Platform.OS !== 'web') await Linking.openURL(data.signedUrl);
     else if (aba) aba.location.href = data.signedUrl;
     else window.location.assign(data.signedUrl);
   } catch (e) {
     aba?.close();
+    throw e;
+  }
+}
+export const abrirDocumento = (id: string) => abrirArquivo('alunos', () => chamar<string>('abrir_documento', { p_documento: id }));
+export const abrirComprovante = (caminho: string) => abrirArquivo('comprovantes', () => Promise.resolve(caminho));
+export async function enviarComprovante(academia: string, cobranca: string, a: Arquivo) {
+  const caminho = `${academia}/${cobranca}/comprovante-${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${TIPOS[a.tipo]}`;
+  const { error } = await balde('comprovantes').upload(caminho, a.dados, { contentType: a.tipo });
+  if (error) throw error;
+  try {
+    await chamar('enviar_comprovante', { p_cobranca: cobranca, p_arquivo: caminho });
+  } catch (e) {
+    await balde('comprovantes').remove([caminho]).catch(() => undefined);
     throw e;
   }
 }

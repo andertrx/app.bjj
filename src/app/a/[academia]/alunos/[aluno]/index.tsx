@@ -13,6 +13,7 @@ import { CamposResponsavel, conferirResponsavel, deResponsavel, enviarResponsave
 import { ConvidarPessoa } from '@/telas/ConvidarPessoa';
 import { Consentimentos, Documentos } from '@/telas/Documentos';
 import { BotoesFoto, FotoAluno } from '@/telas/FotoAluno';
+import { FinanceiroAluno } from '@/telas/FinanceiroAluno';
 import { Linha } from '@/telas/Linha';
 import { Jornada } from '@/telas/Jornada';
 import { Presencas } from '@/telas/Presencas';
@@ -183,7 +184,7 @@ function ExcluirDados({ aluno }: { aluno: Aluno }) {
     <Secao titulo="Excluir dados pessoais" texto={aluno.exclusao_pedida_em ? `A família pediu a exclusão em ${dia(aluno.exclusao_pedida_em)}.` : 'Para atender a um pedido da família ou limpar cadastros antigos.'}>
       <Botao titulo="Excluir dados do aluno" variante="secundario" aoTocar={() => setAberta(true)} />
       <Folha aberta={aberta} titulo={`Excluir os dados de ${nome}?`} aoFechar={() => setAberta(false)}>
-        <Texto>Nome, contato, documentos, foto, saúde e observações são apagados agora. Fica só um registro sem nome, para os totais da academia não mudarem. Não dá para desfazer.</Texto>
+        <Texto>Nome, contato, documentos, foto, saúde e observações são apagados agora. Fica só um registro sem nome, para os totais da academia não mudarem. Pagamentos e comprovantes continuam guardados, com o nome de quem pagou. Não dá para desfazer.</Texto>
         <Campo rotulo="Digite EXCLUIR para confirmar" valor={texto} aoMudar={setTexto} autoCapitalize="characters" autoCorrect={false} />
         <Botao
           titulo="Excluir de vez"
@@ -191,7 +192,7 @@ function ExcluirDados({ aluno }: { aluno: Aluno }) {
           largo
           desativado={texto.trim().toUpperCase() !== 'EXCLUIR'}
           carregando={executando}
-          aoTocar={() => void executar(() => excluirDadosAluno(aluno.id), { sucesso: 'Dados excluídos.', esquecer: ['aluno', 'turmas-aluno', 'presencas', 'jornada', 'foto'] }).then((ok) => ok && router.replace(`/a/${academia.id}/alunos` as Href))}
+          aoTocar={() => void executar(() => excluirDadosAluno(aluno.id), { sucesso: 'Dados excluídos.', esquecer: ['aluno', 'turmas-aluno', 'presencas', 'jornada', 'foto', 'financeiro-aluno'] }).then((ok) => ok && router.replace(`/a/${academia.id}/alunos` as Href))}
         />
       </Folha>
     </Secao>
@@ -247,6 +248,8 @@ function Ficha({ aluno }: { aluno: Aluno }) {
       <Jornada aluno={aluno.id} nome={aluno.nome_social ?? aluno.nome} />
 
       <Presencas aluno={aluno.id} podeLimitar={pode('alunos.editar')} />
+
+      <FinanceiroAluno aluno={aluno} />
 
       <TurmasDoAluno aluno={aluno} />
 

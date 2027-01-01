@@ -6,6 +6,7 @@ import { useAcademia } from '@/dados/Academia';
 import { useAcesso } from '@/dados/acesso';
 import { nomeSituacao } from '@/dados/alunos';
 import { useFamilia, useLinkAberto, useMinhasAulas } from '@/dados/familia';
+import { paraAvisar, quando, reais, total, useMinhasCobrancas } from '@/dados/financeiro';
 import { DIAS } from '@/dados/horarios';
 import { useAgenda } from '@/dados/turmas';
 import { diaDaSemana, hojeIso, idade, mostrarData, somarDias } from '@/dados/validar';
@@ -64,6 +65,25 @@ function Proximas() {
   );
 }
 
+function AvisoPagamento() {
+  const router = useRouter();
+  const { academia } = useAcademia();
+  const lista = paraAvisar(useMinhasCobrancas(academia.id).data ?? [], hojeIso());
+  return lista.slice(0, 2).map((c) => (
+    <Cartao key={c.id}>
+      <View>
+        <Texto variante="destaque">
+          {c.descricao}: {reais(total(c))}
+        </Texto>
+        <Texto cor="textoSuave">
+          {c.alunos.join(', ')}. {quando(c)}
+        </Texto>
+      </View>
+      <Botao titulo="Ver pagamento" rotulo={`Ver pagamento de ${c.alunos.join(', ')}`} variante="secundario" aoTocar={() => router.push(`/a/${academia.id}/pagamentos/${c.id}` as Href)} />
+    </Cartao>
+  ));
+}
+
 /** Casa de alunos e responsáveis: pessoas, pendências e próximas aulas. */
 export function PainelFamilia() {
   const router = useRouter();
@@ -78,6 +98,7 @@ export function PainelFamilia() {
         {(pessoas) => (
           <>
             {pessoas.length > 0 && <CheckinHoje />}
+            <AvisoPagamento />
             {pessoas
               .filter((p) => p.cuida && p.saude !== 'respondida' && p.situacao === 'ativo')
               .map((p) => (
