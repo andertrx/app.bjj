@@ -44,3 +44,9 @@ Rode `supabase/conferir.sql` nos dois bancos e compare. Cada linha resume uma pa
 Projeto `rjjhhhrelghnootepovx` (organização Bjj Crm, São Paulo). O site da Vercel usa as variáveis `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_KEY` (chave pública), e o `vercel.json` só deixa o site falar com esse endereço. Ao trocar de projeto, mude os dois e também `testes/site.js`.
 
 As quatro funções publicadas apontam para o código deste repositório em uma versão fixa. Mudar o código aqui não muda o que está no ar: é preciso publicar de novo.
+
+### Login neste projeto: o que só se muda no painel
+
+- Sem serviço de e-mail próprio (SMTP), o Supabase só envia para quem é membro da organização. Até lá, crie as contas de teste em Authentication > Users > Add user, com a opção de confirmar o e-mail automaticamente.
+- O app pede um código de 6 números. Em Authentication, ajuste o tamanho do código para 6 (o padrão é 8) e cole `templates/codigo.html` nos modelos de confirmação, troca de senha e entrada por código, com os assuntos do `config.jsonc`.
+- Endereço do site (Site URL): o da Vercel. Senha com pelo menos 8 caracteres e pedido da senha atual para trocar.
