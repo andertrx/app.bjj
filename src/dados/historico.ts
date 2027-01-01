@@ -105,6 +105,25 @@ export function descrever(r: Registro, permissoes: Record<string, string>): stri
       const ligados = ((novo.ligados as string[] | undefined) ?? []).map((t) => tipos.find((x) => x.tipo === t)?.titulo.toLowerCase());
       return `Mudou os lembretes. ${ligados.length > 0 ? `Ligados: ${ligados.join(', ')}` : 'Todos desligados'}. Envios das ${novo.das}h às ${novo.ate}h`;
     }
+    case 'lojas':
+      return `${novo.aberta ? 'Deixou a loja aberta' : 'Deixou a loja fechada'} no app. Prazo para pagar: ${novo.prazo} ${Number(novo.prazo) === 1 ? 'dia' : 'dias'}`;
+    case 'produtos':
+      if (r.acao === 'insert') return `Cadastrou o produto ${alvo}, ${reais(Number(novo.preco))}`;
+      return `${'ativo' in novo ? (novo.ativo ? 'Pôs à venda' : 'Tirou da loja') : 'Alterou'} ${alvo}${novo.preco ? `. Preço: de ${reais(Number(novo.preco_antes))} para ${reais(Number(novo.preco))}` : ''}`;
+    case 'estoque_movimentos': {
+      const q = Number(novo.quantidade);
+      const n = `${Math.abs(q)} ${Math.abs(q) === 1 ? 'peça' : 'peças'}`;
+      if (novo.tipo === 'entrada') return `Deu entrada de ${n} de ${alvo}`;
+      return novo.tipo === 'perda' ? `Registrou perda de ${n} de ${alvo}` : `Acertou a contagem de ${alvo}: ${q > 0 ? 'mais' : 'menos'} ${n}`;
+    }
+    case 'pedidos': {
+      const pedido = `o pedido ${alvo} da loja`;
+      if (r.acao === 'insert') return `${novo.app ? 'Fez' : 'Vendeu no balcão'} ${pedido}, ${reais(Number(novo.valor))}`;
+      if (r.acao === 'delete') return `Cancelou ${pedido}, ${reais(Number(novo.valor))}`;
+      if (novo.troca) return `Trocou n${pedido}: ${novo.troca}${novo.de ? `, de ${novo.de}` : ''} para ${novo.para || 'único'}`;
+      if (novo.situacao === 'devolvido') return `Registrou a devolução d${pedido}, ${novo.estoque ? 'com as peças de volta ao estoque' : 'sem voltar ao estoque'}`;
+      return `${novo.situacao === 'pronto' ? 'Separou' : novo.situacao === 'entregue' ? 'Entregou' : 'Voltou para os novos'} ${pedido}`;
+    }
     case 'regras_retencao':
       return `Mudou o aviso de alunos em risco: ${novo.dias} dias sem treinar e mensagens prontas`;
     case 'graduacoes': {

@@ -234,7 +234,22 @@ Criança: a mensagem é sempre para o responsável. O telefone só chega a quem 
 
 ### Loja, conteúdo e eventos (F6)
 
-`produtos`, `produto_variacoes` (tamanho, cor, código), `estoque_movimentos` (o saldo é a soma das movimentações), `pedidos`, `pedido_itens`, `videos`, `video_niveis`, `eventos`, `evento_inscricoes`, `competicoes`, `competicao_resultados`. Pedidos e inscrições pagas usam as mesmas `cobrancas`.
+| Tabela (6.1) | O que guarda | Cuidado |
+|---|---|---|
+| `lojas` | se vende pelo app, prazo para pagar e recado | começa fechada |
+| `produtos` | nome, tipo, preço, foto e quando avisar que está acabando | sai da venda, não é apagado |
+| `produto_variacoes` | tamanho, cor, código e preço próprio, se houver | combinação não se repete |
+| `estoque_movimentos` | entrada, contagem, perda, pedido e retorno | não muda nem se apaga; o saldo é a soma |
+| `pedidos` | número, aluno, quem paga, situação e a cobrança | só existe junto de uma cobrança |
+| `pedido_itens` | nome, tamanho, cor e preço no momento da compra | mudar o produto não muda o que foi vendido |
+
+*Estoque:* o pedido já tira as peças do saldo, com trava no banco. Duas pessoas não compram a última peça, e o mesmo pedido enviado duas vezes vira um só.
+
+*Sem pagamento:* três dias depois do prazo o pedido se cancela, a cobrança também, e as peças voltam. A folga existe para o boleto compensar. Comprovante em análise segura o pedido. Cada pessoa tem no máximo 3 pedidos sem pagamento.
+
+*Dinheiro de volta:* devolver o valor inteiro cancela o pedido que ainda não foi entregue. Se já foi entregue, a equipe registra a volta das peças. Dívida da loja não bloqueia treino.
+
+Ainda por fazer: `videos`, `video_niveis`, `eventos`, `evento_inscricoes`, `competicoes`, `competicao_resultados`. Pedidos e inscrições pagas usam as mesmas `cobrancas`.
 
 ## Arquivos
 

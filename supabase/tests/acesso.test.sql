@@ -108,6 +108,11 @@ insert into comunicados (academia_id, titulo, texto, publico, publicado_em) valu
 insert into comunicado_publicos (academia_id, comunicado_id, turma_id) select t.id('B'), id, t.id('turmaB') from comunicados where academia_id = t.id('B');
 insert into avisos (academia_id, conta_id, tipo, chave, titulo, texto, comunicado_id) select t.id('B'), t.id('donoB'), 'comunicado', 'b', 'Segredo B', 'Texto da B', id from comunicados where academia_id = t.id('B');
 insert into mensagens (academia_id, conta_id, canal) values (t.id('B'), t.id('donoB'), 'email');
+insert into produtos (academia_id, nome, categoria, preco) values (t.id('B'), 'Kimono B', 'kimono', 30000);
+insert into produto_variacoes (academia_id, produto_id, tamanho) select academia_id, id, 'A1' from produtos where academia_id = t.id('B');
+insert into pedidos (academia_id, numero, aluno_id, pagador_id, cobranca_id, pelo_app, chave) select t.id('B'), 1, t.id('alunoB'), t.id('alunoB'), id, false, gen_random_uuid() from cobrancas where academia_id = t.id('B') limit 1;
+insert into pedido_itens (academia_id, pedido_id, variacao_id, nome, tamanho, cor, preco, quantidade) select t.id('B'), d.id, v.id, 'Kimono B', 'A1', '', 30000, 1 from pedidos d, produto_variacoes v where d.academia_id = t.id('B') and v.academia_id = t.id('B');
+insert into estoque_movimentos (academia_id, variacao_id, tipo, quantidade) select academia_id, id, 'entrada', 5 from produto_variacoes where academia_id = t.id('B');
 insert into modelos_mensagem (academia_id, codigo, texto) values (t.id('B'), 'queda_aluno', 'Mensagem da B');
 insert into riscos (academia_id, aluno_id, motivo, inicio) values (t.id('B'), t.id('alunoB'), 'sem_treino', current_date);
 insert into contatos_retencao (academia_id, aluno_id, canal, resultado) values (t.id('B'), t.id('alunoB'), 'ligacao', 'outro');
@@ -351,8 +356,8 @@ begin
   return r;
 end $$;
 grant execute on function t.permissoes_de(text) to authenticated;
-select is(t.permissoes_de('donoA'), '{academia.editar,alunos.contato,alunos.editar,alunos.situacao,alunos.ver,auditoria.ver,aulas.gerenciar,aulas.planejar,caixa.operar,cobrancas.cancelar,cobrancas.estornar,cobrancas.receber,cobrancas.ver,comunicados.enviar,despesas.gerenciar,equipe.gerenciar,financeiro.contratos,financeiro.planos,financeiro.ver,graduacao.anular,graduacao.configurar,graduacao.ver,permissoes.gerenciar,presenca.chamada,presenca.corrigir,provedor.conectar,reservas.gerenciar,retencao.ver,saude.alerta,saude.ver,turmas.gerenciar,unidades.gerenciar}', 'dono tem tudo');
-select is(t.permissoes_de('gestorA'), '{academia.editar,alunos.contato,alunos.editar,alunos.situacao,alunos.ver,auditoria.ver,aulas.gerenciar,aulas.planejar,caixa.operar,cobrancas.cancelar,cobrancas.receber,cobrancas.ver,comunicados.enviar,despesas.gerenciar,equipe.gerenciar,financeiro.contratos,financeiro.planos,financeiro.ver,graduacao.configurar,graduacao.ver,presenca.chamada,presenca.corrigir,reservas.gerenciar,retencao.ver,saude.alerta,turmas.gerenciar,unidades.gerenciar}', 'gestor começa sem alterar permissões');
+select is(t.permissoes_de('donoA'), '{academia.editar,alunos.contato,alunos.editar,alunos.situacao,alunos.ver,auditoria.ver,aulas.gerenciar,aulas.planejar,caixa.operar,cobrancas.cancelar,cobrancas.estornar,cobrancas.receber,cobrancas.ver,comunicados.enviar,despesas.gerenciar,equipe.gerenciar,financeiro.contratos,financeiro.planos,financeiro.ver,graduacao.anular,graduacao.configurar,graduacao.ver,loja.gerenciar,loja.vender,permissoes.gerenciar,presenca.chamada,presenca.corrigir,provedor.conectar,reservas.gerenciar,retencao.ver,saude.alerta,saude.ver,turmas.gerenciar,unidades.gerenciar}', 'dono tem tudo');
+select is(t.permissoes_de('gestorA'), '{academia.editar,alunos.contato,alunos.editar,alunos.situacao,alunos.ver,auditoria.ver,aulas.gerenciar,aulas.planejar,caixa.operar,cobrancas.cancelar,cobrancas.receber,cobrancas.ver,comunicados.enviar,despesas.gerenciar,equipe.gerenciar,financeiro.contratos,financeiro.planos,financeiro.ver,graduacao.configurar,graduacao.ver,loja.gerenciar,loja.vender,presenca.chamada,presenca.corrigir,reservas.gerenciar,retencao.ver,saude.alerta,turmas.gerenciar,unidades.gerenciar}', 'gestor começa sem alterar permissões');
 select is(t.permissoes_de('profA'), '{aulas.planejar,graduacao.registrar,graduacao.ver,presenca.chamada,reservas.gerenciar}', 'professor começa só com reservas das turmas dele');
 
 select t.entrar(t.id('profA'));

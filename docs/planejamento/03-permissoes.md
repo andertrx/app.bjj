@@ -61,7 +61,7 @@ Se qualquer resposta for não, a ação é negada. A tela usa a mesma resposta p
 | Enviar comunicado | ✅ | ✅ | ⚙️ | ⚙️ suas turmas | ❌ | ❌ |
 | Fila de risco e contatos | ✅ | ✅ | ✅ | ⚙️ suas turmas | ❌ | ❌ |
 | **Loja, vídeos, eventos** | | | | | | |
-| Cadastrar produtos e estoque | ✅ | ✅ | ⚙️ | ❌ | ❌ | ❌ |
+| Cadastrar produtos, estoque e abrir a loja | ✅ | ✅ | ⚙️ | ❌ | ❌ | ❌ |
 | Vender e entregar | ✅ | ✅ | ✅ | ❌ | 🔸 comprar | 🔸 comprar |
 | Publicar vídeos e eventos | ✅ | ✅ | ❌ | ⚙️ | 🔸 ver | 🔸 ver |
 

@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { esquecerCarrinhos } from './loja';
 import { codigoDoAparelho, desligarPush } from './push';
 import { chamar, supabase } from './supabase';
 
@@ -8,6 +9,7 @@ export async function sairDaConta(): Promise<void> {
   // Sem internet, a saída acontece do mesmo jeito.
   await Promise.race([desligarPush().catch(() => undefined), new Promise((r) => setTimeout(r, 3000))]);
   await AsyncStorage.removeItem('push.codigo').catch(() => undefined);
+  esquecerCarrinhos();
   await supabase.auth.signOut({ scope: 'local' });
 }
 

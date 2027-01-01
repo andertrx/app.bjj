@@ -128,12 +128,12 @@ const { chromium, SITE, mail, sql, problemas, abrir, conferir, botao, ver, criar
       await ver(prof, 'Chamada encerrada');
       await ver(prof, /2 marcações guardadas/);
       if (presenca('Davi Souza') !== '') throw new Error('não deveria ter chegado ao servidor');
-      // O navegador registra cada conexão perdida no console. Aqui é o que se espera.
-      problemas.splice(antes, problemas.length, ...problemas.slice(antes).filter((x) => !/ERR_INTERNET_DISCONNECTED/.test(x)));
       await rede(prof, true);
       await ate(() => `${presenca('Davi Souza')} ${presenca('Eva Nunes')}`, 'confirmada,chamada confirmada,chamada');
       await some(prof, /guardadas neste aparelho/);
       await ver(prof, 'Por Paulo Professor.');
+      // O navegador registra cada conexão perdida no console. Aqui é o que se espera.
+      problemas.splice(antes, problemas.length, ...problemas.slice(antes).filter((x) => !/ERR_INTERNET_DISCONNECTED/.test(x)));
       if (sql(`select count(*) from presencas where academia_id = '${ac()}'`) !== '4') throw new Error('presença duplicada');
     });
 

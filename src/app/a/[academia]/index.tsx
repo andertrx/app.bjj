@@ -7,6 +7,7 @@ import { useAlunos } from '@/dados/alunos';
 import { useEquipe, useUnidades } from '@/dados/consultas';
 import { noGrupo, useGraduacao } from '@/dados/graduacao';
 import { reais, useCobrancas, usePlanos, useResumo } from '@/dados/financeiro';
+import { usePedidos } from '@/dados/loja';
 import { usePendencias } from '@/dados/matricula';
 import { usePresencasDoDia } from '@/dados/presenca';
 import { useRetencao } from '@/dados/retencao';
@@ -67,9 +68,11 @@ function Pendencias() {
   const { academia, pode, ehDono } = useAcademia();
   const { data } = usePendencias(academia.id, pode('alunos.editar') || ehDono);
   const comprovantes = useCobrancas(academia.id, 'comprovantes', '', pode('cobrancas.receber')).data?.pages[0].contagem.comprovantes ?? 0;
-  if ((data ? data.matriculas + data.exclusoes.length : 0) + comprovantes === 0) return null;
+  const separar = usePedidos(academia.id, 'novo', pode('loja.vender')).data?.pages[0].separar ?? 0;
+  if ((data ? data.matriculas + data.exclusoes.length : 0) + comprovantes + separar === 0) return null;
   const itens = [
     ...(comprovantes > 0 ? [{ titulo: comprovantes === 1 ? '1 comprovante para conferir' : `${comprovantes} comprovantes para conferir`, detalhe: 'Pagamentos informados pelas famílias', href: 'financeiro?grupo=comprovantes' }] : []),
+    ...(separar > 0 ? [{ titulo: separar === 1 ? '1 pedido da loja para separar' : `${separar} pedidos da loja para separar`, detalhe: 'Já estão pagos', href: 'vendas' }] : []),
     ...(data && data.matriculas > 0 ? [{ titulo: data.matriculas === 1 ? '1 matrícula para analisar' : `${data.matriculas} matrículas para analisar`, detalhe: 'Enviadas pelo link da academia', href: 'matriculas' }] : []),
     ...(data?.exclusoes ?? []).map((e) => ({ titulo: `${e.nome} pediu a exclusão dos dados`, detalhe: `Em ${new Date(e.pedido_em).toLocaleDateString('pt-BR')}. Inative o aluno e exclua pela ficha`, href: `alunos/${e.id}` })),
   ];

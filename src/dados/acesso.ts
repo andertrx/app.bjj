@@ -6,7 +6,7 @@ import { sairDaConta } from './sair';
 import { chamar, supabase } from './supabase';
 
 export type Papel = 'dono' | 'gestor' | 'recepcao' | 'professor' | 'aluno' | 'responsavel';
-export type Permissao = 'academia.editar' | 'unidades.gerenciar' | 'equipe.gerenciar' | 'permissoes.gerenciar' | 'auditoria.ver' | 'alunos.ver' | 'alunos.contato' | 'alunos.editar' | 'alunos.situacao' | 'turmas.gerenciar' | 'aulas.gerenciar' | 'reservas.gerenciar' | 'presenca.chamada' | 'presenca.corrigir' | 'saude.alerta' | 'saude.ver' | 'aulas.planejar' | 'graduacao.ver' | 'graduacao.registrar' | 'graduacao.anular' | 'graduacao.configurar' | 'financeiro.ver' | 'financeiro.planos' | 'financeiro.contratos' | 'cobrancas.ver' | 'cobrancas.receber' | 'cobrancas.cancelar' | 'cobrancas.estornar' | 'despesas.gerenciar' | 'caixa.operar' | 'provedor.conectar' | 'comunicados.enviar' | 'retencao.ver';
+export type Permissao = 'academia.editar' | 'unidades.gerenciar' | 'equipe.gerenciar' | 'permissoes.gerenciar' | 'auditoria.ver' | 'alunos.ver' | 'alunos.contato' | 'alunos.editar' | 'alunos.situacao' | 'turmas.gerenciar' | 'aulas.gerenciar' | 'reservas.gerenciar' | 'presenca.chamada' | 'presenca.corrigir' | 'saude.alerta' | 'saude.ver' | 'aulas.planejar' | 'graduacao.ver' | 'graduacao.registrar' | 'graduacao.anular' | 'graduacao.configurar' | 'financeiro.ver' | 'financeiro.planos' | 'financeiro.contratos' | 'cobrancas.ver' | 'cobrancas.receber' | 'cobrancas.cancelar' | 'cobrancas.estornar' | 'despesas.gerenciar' | 'caixa.operar' | 'provedor.conectar' | 'comunicados.enviar' | 'retencao.ver' | 'loja.gerenciar' | 'loja.vender';
 export type Situacao = 'ativa' | 'suspensa' | 'encerrada';
 
 export const nomePapel: Record<Papel, string> = {

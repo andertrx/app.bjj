@@ -2,9 +2,10 @@ import { useRouter, type Href } from 'expo-router';
 
 import { useAcademia } from '@/dados/Academia';
 import type { Permissao } from '@/dados/acesso';
+import { useLojaAberta } from '@/dados/loja';
 import { useFormato, useTema } from '@/tema/Tema';
 import { Cartao, Item } from '@/ui/Basicos';
-import { Award, BellRing, CalendarCheck, ClipboardList, CreditCard, HeartHandshake, History, LayoutGrid, LifeBuoy, MapPin, Megaphone, Palette, PartyPopper, ShieldCheck, UserRound, Users, Wallet, type Icone } from '@/ui/icones';
+import { Award, BellRing, CalendarCheck, ClipboardList, CreditCard, HeartHandshake, History, LayoutGrid, LifeBuoy, MapPin, Megaphone, Palette, PartyPopper, ShieldCheck, ShoppingBag, UserRound, Users, Wallet, type Icone } from '@/ui/icones';
 import { Pagina } from '@/ui/Pagina';
 
 const opcoes: { rota: string; titulo: string; detalhe: string; icone: Icone; permissao?: Permissao }[] = [
@@ -17,12 +18,14 @@ const opcoes: { rota: string; titulo: string; detalhe: string; icone: Icone; per
   { rota: 'lembretes', titulo: 'Lembretes', detalhe: 'Vencimentos, aulas e horário dos envios', icone: BellRing, permissao: 'academia.editar' },
   { rota: 'cobranca', titulo: 'Cobrança', detalhe: 'Pix, multa, juros e bloqueio', icone: Wallet, permissao: 'financeiro.planos' },
   { rota: 'asaas', titulo: 'Receber pelo app', detalhe: 'Pix, boleto e cartão pela sua conta do Asaas', icone: CreditCard, permissao: 'provedor.conectar' },
+  { rota: 'loja', titulo: 'Loja no app', detalhe: 'Abrir para as famílias, prazo e recado', icone: ShoppingBag, permissao: 'loja.gerenciar' },
   { rota: 'permissoes', titulo: 'Permissões', detalhe: 'O que cada função pode fazer', icone: ShieldCheck, permissao: 'permissoes.gerenciar' },
   { rota: 'historico', titulo: 'Histórico de alterações', detalhe: 'Quem mudou o quê, e quando', icone: History, permissao: 'auditoria.ver' },
 ];
 /** No celular, estas telas não têm aba própria. */
 const soCelular: typeof opcoes = [
   { rota: '../matriculas', titulo: 'Matrículas', detalhe: 'Link da academia e pedidos recebidos', icone: ClipboardList, permissao: 'alunos.editar' },
+  { rota: '../vendas', titulo: 'Loja', detalhe: 'Pedidos, vendas, produtos e estoque', icone: ShoppingBag, permissao: 'loja.vender' },
   { rota: '../retencao', titulo: 'Alunos em risco', detalhe: 'Quem parou de treinar e os contatos', icone: LifeBuoy, permissao: 'retencao.ver' },
   { rota: '../comunicados', titulo: 'Comunicados', detalhe: 'Avise alunos, famílias e equipe', icone: Megaphone, permissao: 'comunicados.enviar' },
   { rota: '../equipe', titulo: 'Equipe', detalhe: 'Pessoas, funções e convites', icone: Users, permissao: 'equipe.gerenciar' },
@@ -31,19 +34,21 @@ const soCelular: typeof opcoes = [
 
 const minhaArea: (typeof opcoes)[number] = { rota: '../familia', titulo: 'Minha área', detalhe: 'Suas aulas e as de quem você acompanha', icone: HeartHandshake };
 const meusPagamentos: (typeof opcoes)[number] = { rota: '../pagamentos', titulo: 'Meus pagamentos', detalhe: 'Cobranças no seu nome', icone: Wallet };
+const comprar: (typeof opcoes)[number] = { rota: '../loja', titulo: 'Comprar na loja', detalhe: 'Para você e quem você acompanha', icone: ShoppingBag };
 
 export default function Ajustes() {
   const router = useRouter();
   const { cores } = useTema();
   const { academia, pode, ehFamilia } = useAcademia();
   const celular = useFormato() === 'celular';
+  const lojaAberta = useLojaAberta(academia.id, ehFamilia);
   // O que não coube na barra depende da função; a ordem de preferência é a mesma do menu.
   const veFinanceiro = pode('cobrancas.ver') || pode('financeiro.ver');
   const semAba: typeof opcoes = [
     ...(veFinanceiro || pode('graduacao.registrar') ? [{ rota: '../turmas', titulo: 'Turmas', detalhe: 'Horários, vagas e alunos de cada turma', icone: LayoutGrid }] : []),
     ...(veFinanceiro || !pode('graduacao.registrar') ? [{ rota: '../graduacao', titulo: 'Graduação', detalhe: 'Quem está apto e quem está perto', icone: Award, permissao: 'graduacao.ver' as const }] : []),
   ];
-  const visiveis = [...(ehFamilia ? [...(celular ? [minhaArea] : []), meusPagamentos] : []), ...(celular ? [...semAba, ...soCelular] : []), ...opcoes].filter((o) => !o.permissao || pode(o.permissao));
+  const visiveis = [...(ehFamilia ? [...(celular ? [minhaArea] : []), meusPagamentos, ...(lojaAberta ? [comprar] : [])] : []), ...(celular ? [...semAba, ...soCelular] : []), ...opcoes].filter((o) => !o.permissao || pode(o.permissao));
   return (
     <Pagina titulo={celular ? 'Mais' : 'Ajustes'} texto={academia.nome}>
       <Cartao semPreenchimento>

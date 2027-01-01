@@ -87,6 +87,14 @@ Como ligar o e-mail e as notificações: [supabase/README.md](../../supabase/REA
 
 Loja com estoque, vídeos por faixa, eventos e competições.
 
+| Etapa | O que entra | Situação |
+|---|---|---|
+| 6.1 | produtos com tamanho, cor e foto; estoque com entrada, contagem e perda; loja no app; venda no balcão; separar, entregar, trocar e devolver; cancelamento automático sem pagamento | pronta e testada no ambiente local; falta testar em Android e iPhone |
+| 6.2 | vídeos por modalidade e faixa, incluídos para alunos | a fazer |
+| 6.3 | eventos e competições, com inscrição e resultado | a fazer |
+
+- *Limites da 6.1:* vende só para alunos cadastrados, com retirada na academia. A troca é por outro tamanho ou cor de mesmo preço. Devolver só uma parte do pedido é manual: estorno parcial na cobrança e entrada no estoque.
+
 - *Cuidado:* vídeos incluídos para alunos, **sem venda avulsa no app**. Conteúdo digital vendido no app exige a compra própria da Apple e do Google.
 
 ## Fase 7 — Lançamento

@@ -10,7 +10,7 @@ export const nomeGrupo: Record<Grupo, { titulo: string; detalhe: string }> = {
   comunicados: { titulo: 'Comunicados', detalhe: 'Recados da academia' },
   aulas: { titulo: 'Aulas', detalhe: 'Cancelamento, vaga aberta e lembrete de aula reservada' },
   graduacao: { titulo: 'Graduação', detalhe: 'Faixas e graus novos' },
-  pagamentos: { titulo: 'Pagamentos', detalhe: 'Vencimentos e confirmações' },
+  pagamentos: { titulo: 'Pagamentos e loja', detalhe: 'Vencimentos, confirmações e pedidos' },
 };
 export const usePreferencias = () => useQuery({ queryKey: ['preferencias'], queryFn: () => chamar<Preferencias>('ver_preferencias') });
 
