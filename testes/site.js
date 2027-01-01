@@ -9,7 +9,7 @@ const pasta = path.join(__dirname, '..', 'dist');
 const { rewrites, headers } = require('../vercel.json');
 const tipos = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.ttf': 'font/ttf', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.json': 'application/json', '.webmanifest': 'application/manifest+json' };
 // A única diferença: aqui o Supabase é o desta máquina.
-const local = (v) => v.replaceAll('https://*.supabase.co', 'http://127.0.0.1:54321').replaceAll('wss://*.supabase.co', 'ws://127.0.0.1:54321');
+const local = (v) => v.replaceAll('https://rjjhhhrelghnootepovx.supabase.co', 'http://127.0.0.1:54321').replaceAll('wss://rjjhhhrelghnootepovx.supabase.co', 'ws://127.0.0.1:54321');
 const regras = headers.map((h) => ({ quando: new RegExp(`^${h.source}$`), lista: h.headers }));
 const volta = new RegExp(`^${rewrites[0].source}$`);
 const prontos = new Map();

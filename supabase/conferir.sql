@@ -1,6 +1,6 @@
 -- Impressão digital do banco. O resultado deve ser igual no ambiente local e no projeto de verdade.
 with x as (
-  select 'funções' o, pg_get_functiondef(p.oid) || coalesce((select string_agg(a::text, ',' order by a::text) from unnest(p.proacl) a), '') d from pg_proc p where p.pronamespace in ('public'::regnamespace, 'privado'::regnamespace) and p.prokind = 'f'
+  select 'funções' o, pg_get_functiondef(p.oid) || coalesce((select string_agg(a::text, ',' order by a::text) from unnest(p.proacl) a), '') d from pg_proc p where p.pronamespace in ('public'::regnamespace, 'privado'::regnamespace) and p.prokind = 'f' and p.prorettype <> 'event_trigger'::regtype -- o Supabase cria uma dele
   union all select 'colunas', concat_ws('|', table_schema, table_name, column_name, udt_name, is_nullable, column_default, is_generated) from information_schema.columns where table_schema in ('public', 'privado')
   union all select 'regras', concat_ws('|', conrelid::regclass, conname, pg_get_constraintdef(oid)) from pg_constraint where connamespace in ('public'::regnamespace, 'privado'::regnamespace)
   union all select 'índices', indexdef from pg_indexes where schemaname in ('public', 'privado')

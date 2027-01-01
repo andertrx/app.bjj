@@ -38,3 +38,9 @@ O `config.jsonc` vale só para o ambiente local. No projeto de verdade, confira 
 ## Conferir se o projeto de verdade está igual ao local
 
 Rode `supabase/conferir.sql` nos dois bancos e compare. Cada linha resume uma parte do banco (funções, tabelas, regras de acesso, tarefas). Qualquer diferença aparece no código da linha.
+
+## Projeto em uso
+
+Projeto `rjjhhhrelghnootepovx` (organização Bjj Crm, São Paulo). O site da Vercel usa as variáveis `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_KEY` (chave pública), e o `vercel.json` só deixa o site falar com esse endereço. Ao trocar de projeto, mude os dois e também `testes/site.js`.
+
+As quatro funções publicadas apontam para o código deste repositório em uma versão fixa. Mudar o código aqui não muda o que está no ar: é preciso publicar de novo.
