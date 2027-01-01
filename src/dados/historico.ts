@@ -138,6 +138,10 @@ export function descrever(r: Registro, permissoes: Record<string, string>): stri
       return `${novo.tipo === 'engano' ? 'Desfez a baixa' : 'Devolveu'} de ${alvo}: ${reais(Number(novo.valor))}, cobrança ${novo.numero}`;
     case 'comprovantes':
       return `Recusou o comprovante de ${alvo}, cobrança ${novo.numero}`;
+    case 'comunicados':
+      if (r.acao === 'insert') return `Enviou o comunicado "${alvo}"`;
+      if (r.acao === 'update') return `Agendou o comunicado "${alvo}" para ${new Date(String(novo.quando)).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' })}`;
+      return novo.agendado ? `Cancelou o comunicado agendado "${alvo}"` : `Retirou o comunicado "${alvo}"`;
     case 'contas_provedor':
       return `${r.acao === 'delete' ? 'Desligou' : 'Conectou'} a conta do Asaas${r.alvo ? ` de ${alvo}` : ''}${novo.ambiente === 'teste' ? ', no ambiente de teste' : ''}`;
     case 'cartoes_salvos':

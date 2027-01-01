@@ -198,7 +198,15 @@ O aviso serve só para dizer qual cobrança olhar. Valor e situação vêm de um
 
 ### Comunicação e retenção (F5)
 
-`comunicados`, `comunicado_publicos`, `modelos_mensagem`, `regras_lembrete`, `mensagens` (fila única com canal, situação, tentativas e chave contra envio repetido), `preferencias_contato`, `aparelhos_push`, `riscos` (início, motivo, situação), `contatos_retencao` (canal, autor, resultado, retorno previsto).
+| Tabela (5.1) | O que guarda | Cuidado |
+|---|---|---|
+| `comunicados` | título, texto, público, horário, retirada e retrato do alcance | depois de publicado não muda, só é retirado |
+| `comunicado_publicos` | turmas ou unidades escolhidas | |
+| `avisos` | o que cada conta recebeu no app e quando leu | uma chave por fato e por conta: nunca avisa duas vezes; some com a exclusão do aluno ou da conta |
+
+Criança recebe pela conta do responsável. Adulto com conta própria recebe sozinho.
+
+Nas próximas etapas: `modelos_mensagem`, `regras_lembrete`, `mensagens` (fila única com canal, situação, tentativas e chave contra envio repetido), `preferencias_contato`, `aparelhos_push`, `riscos` (início, motivo, situação), `contatos_retencao` (canal, autor, resultado, retorno previsto).
 
 ### Loja, conteúdo e eventos (F6)
 

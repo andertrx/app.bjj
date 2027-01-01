@@ -12,6 +12,7 @@ import { usePresencasDoDia } from '@/dados/presenca';
 import { useAgenda, useTurmas } from '@/dados/turmas';
 import { hojeIso } from '@/dados/validar';
 import { AulaDaVez } from '@/telas/AulaDaVez';
+import { AvisosNoInicio, Sino } from '@/telas/Avisos';
 import { CheckinHoje } from '@/telas/CheckinHoje';
 import { AvisoChamadas } from '@/telas/EnvioChamadas';
 import { LinhaAula } from '@/telas/LinhaAula';
@@ -88,7 +89,8 @@ export default function Inicio() {
   const { data: acesso } = useAcesso();
   if (ehEquipe) return <InicioAcademia />;
   return (
-    <Pagina titulo={`Olá, ${acesso?.conta.nome.split(' ')[0] ?? ''}`} texto={academia.nome}>
+    <Pagina titulo={`Olá, ${acesso?.conta.nome.split(' ')[0] ?? ''}`} texto={academia.nome} acao={<Sino />}>
+      <AvisosNoInicio />
       <PainelFamilia />
     </Pagina>
   );
@@ -128,7 +130,8 @@ function InicioAcademia() {
     : [];
 
   return (
-    <Pagina titulo={`Olá, ${acesso?.conta.nome.split(' ')[0] ?? ''}`} texto={`${academia.nome}. Sua função: ${listarPapeis(academia.papeis)}.`}>
+    <Pagina titulo={`Olá, ${acesso?.conta.nome.split(' ')[0] ?? ''}`} texto={`${academia.nome}. Sua função: ${listarPapeis(academia.papeis)}.`} acao={<Sino />}>
+      <AvisosNoInicio />
       <AvisoChamadas />
       {ehFamilia && <CheckinHoje />}
       {ehProfessor && agenda.data && <AulaDaVez aulas={agenda.data.aulas} />}

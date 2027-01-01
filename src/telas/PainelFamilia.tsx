@@ -5,17 +5,18 @@ import { View } from 'react-native';
 import { useAcademia } from '@/dados/Academia';
 import { useAcesso } from '@/dados/acesso';
 import { nomeSituacao } from '@/dados/alunos';
-import { useFamilia, useLinkAberto, useMinhasAulas } from '@/dados/familia';
-import { paraAvisar, quando, reais, total, useMinhasCobrancas } from '@/dados/financeiro';
+import { frequencia, useFamilia, useLinkAberto, useMinhasAulas, useTreinos } from '@/dados/familia';
+import { emDia, paraAvisar, quando, reais, total, useMinhasCobrancas } from '@/dados/financeiro';
 import { DIAS } from '@/dados/horarios';
 import { useAgenda } from '@/dados/turmas';
 import { diaDaSemana, hojeIso, idade, mostrarData, somarDias } from '@/dados/validar';
+import { useTema } from '@/tema/Tema';
 import { espaco } from '@/tema/tokens';
 import { Cartao, Item, Selo } from '@/ui/Basicos';
 import { Botao } from '@/ui/Botao';
 import { Consulta } from '@/ui/Consulta';
 import { Mensagem } from '@/ui/Estados';
-import { UserPlus, Users } from '@/ui/icones';
+import { CalendarCheck, CircleCheck, UserPlus, Users } from '@/ui/icones';
 import { Secao } from '@/ui/Pagina';
 import { Texto } from '@/ui/Texto';
 import { AulasFamilia } from './AulasFamilia';
@@ -65,10 +66,40 @@ function Proximas() {
   );
 }
 
-function AvisoPagamento() {
+function Treinos() {
+  const { cores } = useTema();
   const router = useRouter();
   const { academia } = useAcademia();
-  const lista = paraAvisar(useMinhasCobrancas(academia.id).data ?? [], hojeIso());
+  const treinos = useTreinos(academia.id);
+  if (treinos.data?.length === 0) return null;
+  return (
+    <Secao titulo="Treinos deste mês">
+      <Cartao semPreenchimento>
+        <Consulta consulta={treinos} linhas={1}>
+          {(lista) =>
+            lista.map((t, i) => (
+              <Item key={t.id} titulo={lista.length === 1 ? frequencia(t) : `${t.nome.split(' ')[0]}: ${frequencia(t).toLowerCase()}`} detalhe={t.ultimo ? `Último em ${mostrarData(t.ultimo)}` : 'Nenhuma presença confirmada ainda'} inicio={<CalendarCheck size={24} color={cores.destaqueTexto} />} aoTocar={() => router.push(`/a/${academia.id}/familia/${t.id}` as Href)} ultimo={i === lista.length - 1} />
+            ))
+          }
+        </Consulta>
+      </Cartao>
+    </Secao>
+  );
+}
+
+function AvisoPagamento() {
+  const { cores } = useTema();
+  const router = useRouter();
+  const { academia } = useAcademia();
+  const todas = useMinhasCobrancas(academia.id).data ?? [];
+  const lista = paraAvisar(todas, hojeIso());
+  const situacao = emDia(todas, hojeIso());
+  if (situacao)
+    return (
+      <Cartao semPreenchimento>
+        <Item titulo={situacao.titulo} detalhe={situacao.detalhe} inicio={<CircleCheck size={24} color={cores.sucesso} />} aoTocar={() => router.push(`/a/${academia.id}/pagamentos` as Href)} ultimo />
+      </Cartao>
+    );
   return lista.slice(0, 2).map((c) => (
     <Cartao key={c.id}>
       <View>
@@ -115,6 +146,7 @@ export function PainelFamilia() {
               .map((p) => (
                 <FaixaNoInicio key={p.id} aluno={p.id} nome={pessoas.length > 1 ? p.nome : undefined} />
               ))}
+            {pessoas.length > 0 && <Treinos />}
             {pessoas.length > 0 && <Proximas />}
             <Secao titulo={pessoas.length === 1 && pessoas[0].eu ? 'Sua ficha' : 'Quem treina'}>
               <Cartao semPreenchimento>

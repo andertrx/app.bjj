@@ -65,3 +65,5 @@ export { default as Wallet } from 'lucide-react-native/icons/wallet';
 export { default as BanknoteArrowDown } from 'lucide-react-native/icons/banknote-arrow-down';
 export { default as ChartColumn } from 'lucide-react-native/icons/chart-column';
 export { default as TrendingUp } from 'lucide-react-native/icons/trending-up';
+export { default as Bell } from 'lucide-react-native/icons/bell';
+export { default as Megaphone } from 'lucide-react-native/icons/megaphone';

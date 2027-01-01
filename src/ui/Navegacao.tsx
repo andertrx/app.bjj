@@ -1,6 +1,6 @@
 import { Link, usePathname, type Href } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Platform, Pressable, View } from 'react-native';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useFormato, useTema } from '@/tema/Tema';
@@ -49,6 +49,7 @@ export function Navegacao({ itens, topo, children }: { itens: ItemMenu[]; topo?:
   const margens = useSafeAreaInsets();
   const caminho = usePathname();
   const celular = formato === 'celular';
+  const abas = itens.map((i) => <Aba key={i.href} {...i} ativo={caminho === i.href || [...(i.exato ? [] : [i.href]), ...(i.tambem ?? [])].some((h) => caminho === h || caminho.startsWith(`${h}/`))} />);
   return (
     <View style={{ flex: 1, flexDirection: celular ? 'column' : 'row-reverse', backgroundColor: cores.fundo }}>
       <View style={{ flex: 1, minWidth: 0, minHeight: 0 }}>{children}</View>
@@ -68,9 +69,8 @@ export function Navegacao({ itens, topo, children }: { itens: ItemMenu[]; topo?:
           borderRightWidth: celular ? 0 : 1,
         }}>
         {formato === 'computador' && topo}
-        {itens.map((i) => (
-          <Aba key={i.href} {...i} ativo={caminho === i.href || [...(i.exato ? [] : [i.href]), ...(i.tambem ?? [])].some((h) => caminho === h || caminho.startsWith(`${h}/`))} />
-        ))}
+        {/* Em tela baixa o menu não cabe inteiro: rola sozinho. */}
+        {celular ? abas : <ScrollView contentContainerStyle={{ gap: espaco.xxs }}>{abas}</ScrollView>}
       </View>
     </View>
   );

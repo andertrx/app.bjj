@@ -104,6 +104,9 @@ insert into cobrancas_provedor (academia_id, conta_id, cobranca_id) select acade
 insert into cartoes_salvos (academia_id, conta_id, pessoa_id) select academia_id, id, t.id('alunoB') from contas_provedor where academia_id = t.id('B');
 insert into eventos_provedor (conta_id, evento, academia_id, tipo) select id, 'evtB', academia_id, 'PAYMENT_RECEIVED' from contas_provedor where academia_id = t.id('B');
 insert into pendencias_provedor (academia_id, tipo, chave) values (t.id('B'), 'contestada', 'b');
+insert into comunicados (academia_id, titulo, texto, publico, publicado_em) values (t.id('B'), 'Segredo B', 'Texto da B', 'turmas', now());
+insert into comunicado_publicos (academia_id, comunicado_id, turma_id) select t.id('B'), id, t.id('turmaB') from comunicados where academia_id = t.id('B');
+insert into avisos (academia_id, conta_id, tipo, chave, titulo, texto, comunicado_id) select t.id('B'), t.id('donoB'), 'comunicado', 'b', 'Segredo B', 'Texto da B', id from comunicados where academia_id = t.id('B');
 insert into aula_planos (aula_id, academia_id, plano) values (t.aula('turmaB'), t.id('B'), 'segredo');
 insert into aluno_consentimentos (academia_id, aluno_id, termo_id, por) select t.id('B'), t.id('alunoB'), id, 'Rui' from termos where tipo = 'saude';
 insert into aluno_documentos (id, academia_id, aluno_id, tipo, nome, arquivo) values (t.novo('docB'), t.id('B'), t.id('alunoB'), 'atestado', 'Atestado', t.id('B') || '/' || t.id('alunoB') || '/doc-00000001.pdf');
@@ -344,8 +347,8 @@ begin
   return r;
 end $$;
 grant execute on function t.permissoes_de(text) to authenticated;
-select is(t.permissoes_de('donoA'), '{academia.editar,alunos.contato,alunos.editar,alunos.situacao,alunos.ver,auditoria.ver,aulas.gerenciar,aulas.planejar,caixa.operar,cobrancas.cancelar,cobrancas.estornar,cobrancas.receber,cobrancas.ver,despesas.gerenciar,equipe.gerenciar,financeiro.contratos,financeiro.planos,financeiro.ver,graduacao.anular,graduacao.configurar,graduacao.ver,permissoes.gerenciar,presenca.chamada,presenca.corrigir,provedor.conectar,reservas.gerenciar,saude.alerta,saude.ver,turmas.gerenciar,unidades.gerenciar}', 'dono tem tudo');
-select is(t.permissoes_de('gestorA'), '{academia.editar,alunos.contato,alunos.editar,alunos.situacao,alunos.ver,auditoria.ver,aulas.gerenciar,aulas.planejar,caixa.operar,cobrancas.cancelar,cobrancas.receber,cobrancas.ver,despesas.gerenciar,equipe.gerenciar,financeiro.contratos,financeiro.planos,financeiro.ver,graduacao.configurar,graduacao.ver,presenca.chamada,presenca.corrigir,reservas.gerenciar,saude.alerta,turmas.gerenciar,unidades.gerenciar}', 'gestor começa sem alterar permissões');
+select is(t.permissoes_de('donoA'), '{academia.editar,alunos.contato,alunos.editar,alunos.situacao,alunos.ver,auditoria.ver,aulas.gerenciar,aulas.planejar,caixa.operar,cobrancas.cancelar,cobrancas.estornar,cobrancas.receber,cobrancas.ver,comunicados.enviar,despesas.gerenciar,equipe.gerenciar,financeiro.contratos,financeiro.planos,financeiro.ver,graduacao.anular,graduacao.configurar,graduacao.ver,permissoes.gerenciar,presenca.chamada,presenca.corrigir,provedor.conectar,reservas.gerenciar,saude.alerta,saude.ver,turmas.gerenciar,unidades.gerenciar}', 'dono tem tudo');
+select is(t.permissoes_de('gestorA'), '{academia.editar,alunos.contato,alunos.editar,alunos.situacao,alunos.ver,auditoria.ver,aulas.gerenciar,aulas.planejar,caixa.operar,cobrancas.cancelar,cobrancas.receber,cobrancas.ver,comunicados.enviar,despesas.gerenciar,equipe.gerenciar,financeiro.contratos,financeiro.planos,financeiro.ver,graduacao.configurar,graduacao.ver,presenca.chamada,presenca.corrigir,reservas.gerenciar,saude.alerta,turmas.gerenciar,unidades.gerenciar}', 'gestor começa sem alterar permissões');
 select is(t.permissoes_de('profA'), '{aulas.planejar,graduacao.registrar,graduacao.ver,presenca.chamada,reservas.gerenciar}', 'professor começa só com reservas das turmas dele');
 
 select t.entrar(t.id('profA'));

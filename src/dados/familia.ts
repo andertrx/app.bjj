@@ -50,3 +50,7 @@ export type FichaSaude = {
   /** Nulo para quem não pode ver a lista de leituras. */
   acessos: { id: number; o_que: 'questionario' | 'atestado' | 'exclusao'; criado_em: string; quem: string }[] | null;
 };
+
+export type Treinos = { id: string; nome: string; mes: number; ultimo: string | null };
+export const useTreinos = (academia: string) => useQuery({ queryKey: ['treinos-familia', academia], queryFn: () => chamar<Treinos[]>('treinos_da_familia', { p_academia: academia }) });
+export const frequencia = (t: Pick<Treinos, 'mes'>) => (t.mes === 0 ? 'Nenhum treino' : t.mes === 1 ? '1 treino' : `${t.mes} treinos`);

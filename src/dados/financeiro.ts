@@ -84,3 +84,11 @@ export function proximoDia(dia: number, hoje: string): string {
 }
 /** O aviso da família: o que venceu e o que vence em até uma semana. */
 export const paraAvisar = (lista: ResumoCobranca[], hoje: string) => lista.filter((c) => aberta(c) && !c.comprovante && c.vencimento <= somarDias(hoje, 7));
+/** Nada para pagar agora. Nulo quando há algo a avisar ou quando a pessoa não paga nada pelo app. */
+export function emDia(lista: ResumoCobranca[], hoje: string): { titulo: string; detalhe: string } | null {
+  if (lista.length === 0 || paraAvisar(lista, hoje).length > 0) return null;
+  const esperando = lista.find((c) => aberta(c) && c.comprovante);
+  if (esperando) return { titulo: 'Comprovante em conferência', detalhe: `${esperando.descricao}: ${reais(total(esperando))}` };
+  const proxima = lista.filter(aberta).sort((a, b) => a.vencimento.localeCompare(b.vencimento))[0];
+  return { titulo: 'Pagamentos em dia', detalhe: proxima ? `O próximo vence em ${mostrarData(proxima.vencimento)}` : 'Nada em aberto' };
+}
