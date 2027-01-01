@@ -101,7 +101,20 @@ Loja com estoque, vídeos por faixa, eventos e competições.
 
 ## Fase 7 — Lançamento
 
-Teste completo por perfil em telas pequenas, acessibilidade, desempenho, revisão de segurança, política de privacidade, materiais das lojas e publicação.
+| Etapa | O que entra | Situação |
+|---|---|---|
+| 7.1 | revisão de segurança, acessibilidade e desempenho, com testes permanentes | pronta e testada no ambiente local; falta repetir no projeto de verdade e em aparelhos |
+| 7.2 | política de privacidade, termos e materiais das lojas (ícone, textos, respostas dos formulários) | a fazer; os textos precisam de advogado e o ícone depende do nome |
+| 7.3 | publicação na web, Google Play e App Store | a fazer; depende do Supabase ligado e das contas Apple, Google e Expo |
+
+O que a 7.1 deixou valendo:
+
+- *Invasão:* um teste chama todas as funções do servidor com os códigos de outra academia, e também como aluno e professor tentando o que não é deles. Função nova entra sozinha no teste e reprova se não for recusada ou prevista.
+- *Senha:* trocar a senha exige a atual. Recuperar a senha tira a conta dos outros aparelhos.
+- *Site:* só carrega programas próprios e só conversa com o Supabase, o YouTube e o Vimeo.
+- *Acessibilidade:* toda tela conferida pelos roteiros passa pelas regras automáticas do WCAG 2.2 AA. Elas não substituem o teste com VoiceOver e TalkBack em aparelhos.
+- *Volume:* cinco academias com 600 alunos e um ano de histórico cada. Toda consulta responde em até meio segundo e toda tela em até quatro, na máquina de testes.
+- *Dependências:* os avisos abertos do `npm audit` estão em ferramentas de montagem e de teste, ou na leitura de SVG em texto, que o app não usa. Rever antes de publicar.
 
 Testes automáticos são escritos **dentro** de cada fase. A fase 7 revisa o conjunto.
 

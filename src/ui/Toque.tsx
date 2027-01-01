@@ -1,12 +1,10 @@
 import * as Haptics from 'expo-haptics';
 import { useState, type ReactNode } from 'react';
-import { Platform, Pressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { cubicBezier } from 'react-native-reanimated';
+import { Platform, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTema } from '@/tema/Tema';
 import { movimento } from '@/tema/tokens';
-
-const PressableAnimado = Animated.createAnimatedComponent(Pressable);
+import { curva, Tocavel } from './animado';
 
 type Props = Omit<PressableProps, 'style' | 'children'> & {
   children: ReactNode;
@@ -23,7 +21,7 @@ export function Toque({ children, style, fundoSobre, vibrar, onPress, disabled, 
   const [sobre, setSobre] = useState(false);
 
   return (
-    <PressableAnimado
+    <Tocavel
       role="button"
       disabled={disabled}
       pressRetentionOffset={16}
@@ -45,10 +43,10 @@ export function Toque({ children, style, fundoSobre, vibrar, onPress, disabled, 
               transform: [{ scale: apertado ? 0.97 : 1 }],
               transitionProperty: 'transform',
               transitionDuration: movimento.toque,
-              transitionTimingFunction: cubicBezier(...movimento.curva),
+              transitionTimingFunction: curva(...movimento.curva),
             },
       ]}>
       {children}
-    </PressableAnimado>
+    </Tocavel>
   );
 }

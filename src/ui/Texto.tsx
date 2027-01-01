@@ -7,13 +7,13 @@ type Props = TextProps & { variante?: VarianteTexto; cor?: keyof Cores; centro?:
 
 const TITULOS: VarianteTexto[] = ['titulo', 'subtitulo'];
 
-export function Texto({ variante = 'corpo', cor = 'texto', centro, style, ...resto }: Props) {
+export function Texto({ variante = 'corpo', cor = 'texto', centro, style, role = TITULOS.includes(variante) ? 'heading' : undefined, ...resto }: Props) {
   const { cores } = useTema();
   const numerico = variante === 'numero' || variante === 'numeroGigante';
   return (
     <Text
-      role={TITULOS.includes(variante) ? 'heading' : undefined}
-      aria-level={variante === 'titulo' ? 1 : variante === 'subtitulo' ? 2 : undefined}
+      role={role}
+      aria-level={role !== 'heading' ? undefined : variante === 'titulo' ? 1 : 2}
       {...resto}
       style={[
         tipografia[variante],

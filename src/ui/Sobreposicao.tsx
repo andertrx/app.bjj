@@ -1,7 +1,6 @@
 import { CircleAlert, CircleCheck, X } from '@/ui/icones';
 import { createContext, use, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Modal, Platform, Pressable, ScrollView, View } from 'react-native';
-import Animated, { cubicBezier } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useFormato, useTema } from '@/tema/Tema';
@@ -9,6 +8,7 @@ import { espaco, movimento, raio } from '@/tema/tokens';
 import { Botao, BotaoIcone } from './Botao';
 import { Texto } from './Texto';
 import { Toque } from './Toque';
+import { curva, Vista } from './animado';
 
 const descer = { from: { opacity: 0, transform: [{ translateY: -24 }] }, to: { opacity: 1, transform: [{ translateY: 0 }] } };
 const subir = { from: { opacity: 0, transform: [{ translateY: 24 }] }, to: { opacity: 1, transform: [{ translateY: 0 }] } };
@@ -17,7 +17,7 @@ function useEntrada(quadros: typeof subir = subir) {
   const { semMovimento } = useTema();
   return semMovimento
     ? null
-    : ({ animationName: quadros, animationDuration: movimento.entrada, animationTimingFunction: cubicBezier(...movimento.curva) } as const);
+    : ({ animationName: quadros, animationDuration: movimento.entrada, animationTimingFunction: curva(...movimento.curva) } as const);
 }
 
 /** Sobe de baixo no celular; abre no centro em telas maiores. */
@@ -30,7 +30,7 @@ export function Folha({ aberta, titulo, aoFechar, children }: { aberta: boolean;
     <Modal aria-label={titulo} visible={aberta} transparent statusBarTranslucent animationType={semMovimento ? 'none' : 'fade'} onRequestClose={aoFechar}>
       <View style={{ flex: 1, justifyContent: celular ? 'flex-end' : 'center', alignItems: 'center', padding: celular ? 0 : espaco.lg }}>
         <Pressable aria-hidden tabIndex={-1} onPress={aoFechar} style={{ position: 'absolute', inset: 0, backgroundColor: cores.veu, cursor: 'auto' }} />
-        <Animated.View
+        <Vista
           // Na web, o próprio Modal já se anuncia como diálogo.
           {...(Platform.OS === 'web' ? null : { role: 'dialog', 'aria-modal': true, 'aria-label': titulo })}
           style={[
@@ -56,8 +56,9 @@ export function Folha({ aberta, titulo, aoFechar, children }: { aberta: boolean;
             </Texto>
             <BotaoIcone icone={X} rotulo="Fechar" aoTocar={aoFechar} />
           </View>
-          <ScrollView contentContainerStyle={{ padding: espaco.lg, paddingTop: espaco.xs, gap: espaco.md }}>{children}</ScrollView>
-        </Animated.View>
+          {/* Na web, quem usa só o teclado precisa alcançar a área para rolar. */}
+          <ScrollView {...(Platform.OS === 'web' ? { tabIndex: 0 } : null)} contentContainerStyle={{ padding: espaco.lg, paddingTop: espaco.xs, gap: espaco.md }}>{children}</ScrollView>
+        </Vista>
       </View>
     </Modal>
   );
@@ -116,7 +117,7 @@ export function AvisoProvider({ children }: { children: ReactNode }) {
         pointerEvents="box-none"
         style={{ position: 'absolute', left: espaco.md, right: espaco.md, ...(celular ? { top: margens.top + espaco.xs } : { bottom: espaco.lg }), alignItems: celular ? 'stretch' : 'flex-end' }}>
         {aviso && (
-          <Animated.View
+          <Vista
             key={aviso.id}
             style={[
               { flexDirection: 'row', alignItems: 'center', gap: espaco.sm, minHeight: 56, paddingLeft: espaco.md, paddingRight: espaco.xs, borderRadius: raio.md, backgroundColor: cores.texto, boxShadow: cores.sombra, maxWidth: celular ? undefined : 440 },
@@ -138,7 +139,7 @@ export function AvisoProvider({ children }: { children: ReactNode }) {
                 </Texto>
               </Toque>
             )}
-          </Animated.View>
+          </Vista>
         )}
       </View>
     </AvisoContexto>

@@ -54,6 +54,7 @@ export function MinhaConta({ acesso, voltarPara, notificacoes }: { acesso: Acess
   const { cores, tema, reduzirMovimento, mudar } = useTema();
   const { executar, executando } = useAcao();
   const [nome, setNome] = useState(acesso.conta.nome);
+  const [atual, setAtual] = useState('');
   const [senha, setSenha] = useState('');
   const [erroSenha, setErroSenha] = useState<string>();
   const [trocarSenha, setTrocarSenha] = useState(false);
@@ -68,12 +69,19 @@ export function MinhaConta({ acesso, voltarPara, notificacoes }: { acesso: Acess
       },
       { sucesso: 'Nome atualizado.' },
     );
+  const fecharSenha = () => {
+    setTrocarSenha(false);
+    setAtual('');
+    setSenha('');
+    setErroSenha(undefined);
+  };
   const salvarSenha = async () => {
+    if (!atual) return setErroSenha('Informe a senha atual.');
     if (senha.length < 8) return setErroSenha('A senha precisa ter pelo menos 8 caracteres.');
     setErroSenha(undefined);
     const ok = await executar(
       async () => {
-        const { error } = await supabase.auth.updateUser({ password: senha });
+        const { error } = await supabase.auth.updateUser({ password: senha, current_password: atual });
         if (error) throw error;
         // Quem estiver com a senha antiga em outro aparelho sai.
         await sairDosOutros();
@@ -81,8 +89,7 @@ export function MinhaConta({ acesso, voltarPara, notificacoes }: { acesso: Acess
       { sucesso: 'Senha trocada. Os outros aparelhos saíram da conta.', aoErro: setErroSenha },
     );
     if (ok) {
-      setTrocarSenha(false);
-      setSenha('');
+      fecharSenha();
     }
   };
 
@@ -128,7 +135,8 @@ export function MinhaConta({ acesso, voltarPara, notificacoes }: { acesso: Acess
         </View>
       </Secao>
 
-      <Folha aberta={trocarSenha} titulo="Trocar senha" aoFechar={() => setTrocarSenha(false)}>
+      <Folha aberta={trocarSenha} titulo="Trocar senha" aoFechar={fecharSenha}>
+        <Campo rotulo="Senha atual" tipo="senha" valor={atual} aoMudar={setAtual} autoComplete="current-password" ajuda="Se não lembra, saia da conta e toque em Esqueci minha senha." />
         <Campo rotulo="Nova senha" tipo="senha" valor={senha} aoMudar={setSenha} autoComplete="new-password" ajuda="Pelo menos 8 caracteres." erro={erroSenha} onSubmitEditing={() => void salvarSenha()} />
         <Botao titulo="Salvar senha" largo carregando={executando} aoTocar={() => void salvarSenha()} />
       </Folha>

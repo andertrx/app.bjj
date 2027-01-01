@@ -107,7 +107,7 @@ const { chromium, SITE, mail, sql, problemas, abrir, conferir, botao, ver, criar
       await botao(prof, 'Marcar Davi Souza como presente').click();
       await ate(() => presenca('Davi Souza'), 'confirmada,chamada');
       await conferir(prof, 'chamada');
-      await botao(prof, 'Ver Davi Souza').click();
+      await botao(prof, /^Ver Davi Souza/).click();
       await botao(prof, 'Abrir ficha e observações').waitFor();
       await conferir(prof, 'ficha-rapida');
       await botao(prof, 'Fechar').click();

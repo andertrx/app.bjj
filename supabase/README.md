@@ -26,3 +26,11 @@ A função `mensagens` envia o que está na fila. O banco a chama quando há alg
 
 4. Os canais aparecem como ligados na próxima hora cheia. Sem as três variáveis de e-mail, só as notificações ficam ligadas.
 5. Para as notificações, o app precisa do `projectId` do Expo em `app.json` (`extra.eas.projectId`) e das credenciais da Apple e do Google cadastradas lá. Sem isso, a tela diz que ainda não está disponível.
+
+## Segurança antes de abrir para academias
+
+O `config.jsonc` vale só para o ambiente local. No projeto de verdade, confira no painel do Supabase:
+
+1. Autenticação: exigir confirmação do e-mail, pedir a senha atual para trocar a senha, senha com pelo menos 8 caracteres, recusar senhas vazadas (plano pago) e os limites de tentativas. Os limites altos do arquivo local são só para os testes.
+2. API: expor somente o esquema `public`.
+3. Em `vercel.json`, troque `https://*.supabase.co` e `wss://*.supabase.co` pelo endereço do projeto, para o site só conversar com ele.

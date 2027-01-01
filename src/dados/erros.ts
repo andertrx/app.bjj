@@ -11,6 +11,8 @@ const porCodigo: Record<string, string> = {
   over_email_send_rate_limit: 'Muitos códigos pedidos. Espere um pouco e tente de novo.',
   over_request_rate_limit: 'Muitas tentativas. Espere um pouco e tente de novo.',
   weak_password: 'Escolha uma senha mais forte, com pelo menos 8 caracteres.',
+  current_password_invalid: 'A senha atual não confere.',
+  current_password_required: 'Informe a senha atual.',
   same_password: 'A nova senha precisa ser diferente da atual.',
   '23505': 'Já existe um cadastro com esse nome.',
   '23514': 'Confira os dados: algum campo está fora do formato.',

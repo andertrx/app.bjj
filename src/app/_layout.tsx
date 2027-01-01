@@ -9,8 +9,7 @@ import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter, type Href } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
-import { AppState, Platform } from 'react-native';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { AppState, Platform, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { renovarPush, useToqueEmNotificacao } from '@/dados/push';
@@ -30,14 +29,14 @@ function App() {
   // Sem isto, a navegação pinta de claro o fundo entre uma tela e outra, mesmo no tema escuro.
   const base = temaAtual === 'escuro' ? DarkTheme : DefaultTheme;
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: cores.fundo }}>
+    <View style={{ flex: 1, backgroundColor: cores.fundo }}>
       <StatusBar style={temaAtual === 'escuro' ? 'light' : 'dark'} />
       <ThemeProvider value={{ ...base, colors: { ...base.colors, background: cores.fundo, card: cores.superficie, text: cores.texto, border: cores.borda } }}>
         <AvisoProvider>
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cores.fundo }, animation: semMovimento ? 'none' : 'default' }} />
         </AvisoProvider>
       </ThemeProvider>
-    </GestureHandlerRootView>
+    </View>
   );
 }
 

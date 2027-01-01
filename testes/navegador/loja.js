@@ -151,7 +151,7 @@ const { chromium, SITE, mail, sql, problemas, abrir, conferir, botao, campo, ver
       atual = rec;
       await botao(rec, 'Entregar').click();
       await ver(rec, 'Entregue.');
-      await botao(rec, 'Trocar Kimono trançado M2, Branco').click();
+      await botao(rec, 'Trocar tamanho ou cor: Kimono trançado M2, Branco').click();
       await filtro(rec, 'A1, Branco').click();
       await conferir(rec, 'venda-troca');
       await botao(rec, 'Confirmar troca').click();

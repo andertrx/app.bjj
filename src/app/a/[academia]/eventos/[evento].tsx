@@ -43,11 +43,11 @@ function DaFamilia({ e }: { e: EventoCompleto }) {
           </View>
           {!e.cancelado && (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.xs }}>
-              {i.pagamento === 'aberta' && i.cobranca && <Botao titulo={`Pagar ${reais(e.preco)}`} rotulo={`Pagar a inscrição de ${primeiro(i.nome)}`} aoTocar={() => router.push(`/a/${academia.id}/pagamentos/${i.cobranca}` as Href)} />}
+              {i.pagamento === 'aberta' && i.cobranca && <Botao titulo={`Pagar ${reais(e.preco)}`} rotulo={`Pagar ${reais(e.preco)} da inscrição de ${primeiro(i.nome)}`} aoTocar={() => router.push(`/a/${academia.id}/pagamentos/${i.cobranca}` as Href)} />}
               {!e.comecou && (i.pagamento === null || i.pagamento === 'aberta') && (
                 <Botao
                   titulo="Cancelar inscrição"
-                  rotulo={`Cancelar a inscrição de ${primeiro(i.nome)}`}
+                  rotulo={`Cancelar inscrição de ${primeiro(i.nome)}`}
                   variante="discreto"
                   aoTocar={() => {
                     setSair(i);
@@ -91,7 +91,7 @@ function DaFamilia({ e }: { e: EventoCompleto }) {
       />
       <Confirmacao
         aberta={aberta === 'sair'}
-        titulo={`Cancelar a inscrição de ${primeiro(sair?.nome ?? '')}?`}
+        titulo={`Cancelar inscrição de ${primeiro(sair?.nome ?? '')}?`}
         texto="A vaga fica livre para outra pessoa."
         acao="Confirmar cancelamento"
         aoFechar={() => setAberta(null)}

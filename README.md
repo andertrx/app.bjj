@@ -45,13 +45,13 @@ npm test
 Isolamento entre academias, permissões e auditoria, direto no banco local:
 
 ```bash
-# inclui 20 pedidos simultâneos disputando 5 vagas e 20 vendas disputando 5 peças
+# inclui a tentativa de invasão por todas as funções e as disputas simultâneas por vaga, peça e inscrição
 npm run test:banco
 ```
 
 ### Testar o fluxo completo
 
-Percorre o sistema no navegador como dono, gestor, administrador, professor, recepção, responsável e aluno, incluindo turmas, agenda, matrícula online, presença, graduação, financeiro, caixa, loja, vídeos e eventos, em telas de 320 a 1366 px. Não rode `acesso` junto com outro roteiro: ele suspende a academia mais nova pela central. Cria contas de teste e só funciona com o Supabase local. Precisa do Playwright e do `psql`, e do conteúdo de `dist` (gerado por `npm run build:web`) servido em http://localhost:4173, com todas as rotas caindo em `index.html`.
+Percorre o sistema no navegador como dono, gestor, administrador, professor, recepção, responsável e aluno, incluindo turmas, agenda, matrícula online, presença, graduação, financeiro, caixa, loja, vídeos e eventos, em telas de 320 a 1366 px. Não rode `acesso` junto com outro roteiro: ele suspende a academia mais nova pela central. Cria contas de teste e só funciona com o Supabase local. Precisa do Playwright e do `psql`, e do conteúdo de `dist` (gerado por `npm run build:web`) servido por `node testes/site.js`, que usa os mesmos cabeçalhos de proteção da Vercel. Cada tela conferida também passa pelas regras automáticas de acessibilidade (WCAG 2.2 AA). O último roteiro, `volume`, cria cinco academias com 600 alunos cada, mede o servidor, abre todas as telas do dono e apaga a carga no fim.
 
 ```bash
 npm run test:navegador

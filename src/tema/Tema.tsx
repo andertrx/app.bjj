@@ -1,8 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 import { useColorScheme, useWindowDimensions } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
 
+import { useMovimentoReduzido } from '@/ui/animado';
 import { COR_VALIDA } from './contraste';
 import { criarCores, DESTAQUE_PADRAO, type Cores, type NomeTema } from './tokens';
 
@@ -36,7 +36,7 @@ function lerPreferencias(texto: string | null): Preferencias {
 export function TemaProvider({ children }: { children: ReactNode }) {
   const [pref, setPref] = useState<Preferencias | null>(null);
   const doAparelho = useColorScheme();
-  const movimentoReduzido = useReducedMotion();
+  const movimentoReduzido = useMovimentoReduzido();
 
   useEffect(() => {
     AsyncStorage.getItem(CHAVE)

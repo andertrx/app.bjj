@@ -31,7 +31,7 @@ function CartaoAula({ aula, minhas }: { aula: Aula; minhas?: MinhaAula[] }) {
     <Toque
       role="link"
       onPress={() => router.push(`/a/${academia.id}/agenda/${aula.id}` as Href)}
-      aria-label={`${aula.turma}, ${aula.hora}. ${cancelada ? 'Cancelada' : ocupacao(aula)}`}
+      aria-label={[`${aula.turma}, ${aula.hora} às ${fimDaAula(aula)}`, cancelada ? 'Cancelada' : ocupacao(aula), nomes(aula.professores), daFamilia(aula.id, minhas)].filter(Boolean).join('. ')}
       style={{ padding: espaco.xs, gap: 2, borderRadius: raio.md, backgroundColor: cancelada ? 'transparent' : cores.elevado, borderWidth: 1, borderColor: aula.minha && !cancelada ? cores.destaqueTexto : cores.borda }}>
       <Texto variante="legenda" cor="textoSuave">
         {aula.hora} às {fimDaAula(aula)}

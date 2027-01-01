@@ -30,16 +30,17 @@ const frequencia = (a: AlunoChamada) => (a.treinos30 === null ? 'Incluído agora
 function LinhaAluno({ a, ultimo, aoAbrir, children }: { a: AlunoChamada; ultimo: boolean; aoAbrir: () => void; children?: ReactNode }) {
   const { cores } = useTema();
   const notas = [a.eu ? 'Você: outra pessoa da equipe confirma' : null, a.atrasado ? 'Chegou com atraso' : null, a.lugar === null ? 'Fora da turma' : a.lugar === 'espera' ? 'Estava na espera' : null].filter(Boolean);
+  const detalhe = [...notas, ...(a.faixa ? [descreverFaixa(a.faixa, a.faixa.grau)] : []), frequencia(a)].join('. ');
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 68, paddingRight: espaco.xs, borderBottomWidth: ultimo ? 0 : 1, borderColor: cores.borda }}>
-      <Toque onPress={aoAbrir} aria-label={`Ver ${a.nome}`} fundoSobre={cores.elevado} style={{ flex: 1, minWidth: 0, minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: espaco.sm, paddingVertical: espaco.sm, paddingLeft: espaco.md }}>
+      <Toque onPress={aoAbrir} aria-label={[`Ver ${a.nome}`, a.alerta && `Atenção: ${a.alerta}`, detalhe].filter(Boolean).join('. ')} fundoSobre={cores.elevado} style={{ flex: 1, minWidth: 0, minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: espaco.sm, paddingVertical: espaco.sm, paddingLeft: espaco.md }}>
         <FotoAluno nome={a.nome} foto={a.foto} corFaixa={a.faixa?.cor} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Texto variante="destaque" numberOfLines={2}>
             {a.nome}
           </Texto>
           <Texto variante="legenda" cor="textoSuave">
-            {[...notas, ...(a.faixa ? [descreverFaixa(a.faixa, a.faixa.grau)] : []), frequencia(a)].join('. ')}
+            {detalhe}
           </Texto>
           {a.alerta && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>

@@ -1,11 +1,11 @@
 import { CircleAlert, Lock, WifiOff, type Icone as TipoIcone } from '@/ui/icones';
 import { View } from 'react-native';
-import Animated from 'react-native-reanimated';
 
 import { useTema } from '@/tema/Tema';
 import { espaco, raio } from '@/tema/tokens';
 import { Botao } from './Botao';
 import { Texto } from './Texto';
+import { Vista } from './animado';
 
 type Acao = { titulo: string; aoTocar: () => void };
 
@@ -57,7 +57,7 @@ const pulsar = { '0%': { opacity: 0.45 }, '50%': { opacity: 0.9 }, '100%': { opa
 function Bloco({ largura, altura }: { largura: number | `${number}%`; altura: number }) {
   const { cores, semMovimento } = useTema();
   return (
-    <Animated.View
+    <Vista
       style={[
         { width: largura, height: altura, borderRadius: raio.sm, backgroundColor: cores.elevado },
         !semMovimento && { animationName: pulsar, animationDuration: '1400ms', animationIterationCount: 'infinite', animationTimingFunction: 'ease-in-out' },

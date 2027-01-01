@@ -2,6 +2,7 @@
 const { execFileSync } = require('child_process');
 const fs = require('fs');
 const { chromium } = require('playwright');
+const axe = require('axe-core').source;
 
 const SITE = 'http://localhost:4173';
 const CORREIO = 'http://127.0.0.1:54324';
@@ -36,7 +37,24 @@ async function abrir(navegador, largura, altura) {
   return p;
 }
 
-/** Confere a tela atual em várias larguras: nada cortado e toque com pelo menos 44 px. */
+/** Leitor de tela, contraste e nomes: as regras automáticas do WCAG 2.2 AA. */
+async function acessivel(p, nome) {
+  await p.evaluate(axe);
+  const achados = await p.evaluate(async () => {
+    // Fora: a regra experimental de rótulo, que erra com texto em várias linhas (a nossa vem abaixo), e as páginas de terceiros.
+    const r = await window.axe.run(document, { iframes: false, rules: { 'label-content-name-mismatch': { enabled: false } }, runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'], resultTypes: ['violations'] });
+    const puro = (t) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    const nomes = [...document.querySelectorAll('[aria-label]:is(button,a,[role=button],[role=link],[role=radio],[role=switch],[role=checkbox])')].filter((e) => e.offsetWidth).flatMap((e) => {
+      const visivel = [...e.querySelectorAll('div,span')].find((x) => !x.children.length && !x.closest('[aria-hidden=true]') && puro(x.textContent));
+      return visivel && !puro(e.ariaLabel).includes(puro(visivel.textContent)) ? [`nome "${e.ariaLabel}" não diz o que se lê: "${visivel.textContent}"`] : [];
+    });
+    return nomes.concat(r.violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${(n.any[0] ?? n.all[0] ?? n.none[0])?.message.slice(0, 150)} em ${n.html.replace(/ (class|style)="[^"]*"/g, '').slice(0, 130)}`)));
+  });
+  // Uma folha embaixo de outra perde o papel de diálogo de propósito, na biblioteca da web.
+  achados.filter((a) => !a.includes('aria-modal=')).forEach((a) => problemas.push(`acessibilidade ${nome}: ${a}`));
+}
+
+/** Confere a tela atual em várias larguras: nada cortado, toque com pelo menos 44 px e acessibilidade. */
 async function conferir(p, nome) {
   const antes = p.viewportSize();
   for (const [w, h] of [[320, 640], [390, 844], [820, 1180], [1366, 768]]) {
@@ -54,6 +72,7 @@ async function conferir(p, nome) {
       return r;
     });
     achados.forEach((a) => problemas.push(`${nome} ${w}px: ${a}`));
+    if (w === 390 || w === 1366) await acessivel(p, `${nome} ${w}px`);
     if (FOTOS && w !== 820) await p.screenshot({ path: `${FOTOS}/${nome}-${w}.png` });
   }
   await p.setViewportSize(antes);

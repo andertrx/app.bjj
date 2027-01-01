@@ -601,6 +601,113 @@ select throws_ok(format($$ select criar_convite(%L, 'z@teste.local', '{professor
 select t.entrar(t.id('admin'));
 select central_mudar_situacao(t.id('A'), false);
 
+select t.sair();
+-- ------------------------------------------------------------ invasão: toda função pública, com os códigos da academia B
+-- Função nova entra aqui sozinha. Se pedir um tipo de código desconhecido, o teste falha até ele ser ensinado.
+create function t.impressao(ac uuid) returns text language plpgsql as $$
+declare tab text; tudo text := ''; h text;
+begin
+  for tab in select table_name from information_schema.columns where table_schema = 'public' and column_name = 'academia_id' order by 1 loop
+    execute format('select md5(coalesce(string_agg(x::text, %L order by x::text), %L)) from public.%I x where academia_id = $1', '|', '', tab) into h using ac;
+    tudo := tudo || h;
+  end loop;
+  return md5(tudo || (select a::text from public.academias a where id = ac));
+end $$;
+create function t.argumento(f text, nome text, tipo text, alheia uuid, usada uuid) returns text language plpgsql as $$
+declare tab text; x text;
+begin
+  if nome = 'p_academia' then return quote_literal(usada); end if;
+  if tipo = 'uuid' then
+    if nome in ('p_chave', 'p_id') then return quote_literal(gen_random_uuid()); end if;
+    tab := case nome when 'p_aluno' then 'alunos' when 'p_anotacao' then 'aluno_observacoes' when 'p_aula' then 'aulas' when 'p_caixa' then 'caixas' when 'p_cobranca' then 'cobrancas'
+      when 'p_comunicado' then 'comunicados' when 'p_contato' then 'contatos_retencao' when 'p_convite' then 'convites' when 'p_desconto' then 'descontos' when 'p_despesa' then 'despesas'
+      when 'p_categoria' then 'categorias_despesa' when 'p_documento' then 'aluno_documentos' when 'p_evento' then 'eventos' when 'p_feriado' then 'feriados' when 'p_fixa' then 'despesas_fixas'
+      when 'p_graduacao' then 'graduacoes' when 'p_inscricao' then 'evento_inscricoes' when 'p_item' then 'pedido_itens' when 'p_nivel' then 'niveis' when 'p_pagador' then 'pessoas' when 'p_pagamento' then 'pagamentos'
+      when 'p_pedido' then case when f in ('ver_pedido', 'retirar_pedido', 'aprovar_pedido', 'recusar_pedido') then 'pedidos_matricula' else 'pedidos' end when 'p_pendencia' then 'pendencias_provedor' when 'p_pessoa' then 'pessoas' when 'p_plano' then 'planos' when 'p_produto' then 'produtos' when 'p_responsavel' then 'pessoas'
+      when 'p_resultado' then 'competicao_resultados' when 'p_trilha' then 'trilhas' when 'p_turma' then 'turmas' when 'p_unidade' then 'unidades' when 'p_variacao' then 'produto_variacoes' when 'p_video' then 'videos'
+      when 'p_vinculo' then 'vinculos' when 'p_termo' then 'termos' end;
+    if tab is null then raise exception 'ensine o teste a preencher %', nome; end if;
+    if tab = 'termos' then return (select quote_literal(id) from public.termos limit 1); end if;
+    -- Sempre o aluno de outra família, nunca o de quem está atacando.
+    execute format('select id::text from public.%I where academia_id = $1 %s order by id limit 1', tab, case when tab in ('alunos', 'pessoas') then 'and id in (select id from public.pessoas where conta_id is null)' end) into x using alheia;
+    if x is null then raise exception 'falta um registro em % para testar', tab; end if;
+    return quote_literal(x);
+  end if;
+  return case
+    when tipo = 'uuid[]' then 'array[' || (select quote_literal(id) from public.turmas where academia_id = alheia limit 1) || ']::uuid[]'
+    when tipo = 'jsonb' then quote_literal(case when nome in ('p_itens', 'p_linhas', 'p_marcas') then '[]' else '{}' end)
+    when tipo = 'boolean' then 'true' when tipo = 'date' then 'current_date' when tipo like 'timestamp%' then 'now()' when tipo in ('integer', 'bigint') then '1'
+    when tipo = 'text' then quote_literal(case nome when 'p_email' then 'x@teste.local' when 'p_acao' then 'subir' when 'p_permissao' then 'auditoria.ver' else 'xis' end)
+    when tipo = 'bigint[]' then '''{1}''' when tipo = 'text[]' then '''{xis}'''
+    when right(tipo, 2) = '[]' then quote_literal('{' || (select enumlabel from pg_enum where enumtypid = (left(tipo, -2))::regtype order by enumsortorder limit 1) || '}')
+    else quote_literal((select enumlabel from pg_enum where enumtypid = tipo::regtype order by enumsortorder limit 1)) end || '::' || tipo;
+end $$;
+-- Chama tudo como uma pessoa e devolve o que cada função fez. Cada chamada é desfeita.
+create function t.chamar_tudo(quem text, alheia uuid, usada uuid) returns table (funcao text, codigo text, recado text, trouxe text, mexeu boolean) language plpgsql as $$
+declare f record; args text; antes text := t.impressao(alheia); r text;
+begin
+  for f in select p.oid, p.proname, p.proretset, p.proargnames[1:p.pronargs] nomes, array(select format_type(x, null) from unnest(p.proargtypes::oid[]) with ordinality o(x, n) order by n) tipos
+      from pg_proc p where pronamespace = 'public'::regnamespace and prokind = 'f' and has_function_privilege('authenticated', p.oid, 'execute') and p.pronargs > 0
+        and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e') order by 2 loop
+    select string_agg(t.argumento(f.proname, f.nomes[i], f.tipos[i], alheia, usada), ', ' order by i) into args from generate_subscripts(f.nomes, 1) i;
+    funcao := f.proname; codigo := 'ok'; recado := null; trouxe := null; mexeu := false;
+    begin
+      perform t.entrar(t.id(quem));
+      execute format('select string_agg(x::text, %L) from public.%I(%s) x', '|', f.proname, args) into r;
+      perform t.sair();
+      set constraints all immediate;
+      mexeu := t.impressao(alheia) <> antes;
+      trouxe := r;
+      raise exception using errcode = 'ZZ001';
+    exception when sqlstate 'ZZ001' then null; when others then codigo := sqlstate; recado := sqlerrm; trouxe := null; mexeu := false; end;
+    set constraints all deferred;
+    perform t.sair();
+    return next;
+  end loop;
+end $$;
+
+-- Códigos de tudo o que é da academia B, para reconhecer um vazamento em qualquer resposta.
+create function t.vazou(texto text, alheia uuid) returns boolean language plpgsql security definer as $$
+declare tab text; achou boolean;
+begin
+  if texto is null then return false; end if;
+  if position(alheia::text in texto) > 0 then return true; end if;
+  for tab in select c.table_name from information_schema.columns c join information_schema.columns i using (table_schema, table_name) where c.table_schema = 'public' and c.column_name = 'academia_id' and i.column_name = 'id' and i.udt_name = 'uuid' loop
+    execute format('select exists (select 1 from public.%I where academia_id = $1 and position(id::text in $2) > 0)', tab) into achou using alheia, texto;
+    if achou then return true; end if;
+  end loop;
+  return false;
+end $$;
+create temp table ataque as
+  select 'de fora' caso, * from t.chamar_tudo('donoA', t.id('B'), t.id('B')) union all select 'sem academia', * from t.chamar_tudo('novo', t.id('B'), t.id('B'))
+  union all select 'códigos trocados', * from t.chamar_tudo('donoA', t.id('B'), t.id('A'));
+select cmp_ok((select count(*)::int from ataque), '>', 500, 'o ataque chamou todas as funções');
+select is_empty('select caso, funcao from ataque where mexeu', 'invasão: nada da outra academia mudou');
+select is_empty($$ select caso, funcao from ataque where t.vazou(trouxe, t.id('B')) $$, 'invasão: nenhuma resposta traz algo da outra academia');
+-- O que não é recusado por permissão: só o que trata da própria conta ou depende de um código secreto.
+select is_empty($$ select caso, funcao, codigo, recado from ataque where caso <> 'códigos trocados' and codigo <> '42501' and funcao not in ('abrir_checkin', 'aceitar_convite', 'aceitar_termos', 'criar_academia', 'enviar_matricula', 'esquecer_aparelho',
+  'excluir_minha_conta', 'link_aberto', 'loja_aberta', 'manter_so_este_aparelho', 'meus_checkins', 'meus_pedidos', 'minha_familia', 'minhas_aulas', 'registrar_aparelho', 'retirar_pedido', 'salvar_preferencia', 'treinos_da_familia', 'ver_certificado', 'ver_convite', 'ver_matricula') $$,
+  'invasão: o resto é recusado por falta de permissão');
+
+-- Por dentro: aluno e professor sem nenhum vínculo com os alunos da B. Função nova precisa ser recusada ou entrar na lista de propósito.
+insert into t.p (n) values ('curioso'), ('profB');
+insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data, aud, role) select id, lower(n) || '@teste.local', now(), jsonb_build_object('nome', n), 'authenticated', 'authenticated' from t.p where n in ('curioso', 'profB');
+insert into consentimentos (conta_id, termo_id) select p.id, te.id from t.p, termos te where te.vigente and p.n in ('curioso', 'profB');
+with v as (insert into vinculos (academia_id, conta_id) select t.id('B'), id from t.p where n in ('curioso', 'profB') returning id, conta_id)
+  insert into vinculo_papeis (academia_id, vinculo_id, papel) select t.id('B'), v.id, (case p.n when 'curioso' then 'aluno' else 'professor' end)::papel from v join t.p p on p.id = v.conta_id;
+with p as (insert into pessoas (academia_id, nome, nascimento, conta_id) values (t.id('B'), 'Curioso', '1990-01-01', t.id('curioso')) returning id)
+  insert into alunos (id, academia_id, unidade_id, matricula, inicio) select p.id, t.id('B'), u.id, 99, '2025-01-01' from p, (select id from unidades where academia_id = t.id('B') limit 1) u;
+create temp table dentro as select 'aluno' caso, * from t.chamar_tudo('curioso', t.id('B'), t.id('B')) union all select 'professor', * from t.chamar_tudo('profB', t.id('B'), t.id('B'));
+select is_empty($$ select funcao, codigo, recado from dentro where caso = 'aluno' and codigo <> '42501' and funcao not in ('abrir_checkin', 'aceitar_convite', 'aceitar_termos', 'autorizar_cartao', 'criar_academia', 'enviar_matricula', 'esquecer_aparelho',
+  'excluir_minha_conta', 'informar_meu_cpf', 'link_aberto', 'listar_turmas', 'loja_aberta', 'manter_so_este_aparelho', 'marcar_avisos', 'meus_checkins', 'meus_pedidos', 'minha_familia', 'minhas_aulas', 'minhas_cobrancas', 'pendencias',
+  'registrar_aparelho', 'retirar_pedido', 'salvar_preferencia', 'treinos_da_familia', 'ver_agenda', 'ver_aula', 'ver_avisos', 'ver_certificado', 'ver_convite', 'ver_evento', 'ver_eventos', 'ver_loja', 'ver_matricula', 'ver_meu_cartao', 'ver_trilhas', 'ver_turma', 'ver_videos') $$,
+  'por dentro: o aluno só alcança o que é dele ou de todos');
+select is_empty($$ select funcao, codigo, recado from dentro where caso = 'professor' and codigo <> '42501' and funcao not in ('abrir_checkin', 'aceitar_convite', 'aceitar_termos', 'criar_academia', 'enviar_matricula', 'esquecer_aparelho', 'excluir_minha_conta',
+  'informar_faixas', 'link_aberto', 'listar_alunos', 'listar_turmas', 'loja_aberta', 'manter_so_este_aparelho', 'marcar_avisos', 'meus_checkins', 'meus_pedidos', 'minha_familia', 'minhas_aulas', 'minhas_cobrancas', 'pendencias', 'presencas_do_dia',
+  'registrar_aparelho', 'registrar_graduacoes', 'retirar_pedido', 'salvar_preferencia', 'treinos_da_familia', 'ver_agenda', 'ver_aula', 'ver_avisos', 'ver_certificado', 'ver_convite', 'ver_evento', 'ver_eventos', 'ver_graduacao', 'ver_loja',
+  'ver_matricula', 'ver_meu_cartao', 'ver_trilhas', 'ver_turma', 'ver_videos') $$, 'por dentro: o professor não alcança o financeiro nem alunos de outras turmas');
+select is_empty($$ select caso, funcao from dentro where trouxe ~ 'Bia Rocha|Rui Rocha|Beto B|52998224725|529\.982' $$, 'por dentro: nome e CPF de outras famílias não aparecem');
+
 -- ------------------------------------------------------------ LGPD
 select t.entrar(t.id('gestorA'));
 select is(exportar_meus_dados() -> 'conta' ->> 'email', 'gestora@teste.local', 'exporta os próprios dados');

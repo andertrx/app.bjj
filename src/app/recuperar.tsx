@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import { mensagemDoErro } from '@/dados/erros';
+import { sairDosOutros } from '@/dados/sair';
 import { supabase } from '@/dados/supabase';
 import { emailValido } from '@/dados/validar';
 import { Codigo } from '@/telas/Codigo';
@@ -45,6 +46,8 @@ export default function Recuperar() {
     tentar(senha.length >= 8 ? undefined : 'A senha precisa ter pelo menos 8 caracteres.', async () => {
       const { error } = await supabase.auth.updateUser({ password: senha });
       if (error) throw error;
+      // Quem estiver com a senha antiga em outro aparelho sai. A senha já mudou: se isto falhar, não trava a pessoa aqui.
+      await sairDosOutros().catch(() => undefined);
       avisar({ texto: 'Senha trocada.' });
       router.replace('/');
     });

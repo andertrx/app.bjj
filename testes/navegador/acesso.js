@@ -178,6 +178,33 @@ const { chromium, fs, SITE, mail, problemas, sql, codigo, abrir, conferir, botao
       await botao(gestor, 'Entrar').click();
       await ver(gestor, /Sua função/);
     });
+    await passo('trocar a senha na conta pede a atual', async () => {
+      await gestor.goto(`${base}/conta`);
+      await gestor.getByText('Trocar senha').click();
+      await campo(gestor, 'Nova senha').fill('terceira-senha-3');
+      await botao(gestor, 'Salvar senha').click();
+      await ver(gestor, 'Informe a senha atual.');
+      await campo(gestor, 'Senha atual').fill('outra-senha-2');
+      await conferir(gestor, 'trocar-senha');
+      await botao(gestor, 'Salvar senha').click();
+      await ver(gestor, /^Senha trocada/);
+    });
+    await passo('a entrada das folhas anima, e para com movimento reduzido', async () => {
+      for (const reduzir of ['no-preference', 'reduce']) {
+        await gestor.emulateMedia({ reducedMotion: reduzir });
+        await gestor.goto(`${base}/conta`);
+        await gestor.getByText('Trocar senha').waitFor();
+        await gestor.evaluate(() => {
+          window.entradas = [];
+          document.addEventListener('animationstart', (e) => window.entradas.push(getComputedStyle(e.target).animationDuration), true);
+        });
+        await gestor.getByText('Trocar senha').click();
+        await campo(gestor, 'Senha atual').waitFor();
+        await gestor.waitForTimeout(300);
+        const animou = (await gestor.evaluate(() => window.entradas)).includes('0.24s');
+        if (animou !== (reduzir === 'no-preference')) problemas.push(`animação da folha com ${reduzir}: ${animou}`);
+      }
+    });
     await passo('sem internet avisa e permite tentar', async () => {
       await gestor.route('**/rest/v1/**', (r) => r.abort());
       const marca = problemas.length;

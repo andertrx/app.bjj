@@ -1,11 +1,11 @@
 import { Check } from '@/ui/icones';
 import { View } from 'react-native';
-import Animated, { cubicBezier } from 'react-native-reanimated';
 
 import { useTema } from '@/tema/Tema';
 import { espaco, movimento, raio, TOQUE_MINIMO } from '@/tema/tokens';
 import { Texto } from './Texto';
 import { Toque } from './Toque';
+import { curva, Vista } from './animado';
 
 type Opcao<T extends string> = { valor: T; titulo: string };
 
@@ -92,11 +92,11 @@ export function Interruptor({ titulo, descricao, ligado, aoMudar }: { titulo: st
         )}
       </View>
       <View style={{ width: 52, height: 32, borderRadius: 16, padding: 3, backgroundColor: ligado ? cores.destaque : cores.bordaControle }}>
-        <Animated.View
+        <Vista
           style={[
             { width: 26, height: 26, borderRadius: 13, backgroundColor: ligado ? cores.sobreDestaque : cores.superficie },
             { transform: [{ translateX: ligado ? 20 : 0 }] },
-            !semMovimento && { transitionProperty: 'transform', transitionDuration: movimento.estado, transitionTimingFunction: cubicBezier(...movimento.curva) },
+            !semMovimento && { transitionProperty: 'transform', transitionDuration: movimento.estado, transitionTimingFunction: curva(...movimento.curva) },
           ]}
         />
       </View>

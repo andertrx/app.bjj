@@ -136,7 +136,7 @@ function Detalhe({ p }: { p: PedidoCompleto }) {
               <Item titulo={`${i.quantidade > 1 ? `${i.quantidade} x ` : ''}${i.nome}`} detalhe={mostrarModelo(i) || undefined} fim={<Texto variante="destaque">{reais(i.preco * i.quantidade)}</Texto>} ultimo={n === p.itens.length - 1 || Boolean(p.trocas[i.id])} />
               {p.trocas[i.id] && (
                 <View style={{ paddingHorizontal: espaco.md, paddingBottom: espaco.sm, flexDirection: 'row' }}>
-                  <Botao titulo="Trocar tamanho ou cor" rotulo={`Trocar ${i.nome} ${mostrarModelo(i)}`} variante="secundario" aoTocar={() => setTroca(i)} />
+                  <Botao titulo="Trocar tamanho ou cor" rotulo={`Trocar tamanho ou cor: ${i.nome} ${mostrarModelo(i)}`} variante="secundario" aoTocar={() => setTroca(i)} />
                 </View>
               )}
             </View>

@@ -107,14 +107,14 @@ const { chromium, SITE, mail, sql, problemas, abrir, conferir, botao, campo, ver
       for (const n of ['Caio', 'Bia']) {
         await botao(mae, `Inscrever ${n}`).click();
         await mae.getByRole('button', { name: /^Inscrever por R/ }).filter({ visible: true }).click();
-        await botao(mae, `Pagar a inscrição de ${n}`).waitFor();
+        await botao(mae, new RegExp(`^Pagar .* da inscrição de ${n}$`)).waitFor();
       }
       await ver(mae, 'Vagas esgotadas');
       await conferir(mae, 'evento-familia');
-      await botao(mae, 'Pagar a inscrição de Caio').click();
+      await botao(mae, /^Pagar .* da inscrição de Caio$/).click();
       await ver(mae, 'Evento: Copa da cidade');
       await botao(mae, 'Ver o evento').click();
-      await botao(mae, 'Cancelar a inscrição de Bia').click();
+      await botao(mae, 'Cancelar inscrição de Bia').click();
       await botao(mae, 'Confirmar cancelamento').click();
       await ver(mae, 'Resta 1 vaga');
       igual(sql(`select string_agg(i.situacao || '/' || c.situacao, ',' order by i.situacao) from evento_inscricoes i join cobrancas c on c.id = i.cobranca_id where i.academia_id = '${ac()}'`), 'inscrito/aberta,cancelado/cancelada');
