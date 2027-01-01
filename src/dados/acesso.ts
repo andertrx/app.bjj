@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { comCopia } from './aparelho';
 import { useSessao } from './Sessao';
+import { sairDaConta } from './sair';
 import { chamar, supabase } from './supabase';
 
 export type Papel = 'dono' | 'gestor' | 'recepcao' | 'professor' | 'aluno' | 'responsavel';
@@ -52,7 +53,7 @@ export function useAcesso() {
         return await comCopia('acesso', () => chamar<Acesso>('meu_acesso'));
       } catch (e) {
         // Login guardado no aparelho, mas a conta não existe mais.
-        if ((e as { code?: string }).code === '42501') await supabase.auth.signOut({ scope: 'local' });
+        if ((e as { code?: string }).code === '42501') await sairDaConta();
         throw e;
       }
     },

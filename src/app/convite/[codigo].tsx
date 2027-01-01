@@ -5,7 +5,8 @@ import { View } from 'react-native';
 import { listarPapeis, type Papel } from '@/dados/acesso';
 import { esquecerDestino, guardarDestino } from '@/dados/destinoPendente';
 import { useSessao } from '@/dados/Sessao';
-import { chamar, supabase } from '@/dados/supabase';
+import { sairDaConta } from '@/dados/sair';
+import { chamar } from '@/dados/supabase';
 import { useAcao } from '@/dados/useAcao';
 import { Porta } from '@/telas/Porta';
 import { TemaAcademia } from '@/tema/Tema';
@@ -73,7 +74,7 @@ function Detalhe({ codigo, conta }: { codigo: string; conta?: string }) {
                     titulo="Usar outra conta"
                     variante="discreto"
                     largo
-                    aoTocar={() => void guardarDestino(`/convite/${codigo}`).then(() => supabase.auth.signOut({ scope: 'local' }))}
+                    aoTocar={() => void guardarDestino(`/convite/${codigo}`).then(() => sairDaConta())}
                   />
                 </>
               ) : (

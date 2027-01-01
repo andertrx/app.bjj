@@ -1,8 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const CHAVE = 'destino-pendente';
-type Destino = `/convite/${string}` | `/matricula/${string}` | `/checkin/${string}`;
-/** Guarda o link aberto (convite ou matrícula) enquanto a pessoa cria a conta. */
+type Destino = `/a/${string}` | '/notificacoes' | `/convite/${string}` | `/matricula/${string}` | `/checkin/${string}`;
+/** Guarda o link aberto (convite, matrícula, e-mail da academia) enquanto a pessoa entra ou cria a conta. */
 export const guardarDestino = (destino: Destino) => AsyncStorage.setItem(CHAVE, destino);
-export const lerDestino = () => AsyncStorage.getItem(CHAVE) as Promise<Destino | null>;
+export const destinoInterno = (caminho: string): caminho is `/a/${string}` | '/notificacoes' => caminho.startsWith('/a/') || caminho === '/notificacoes';
+/** Tela de dentro vale uma vez só: se a conta não tiver acesso a ela, não fica voltando. */
+export async function lerDestino(): Promise<Destino | null> {
+  const destino = (await AsyncStorage.getItem(CHAVE)) as Destino | null;
+  if (destino && destinoInterno(destino)) await esquecerDestino();
+  return destino;
+}
 export const esquecerDestino = () => AsyncStorage.removeItem(CHAVE);

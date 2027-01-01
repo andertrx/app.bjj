@@ -1,3 +1,4 @@
+import { tipos } from './lembretes';
 import { nomeForma, reais, type Forma } from './financeiro';
 import { nomePapel, type Papel } from './acesso';
 import { nomePendencia, type TipoPendencia } from './provedor';
@@ -100,6 +101,10 @@ export function descrever(r: Registro, permissoes: Record<string, string>): stri
         .filter((k) => regras[k])
         .map((k) => regras[k])
         .join(', ')}`;
+    case 'regras_lembrete': {
+      const ligados = ((novo.ligados as string[] | undefined) ?? []).map((t) => tipos.find((x) => x.tipo === t)?.titulo.toLowerCase());
+      return `Mudou os lembretes. ${ligados.length > 0 ? `Ligados: ${ligados.join(', ')}` : 'Todos desligados'}. Envios das ${novo.das}h às ${novo.ate}h`;
+    }
     case 'regras_retencao':
       return `Mudou o aviso de alunos em risco: ${novo.dias} dias sem treinar e mensagens prontas`;
     case 'graduacoes': {

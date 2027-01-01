@@ -27,7 +27,7 @@ export default function AreaAcademia() {
         const graduacao = { href: `${base}/graduacao`, titulo: 'Graduação', icone: Award };
         const financeiro = { href: `${base}/financeiro`, titulo: 'Financeiro', icone: Wallet };
         const veFinanceiro = pode('cobrancas.ver') || pode('financeiro.ver');
-        const conta = { href: `${base}/conta`, titulo: 'Conta', icone: UserRound };
+        const conta = { href: `${base}/conta`, titulo: 'Conta', icone: UserRound, tambem: [`${base}/notificacoes`] };
         const familia = daFamilia(academia.papeis) ? [{ href: `${base}/familia`, titulo: 'Minha área', icone: HeartHandshake }] : [];
         const avisos = { href: `${base}/avisos`, titulo: 'Avisos', icone: Bell };
         const comunicados = pode('comunicados.enviar') ? [{ href: `${base}/comunicados`, titulo: 'Comunicados', icone: Megaphone }] : [];

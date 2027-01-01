@@ -6,20 +6,27 @@ import { Archivo_600SemiBold } from '@expo-google-fonts/archivo/600SemiBold';
 import { Archivo_700Bold } from '@expo-google-fonts/archivo/700Bold';
 import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, useRouter, type Href } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { SessaoProvider } from '@/dados/Sessao';
+import { renovarPush, useToqueEmNotificacao } from '@/dados/push';
+import { SessaoProvider, useSessao } from '@/dados/Sessao';
 import { semInternet } from '@/dados/erros';
 import { TemaProvider, useTema } from '@/tema/Tema';
 import { AvisoProvider } from '@/ui/Sobreposicao';
 
 function App() {
   const { cores, temaAtual, semMovimento } = useTema();
+  const router = useRouter();
+  const { usuario } = useSessao();
+  useToqueEmNotificacao(usuario !== null, useCallback((caminho: string) => router.push(caminho as Href), [router]));
+  useEffect(() => {
+    if (usuario) void renovarPush().catch(() => undefined); // tenta de novo na próxima abertura
+  }, [usuario]);
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: cores.fundo }}>
       <StatusBar style={temaAtual === 'escuro' ? 'light' : 'dark'} />

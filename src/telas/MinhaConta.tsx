@@ -5,6 +5,7 @@ import { View } from 'react-native';
 
 import { daEquipe, type Acesso } from '@/dados/acesso';
 import { salvarTexto } from '@/dados/arquivos';
+import { sairDaConta, sairDosOutros } from '@/dados/sair';
 import { chamar, supabase } from '@/dados/supabase';
 import { useAcao } from '@/dados/useAcao';
 import { useTema } from '@/tema/Tema';
@@ -13,7 +14,7 @@ import { Cartao, Item } from '@/ui/Basicos';
 import { Botao } from '@/ui/Botao';
 import { Campo } from '@/ui/Campo';
 import { Consulta } from '@/ui/Consulta';
-import { Building2, Download, KeyRound, LogOut } from '@/ui/icones';
+import { Bell, Building2, Download, KeyRound, LogOut } from '@/ui/icones';
 import { Pagina, Secao } from '@/ui/Pagina';
 import { Interruptor, Segmentado } from '@/ui/Selecao';
 import { Folha } from '@/ui/Sobreposicao';
@@ -28,7 +29,7 @@ function ExcluirConta() {
   const excluir = (ids: string[]) =>
     executar(async () => {
       await chamar('excluir_minha_conta', { p_encerrar: ids });
-      await supabase.auth.signOut({ scope: 'local' });
+      await sairDaConta();
     });
   return (
     <Consulta consulta={sozinho} linhas={1}>
@@ -48,7 +49,7 @@ function ExcluirConta() {
   );
 }
 
-export function MinhaConta({ acesso, voltarPara }: { acesso: Acesso; voltarPara?: string }) {
+export function MinhaConta({ acesso, voltarPara, notificacoes }: { acesso: Acesso; voltarPara?: string; notificacoes: string }) {
   const router = useRouter();
   const { cores, tema, reduzirMovimento, mudar } = useTema();
   const { executar, executando } = useAcao();
@@ -75,7 +76,7 @@ export function MinhaConta({ acesso, voltarPara }: { acesso: Acesso; voltarPara?
         const { error } = await supabase.auth.updateUser({ password: senha });
         if (error) throw error;
         // Quem estiver com a senha antiga em outro aparelho sai.
-        await supabase.auth.signOut({ scope: 'others' });
+        await sairDosOutros();
       },
       { sucesso: 'Senha trocada. Os outros aparelhos saíram da conta.', aoErro: setErroSenha },
     );
@@ -108,10 +109,11 @@ export function MinhaConta({ acesso, voltarPara }: { acesso: Acesso; voltarPara?
 
       <Secao titulo="Acesso">
         <Cartao semPreenchimento>
+          <Item titulo="Notificações" detalhe="O que chega por e-mail e no celular" inicio={<Bell {...icone} />} aoTocar={() => router.push(notificacoes as Href)} />
           {(acesso.academias.length > 1 || acesso.admin) && <Item titulo="Trocar de academia" inicio={<Building2 {...icone} />} aoTocar={() => router.replace('/')} />}
           {acesso.academias.length === 1 && !acesso.admin && daEquipe(acesso.academias[0].papeis) && <Item titulo="Criar outra academia" inicio={<Building2 {...icone} />} aoTocar={() => router.push('/criar-academia')} />}
           <Item titulo="Trocar senha" inicio={<KeyRound {...icone} />} aoTocar={() => setTrocarSenha(true)} />
-          <Item titulo="Sair deste aparelho" inicio={<LogOut {...icone} />} aoTocar={() => void supabase.auth.signOut({ scope: 'local' })} ultimo />
+          <Item titulo="Sair deste aparelho" inicio={<LogOut {...icone} />} aoTocar={() => void sairDaConta()} ultimo />
         </Cartao>
       </Secao>
 

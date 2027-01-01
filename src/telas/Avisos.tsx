@@ -8,14 +8,14 @@ import { useTema } from '@/tema/Tema';
 import { espaco, raio, TOQUE_MINIMO } from '@/tema/tokens';
 import { Cartao, Item } from '@/ui/Basicos';
 import { Botao } from '@/ui/Botao';
-import { Award, Bell, CalendarX, Megaphone, UserPlus, Wallet, type Icone } from '@/ui/icones';
+import { Award, Bell, CalendarX, Clock, Megaphone, UserPlus, Wallet, type Icone } from '@/ui/icones';
 import { Secao } from '@/ui/Pagina';
 import { Folha } from '@/ui/Sobreposicao';
 import { Texto } from '@/ui/Texto';
 import { Toque } from '@/ui/Toque';
 
-const icones: Record<TipoAviso, Icone> = { comunicado: Megaphone, aula: CalendarX, vaga: UserPlus, graduacao: Award, pagamento: Wallet };
-const irPara: Partial<Record<TipoAviso, string>> = { aula: 'Ver agenda', vaga: 'Ver agenda', graduacao: 'Ver a ficha', pagamento: 'Ver pagamento' };
+const icones: Record<TipoAviso, Icone> = { comunicado: Megaphone, aula: CalendarX, vaga: UserPlus, graduacao: Award, pagamento: Wallet, vencimento: Wallet, lembrete_aula: Clock };
+const irPara: Partial<Record<TipoAviso, string>> = { aula: 'Ver agenda', vaga: 'Ver agenda', graduacao: 'Ver a ficha', pagamento: 'Ver pagamento', vencimento: 'Ver pagamento', lembrete_aula: 'Ver agenda' };
 
 /** Atalho para os avisos, com a quantidade de novos. */
 export function Sino() {

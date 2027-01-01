@@ -107,6 +107,7 @@ insert into pendencias_provedor (academia_id, tipo, chave) values (t.id('B'), 'c
 insert into comunicados (academia_id, titulo, texto, publico, publicado_em) values (t.id('B'), 'Segredo B', 'Texto da B', 'turmas', now());
 insert into comunicado_publicos (academia_id, comunicado_id, turma_id) select t.id('B'), id, t.id('turmaB') from comunicados where academia_id = t.id('B');
 insert into avisos (academia_id, conta_id, tipo, chave, titulo, texto, comunicado_id) select t.id('B'), t.id('donoB'), 'comunicado', 'b', 'Segredo B', 'Texto da B', id from comunicados where academia_id = t.id('B');
+insert into mensagens (academia_id, conta_id, canal) values (t.id('B'), t.id('donoB'), 'email');
 insert into modelos_mensagem (academia_id, codigo, texto) values (t.id('B'), 'queda_aluno', 'Mensagem da B');
 insert into riscos (academia_id, aluno_id, motivo, inicio) values (t.id('B'), t.id('alunoB'), 'sem_treino', current_date);
 insert into contatos_retencao (academia_id, aluno_id, canal, resultado) values (t.id('B'), t.id('alunoB'), 'ligacao', 'outro');
@@ -121,7 +122,7 @@ select is_empty($$ select c.relname from pg_class c where c.relnamespace = 'publ
 select is_empty($$ select c.relname from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('v', 'm') $$, 'nenhuma visão contorna a proteção');
 select is_empty($$
   select tablename from pg_tables where schemaname = 'public'
-    and tablename not in ('academias', 'contas', 'administradores_plataforma', 'permissoes', 'permissoes_padrao', 'termos', 'consentimentos', 'questionarios_saude', 'modelos_graduacao')
+    and tablename not in ('academias', 'contas', 'administradores_plataforma', 'permissoes', 'permissoes_padrao', 'termos', 'consentimentos', 'questionarios_saude', 'modelos_graduacao', 'preferencias_contato', 'aparelhos_push', 'canais_envio')
     and not exists (select 1 from information_schema.columns c where c.table_schema = 'public' and c.table_name = tablename and c.column_name = 'academia_id')
 $$, 'toda tabela nova tem academia_id ou entra nesta lista de propósito');
 

@@ -217,7 +217,20 @@ Criança recebe pela conta do responsável. Adulto com conta própria recebe soz
 
 Criança: a mensagem é sempre para o responsável. O telefone só chega a quem tem "Ver contato e documentos".
 
-Na próxima etapa: `regras_lembrete`, `mensagens` (fila única com canal, situação, tentativas e chave contra envio repetido), `preferencias_contato`, `aparelhos_push`.
+| Tabela (5.3) | O que guarda | Cuidado |
+|---|---|---|
+| `regras_lembrete` | antes de vencer, depois de vencer, em aberto e aula reservada: ligado, prazo e texto | começam desligados |
+| `horarios_envio` | de que hora até que hora a academia envia | entre 6h e 22h, nunca de madrugada |
+| `preferencias_contato` | o que cada conta quer por e-mail e no celular | sem linha, vale o padrão; é da pessoa, a academia não muda |
+| `aparelhos_push` | celulares que recebem notificação | sai quando a pessoa sai da conta, troca a senha ou remove o app |
+| `mensagens` | fila e histórico: canal, situação, tentativas e erro | não guarda o texto nem o endereço; apagada depois de 90 dias |
+| `canais_envio` | quais canais a função de envio encontrou configurados | sem canal ligado, nada entra na fila |
+
+*Caminho de um envio:* o fato cria um aviso no app, uma vez só. O aviso cria no máximo um e-mail por conta e uma notificação por celular, conforme a escolha da pessoa. Antes de sair, a fila confere de novo: se a pessoa já leu, pagou, desligou aquele assunto ou saiu da academia, a mensagem é descartada.
+
+*Repetição:* o e-mail leva um código que o fornecedor reconhece, então pode tentar até 4 vezes. A notificação não tem esse recurso: se a resposta se perder, não tenta de novo.
+
+*Horário:* só aula cancelada sai fora do horário permitido. Valor em dinheiro não aparece na notificação, porque ela fica visível com a tela bloqueada. Academia de demonstração nunca envia para fora.
 
 ### Loja, conteúdo e eventos (F6)
 

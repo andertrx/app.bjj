@@ -77,9 +77,9 @@ Início completo do aluno e do responsável, push, e-mail, WhatsApp, comunicados
 |---|---|---|
 | 5.1 | comunicados com público, agendamento e alcance; avisos dentro do app (aula cancelada, vaga, graduação, pagamento); Início completo do aluno e do responsável | pronta e testada no ambiente local; falta testar em Android e iPhone |
 | 5.2 | fila de risco, mensagem pronta aberta no WhatsApp da própria pessoa, registro do contato e do resultado, contatos na ficha, aviso no Início, regra e textos ajustáveis | pronta e testada no ambiente local; falta testar o WhatsApp em Android e iPhone |
-| 5.3 | lembretes automáticos, modelos, e-mail e push, com horário permitido e preferências por canal; WhatsApp oficial só se for contratado | a fazer; precisa de serviço de e-mail e contas Apple e Google |
+| 5.3 | lembretes automáticos, modelos, e-mail e push, com horário permitido e preferências por canal; WhatsApp oficial só se for contratado | pronta e testada com serviços simulados; para enviar de verdade, faltam o serviço de e-mail e as contas Apple e Google. WhatsApp oficial não entrou |
 
-Os avisos da 5.1 aparecem só dentro do app: o celular ainda não toca. Isso é o push da 5.3. As preferências por canal entram junto com os canais.
+Como ligar o e-mail e as notificações: [supabase/README.md](../../supabase/README.md).
 
 - *Cuidado:* limite de horário para envio, respeito à preferência de cada pessoa e nenhum envio repetido.
 

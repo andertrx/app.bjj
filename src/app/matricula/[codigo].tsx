@@ -6,7 +6,7 @@ import type { Acesso } from '@/dados/acesso';
 import { esquecerDestino, guardarDestino } from '@/dados/destinoPendente';
 import { useMatricula, type PaginaMatricula } from '@/dados/matricula';
 import { useSessao } from '@/dados/Sessao';
-import { supabase } from '@/dados/supabase';
+import { sairDaConta } from '@/dados/sair';
 import { faixaDeIdade, resumoHorarios } from '@/dados/turmas';
 import { FormularioMatricula, type DadosResponsavel } from '@/telas/FormularioMatricula';
 import { Porta } from '@/telas/Porta';
@@ -96,7 +96,7 @@ function Preencher({ codigo, pagina, conta }: { codigo: string; pagina: PaginaMa
         <Texto variante="legenda" cor="textoSuave" centro>
           Você está na conta {conta.email}.
         </Texto>
-        <Botao titulo="Usar outra conta" variante="discreto" largo aoTocar={() => void guardarDestino(`/matricula/${codigo}`).then(() => supabase.auth.signOut({ scope: 'local' }))} />
+        <Botao titulo="Usar outra conta" variante="discreto" largo aoTocar={() => void guardarDestino(`/matricula/${codigo}`).then(() => sairDaConta())} />
       </View>
     </>
   );

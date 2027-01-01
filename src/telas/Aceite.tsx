@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { sairDaConta } from '@/dados/sair';
 import { chamar, supabase } from '@/dados/supabase';
 import { useAcao } from '@/dados/useAcao';
 import { espaco } from '@/tema/tokens';
@@ -56,7 +57,7 @@ export function Aceite() {
               <Interruptor titulo="Li e aceito os documentos" ligado={li} aoMudar={setLi} />
               <View style={{ gap: espaco.xs }}>
                 <Botao titulo="Continuar" largo desativado={!li} carregando={executando} aoTocar={() => void executar(() => chamar('aceitar_termos', { p_termos: lista.map((t) => t.id) }))} />
-                <Botao titulo="Sair da conta" variante="discreto" largo aoTocar={() => void supabase.auth.signOut({ scope: 'local' })} />
+                <Botao titulo="Sair da conta" variante="discreto" largo aoTocar={() => void sairDaConta()} />
               </View>
             </>
           );
