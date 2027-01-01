@@ -6,6 +6,7 @@ import { Interruptor } from '@/ui/Selecao';
 import { Folha } from '@/ui/Sobreposicao';
 import { Texto } from '@/ui/Texto';
 import { useTermos, type Termo } from './Aceite';
+import { TextoLegal } from './TextoLegal';
 
 export function useTermo(tipo: Termo['tipo']) {
   const termos = useTermos();
@@ -27,7 +28,7 @@ export function Autorizar({ termo, titulo, descricao, ligado, aoMudar, erro }: {
         <Botao titulo={`Ler: ${termo.titulo}`} variante="discreto" aoTocar={() => setAberto(true)} />
       </View>
       <Folha aberta={aberto} titulo={termo.titulo} aoFechar={() => setAberto(false)}>
-        <Texto>{termo.texto}</Texto>
+        <TextoLegal texto={termo.texto} />
       </Folha>
     </View>
   );

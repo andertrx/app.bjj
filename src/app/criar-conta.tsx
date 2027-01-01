@@ -8,6 +8,7 @@ import { SemConta } from '@/telas/Acesso';
 import { Botao } from '@/ui/Botao';
 import { Campo } from '@/ui/Campo';
 import { Pagina } from '@/ui/Pagina';
+import { LinksLegais } from '@/telas/TextoLegal';
 import { Texto } from '@/ui/Texto';
 
 export default function CriarConta() {
@@ -71,6 +72,7 @@ export default function CriarConta() {
         <Texto variante="legenda" cor="textoSuave" centro>
           É aluno ou responsável? Abra primeiro o link de matrícula da sua academia.
         </Texto>
+        <LinksLegais />
       </Pagina>
     </SemConta>
   );

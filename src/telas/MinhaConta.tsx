@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Linking, View } from 'react-native';
 
 import { daEquipe, type Acesso } from '@/dados/acesso';
 import { salvarTexto } from '@/dados/arquivos';
+import { identidade } from '@/dados/identidade';
 import { sairDaConta, sairDosOutros } from '@/dados/sair';
 import { chamar, supabase } from '@/dados/supabase';
 import { useAcao } from '@/dados/useAcao';
@@ -128,7 +129,8 @@ export function MinhaConta({ acesso, voltarPara, notificacoes }: { acesso: Acess
         <Cartao semPreenchimento>
           <Item titulo="Baixar meus dados" inicio={<Download {...icone} />} aoTocar={() => void executar(baixarDados)} />
           <Item titulo="Termos de uso" aoTocar={() => router.push('/documentos/uso' as Href)} />
-          <Item titulo="Política de privacidade" aoTocar={() => router.push('/documentos/privacidade' as Href)} ultimo />
+          <Item titulo="Política de privacidade" aoTocar={() => router.push('/documentos/privacidade' as Href)} ultimo={!identidade.email} />
+          {identidade.email && <Item titulo="Falar sobre privacidade" detalhe={identidade.email} aoTocar={() => void Linking.openURL(`mailto:${identidade.email}`)} ultimo />}
         </Cartao>
         <View style={{ marginTop: espaco.xs }}>
           <Botao titulo="Excluir minha conta" variante="secundario" largo aoTocar={() => setExcluir(true)} />

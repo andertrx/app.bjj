@@ -104,7 +104,7 @@ Loja com estoque, vídeos por faixa, eventos e competições.
 | Etapa | O que entra | Situação |
 |---|---|---|
 | 7.1 | revisão de segurança, acessibilidade e desempenho, com testes permanentes | pronta e testada no ambiente local; falta repetir no projeto de verdade e em aparelhos |
-| 7.2 | política de privacidade, termos e materiais das lojas (ícone, textos, respostas dos formulários) | a fazer; os textos precisam de advogado e o ícone depende do nome |
+| 7.2 | política de privacidade, termos e [materiais das lojas](../../lojas/README.md): ícone, abertura, textos, capturas, respostas dos formulários e página de exclusão de conta | pronta como rascunho; faltam nome, dados da empresa, e-mail de privacidade e revisão do advogado |
 | 7.3 | publicação na web, Google Play e App Store | a fazer; depende do Supabase ligado e das contas Apple, Google e Expo |
 
 O que a 7.1 deixou valendo:

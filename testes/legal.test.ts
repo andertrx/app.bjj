@@ -1,0 +1,21 @@
+import { documento, NOMES, pendencias, publicada, gerar, TIPOS } from '../scripts/legal';
+
+test('o que está no banco é o que está em legal/', () => {
+  const p = publicada();
+  expect(gerar(p.versao)).toBe(p.sql);
+});
+
+test('rascunho avisa que é rascunho e nenhum campo some em silêncio', () => {
+  for (const t of TIPOS) {
+    const d = documento(t, 'rascunho-9');
+    expect(d.texto).toMatch(/^Versão de rascunho/);
+    expect(d.texto).not.toMatch(/\{\{|undefined|null/);
+    expect(documento(t, '2027-03').texto).not.toMatch(/^Versão de rascunho/);
+  }
+});
+
+test('enquanto faltar nome, empresa ou revisão, o lançamento fica barrado', () => {
+  const faltam = pendencias();
+  for (const nome of Object.values(NOMES)) expect(faltam.join()).toContain(nome);
+  expect(faltam.join()).toContain('advogado');
+});

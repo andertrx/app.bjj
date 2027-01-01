@@ -7,10 +7,63 @@
     "scheme": "appbjj",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#121416",
-    "ios": { "supportsTablet": true },
-    "android": { "predictiveBackGestureEnabled": false },
-    "web": { "output": "single", "lang": "pt-BR", "themeColor": "#121416", "backgroundColor": "#121416" },
-    "plugins": ["expo-router", ["expo-notifications", { "defaultChannel": "avisos" }], ["expo-splash-screen", { "backgroundColor": "#121416" }], ["expo-image-picker", { "photosPermission": "Para escolher a logo da academia ou a foto do aluno.", "cameraPermission": false, "microphonePermission": false }], ["expo-camera", { "cameraPermission": "Para ler o QR da aula e fazer o check-in.", "microphonePermission": false, "recordAudioAndroid": false }]],
-    "experiments": { "typedRoutes": true, "reactCompiler": true }
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icone-android.png",
+        "monochromeImage": "./assets/icone-android-mono.png",
+        "backgroundColor": "#f2f3f1"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "single",
+      "lang": "pt-BR",
+      "themeColor": "#121416",
+      "backgroundColor": "#121416",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-notifications",
+        {
+          "defaultChannel": "avisos",
+          "icon": "./assets/notificacao.png",
+          "color": "#22b196"
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#121416",
+          "image": "./assets/abertura.png",
+          "imageWidth": 180
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Para escolher a logo da academia ou a foto do aluno.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Para ler o QR da aula e fazer o check-in.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "icon": "./assets/icone.png"
   }
 }

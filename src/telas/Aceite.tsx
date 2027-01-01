@@ -12,15 +12,15 @@ import { Consulta } from '@/ui/Consulta';
 import { Pagina } from '@/ui/Pagina';
 import { Interruptor } from '@/ui/Selecao';
 import { Folha } from '@/ui/Sobreposicao';
-import { Texto } from '@/ui/Texto';
+import { TextoLegal } from './TextoLegal';
 
-export type Termo = { id: string; tipo: 'uso' | 'privacidade' | 'matricula' | 'saude'; titulo: string; texto: string; versao: string };
+export type Termo = { id: string; tipo: 'uso' | 'privacidade' | 'matricula' | 'saude'; titulo: string; texto: string; versao: string; publicado_em: string };
 
 export function useTermos() {
   return useQuery({
     queryKey: ['termos'],
     queryFn: async () => {
-      const { data, error } = await supabase.from('termos').select('id, tipo, titulo, texto, versao').eq('vigente', true).order('tipo');
+      const { data, error } = await supabase.from('termos').select('id, tipo, titulo, texto, versao, publicado_em').eq('vigente', true).order('tipo');
       if (error) throw error;
       return data as Termo[];
     },
@@ -64,7 +64,7 @@ export function Aceite() {
         }}
       </Consulta>
       <Folha aberta={visivel} titulo={aberto?.titulo ?? ''} aoFechar={() => setVisivel(false)}>
-        <Texto>{aberto?.texto}</Texto>
+        {aberto && <TextoLegal texto={aberto.texto} />}
       </Folha>
     </Pagina>
   );

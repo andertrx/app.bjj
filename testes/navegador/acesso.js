@@ -16,6 +16,19 @@ const { chromium, fs, SITE, mail, problemas, sql, codigo, abrir, conferir, botao
       await ver(dono, 'Informe um e-mail válido.');
       await conferir(dono, 'entrar');
     });
+    await passo('documentos e exclusão abertos a quem não entrou, como as lojas pedem', async () => {
+      for (const [rota, titulo] of [['documentos/uso', 'Termos de uso'], ['documentos/privacidade', 'Política de privacidade'], ['excluir-conta', 'Excluir conta e dados']]) {
+        await dono.goto(`${SITE}/${rota}`);
+        await dono.getByRole('heading', { level: 1, name: titulo }).waitFor();
+        if ((await dono.getByRole('heading', { level: 2 }).count()) < 3) problemas.push(`${rota} sem títulos`);
+        await conferir(dono, rota.replace('/', '-'));
+      }
+      await botao(dono, 'Entrar para excluir').click();
+      await botao(dono, 'Privacidade').click();
+      await ver(dono, 'Política de privacidade');
+      await botao(dono, 'Voltar').click();
+      await botao(dono, 'Entrar').waitFor();
+    });
     await passo('criar conta e aceitar termos', async () => {
       await botao(dono, 'Criar conta').click();
       await conferir(dono, 'criar-conta');

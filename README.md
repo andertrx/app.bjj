@@ -57,6 +57,16 @@ Percorre o sistema no navegador como dono, gestor, administrador, professor, rec
 npm run test:navegador
 ```
 
+## Documentos legais e lojas
+
+Os textos ficam em `legal/` e os dados da empresa em `src/dados/identidade.json`. Não edite as migrações de termos: depois de mudar um texto, gere outra versão. Quem já usa o sistema lê e aceita de novo o que mudou.
+
+```bash
+npm run legal -- 2027-03
+```
+
+Sem a versão, o comando lista o que falta para lançar. Ícones: `npm run icones`. Capturas das lojas: `npm run capturas`. O passo a passo está em [lojas/README.md](lojas/README.md).
+
 ## Organização
 
 | Pasta | Conteúdo |
@@ -69,6 +79,10 @@ npm run test:navegador
 | `supabase` | tabelas, regras de acesso, funções e testes do banco |
 | `src/galeria` | galeria do design system, com dados de demonstração |
 | `testes` | testes automáticos |
+| `legal` | política de privacidade, termos e autorizações |
+| `lojas` | textos, imagens e respostas para a Apple e o Google |
+| `assets` | ícones e tela de abertura |
+| `scripts` | geradores dos documentos e das imagens |
 
 ## Pagamentos pelo Asaas
 

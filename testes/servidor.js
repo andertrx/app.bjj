@@ -6,7 +6,7 @@ const API = 'http://127.0.0.1:54321';
 const DB = 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
 const sql = (q) => execFileSync('psql', [DB, '-qAt', '-v', 'ON_ERROR_STOP=1', '-c', q], { encoding: 'utf8' }).trim();
 const publica = execFileSync('sh', ['-c', "grep EXPO_PUBLIC_SUPABASE_KEY .env.local | cut -d= -f2"], { encoding: 'utf8' }).trim();
-const marca = Date.now().toString(36);
+const marca = `s${Date.now().toString(36)}`;
 const json = async (r) => ({ status: r.status, ...(await r.json().catch(() => ({}))) });
 const post = (url, corpo, cabecalhos = {}) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', ...cabecalhos }, body: JSON.stringify(corpo) });
 const sim = async (acao, corpo = {}) => (await post(`http://127.0.0.1:${porta}/teste/${acao}`, corpo)).json();

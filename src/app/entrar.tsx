@@ -11,6 +11,7 @@ import { espaco } from '@/tema/tokens';
 import { Botao } from '@/ui/Botao';
 import { Campo } from '@/ui/Campo';
 import { Pagina } from '@/ui/Pagina';
+import { LinksLegais } from '@/telas/TextoLegal';
 
 type Etapa = 'senha' | 'codigo' | 'confirmar';
 
@@ -83,6 +84,7 @@ export default function Entrar() {
           <Botao titulo="Esqueci minha senha" variante="discreto" largo aoTocar={() => router.push('/recuperar')} />
           <Botao titulo="Criar conta" variante="discreto" largo aoTocar={() => router.push('/criar-conta')} />
         </View>
+        <LinksLegais />
       </Pagina>
     </SemConta>
   );

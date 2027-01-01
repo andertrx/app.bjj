@@ -79,7 +79,7 @@ select convidar_pessoa(((ver_aluno(t.id('alunoB')) #>> '{responsaveis,0,id}')::u
 insert into t.v (n, txt) values ('linkB', link_matricula(t.id('B')) ->> 'codigo');
 select t.entrar(t.id('admin'));
 insert into t.v (n, id) values ('pedidoB', enviar_matricula((select txt from t.v where n = 'linkB'), jsonb_build_object('proprio', true, 'aluno', '{"nome":"Ada Min","nascimento":"1990-01-01","telefone":"13999990000"}'::jsonb,
-  'unidade_id', ver_matricula((select txt from t.v where n = 'linkB')) #>> '{unidades,0,id}', 'termo_matricula', (select id from termos where tipo = 'matricula'))));
+  'unidade_id', ver_matricula((select txt from t.v where n = 'linkB')) #>> '{unidades,0,id}', 'termo_matricula', (select id from termos where tipo = 'matricula' and vigente))));
 select t.sair();
 insert into aluno_saude (academia_id, aluno_id, questionario_id, respostas, alerta, valido_ate) select t.id('B'), t.id('alunoB'), id, '{f,f,f,f,f,f,t}', 'Asma', current_date + 9 from questionarios_saude;
 insert into saude_acessos (academia_id, aluno_id, conta_id, o_que) values (t.id('B'), t.id('alunoB'), t.id('donoB'), 'questionario');
@@ -122,7 +122,7 @@ insert into modelos_mensagem (academia_id, codigo, texto) values (t.id('B'), 'qu
 insert into riscos (academia_id, aluno_id, motivo, inicio) values (t.id('B'), t.id('alunoB'), 'sem_treino', current_date);
 insert into contatos_retencao (academia_id, aluno_id, canal, resultado) values (t.id('B'), t.id('alunoB'), 'ligacao', 'outro');
 insert into aula_planos (aula_id, academia_id, plano) values (t.aula('turmaB'), t.id('B'), 'segredo');
-insert into aluno_consentimentos (academia_id, aluno_id, termo_id, por) select t.id('B'), t.id('alunoB'), id, 'Rui' from termos where tipo = 'saude';
+insert into aluno_consentimentos (academia_id, aluno_id, termo_id, por) select t.id('B'), t.id('alunoB'), id, 'Rui' from termos where tipo = 'saude' and vigente;
 insert into aluno_documentos (id, academia_id, aluno_id, tipo, nome, arquivo) values (t.novo('docB'), t.id('B'), t.id('alunoB'), 'atestado', 'Atestado', t.id('B') || '/' || t.id('alunoB') || '/doc-00000001.pdf');
 insert into storage.objects (bucket_id, name, owner_id) values ('alunos', t.id('B') || '/' || t.id('alunoB') || '/doc-00000001.pdf', t.id('donoB'));
 
@@ -627,7 +627,7 @@ begin
       when 'p_resultado' then 'competicao_resultados' when 'p_trilha' then 'trilhas' when 'p_turma' then 'turmas' when 'p_unidade' then 'unidades' when 'p_variacao' then 'produto_variacoes' when 'p_video' then 'videos'
       when 'p_vinculo' then 'vinculos' when 'p_termo' then 'termos' end;
     if tab is null then raise exception 'ensine o teste a preencher %', nome; end if;
-    if tab = 'termos' then return (select quote_literal(id) from public.termos limit 1); end if;
+    if tab = 'termos' then return (select quote_literal(id) from public.termos where vigente limit 1); end if;
     -- Sempre o aluno de outra família, nunca o de quem está atacando.
     execute format('select id::text from public.%I where academia_id = $1 %s order by id limit 1', tab, case when tab in ('alunos', 'pessoas') then 'and id in (select id from public.pessoas where conta_id is null)' end) into x using alheia;
     if x is null then raise exception 'falta um registro em % para testar', tab; end if;
