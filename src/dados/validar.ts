@@ -83,6 +83,22 @@ export const diaDaSemana = (iso: string) => new Date(`${iso}T00:00:00Z`).getUTCD
 /** A semana começa na segunda. */
 export const inicioDaSemana = (iso: string) => somarDias(iso, -((diaDaSemana(iso) + 6) % 7));
 
+/** O mês em semanas de segunda a domingo. Nulo: dia de outro mês. */
+export function semanasDoMes(iso: string): (string | null)[][] {
+  const mes = iso.slice(0, 7);
+  const semanas: (string | null)[][] = [];
+  for (let d = inicioDaSemana(`${mes}-01`); semanas.length === 0 || d.slice(0, 7) === mes; d = somarDias(d, 7)) semanas.push(Array.from({ length: 7 }, (_, i) => somarDias(d, i)).map((x) => (x.startsWith(mes) ? x : null)));
+  return semanas;
+}
+export function somarMeses(iso: string, n: number): string {
+  const d = new Date(Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1 + n, 1));
+  return d.toISOString().slice(0, 10);
+}
+export const nomeDoMes = (iso: string) => {
+  const m = new Date(`${iso.slice(0, 7)}-01T00:00:00Z`).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  return m[0].toUpperCase() + m.slice(1);
+};
+
 export const mostrarData = (iso: string) => iso.slice(0, 10).split('-').reverse().join('/');
 export const hojeIso = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 

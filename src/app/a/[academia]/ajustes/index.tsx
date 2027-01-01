@@ -4,13 +4,14 @@ import { useAcademia } from '@/dados/Academia';
 import type { Permissao } from '@/dados/acesso';
 import { useFormato, useTema } from '@/tema/Tema';
 import { Cartao, Item } from '@/ui/Basicos';
-import { ClipboardList, HeartHandshake, History, MapPin, Palette, PartyPopper, ShieldCheck, UserRound, Users, type Icone } from '@/ui/icones';
+import { CalendarCheck, ClipboardList, HeartHandshake, History, MapPin, Palette, PartyPopper, ShieldCheck, UserRound, Users, type Icone } from '@/ui/icones';
 import { Pagina } from '@/ui/Pagina';
 
 const opcoes: { rota: string; titulo: string; detalhe: string; icone: Icone; permissao?: Permissao }[] = [
   { rota: 'identidade', titulo: 'Identidade', detalhe: 'Nome, logo, cor e CNPJ', icone: Palette, permissao: 'academia.editar' },
   { rota: 'unidades', titulo: 'Unidades', detalhe: 'Endereços da academia', icone: MapPin },
   { rota: 'feriados', titulo: 'Feriados e folgas', detalhe: 'Dias sem aula', icone: PartyPopper, permissao: 'turmas.gerenciar' },
+  { rota: 'presenca', titulo: 'Presença', detalhe: 'Check-in, atraso e confirmação', icone: CalendarCheck, permissao: 'academia.editar' },
   { rota: 'permissoes', titulo: 'Permissões', detalhe: 'O que cada função pode fazer', icone: ShieldCheck, permissao: 'permissoes.gerenciar' },
   { rota: 'historico', titulo: 'Histórico de alterações', detalhe: 'Quem mudou o quê, e quando', icone: History, permissao: 'auditoria.ver' },
 ];

@@ -16,7 +16,7 @@ import { Avatar, Cartao, Item, Progresso } from '@/ui/Basicos';
 import { Botao } from '@/ui/Botao';
 import { Campo } from '@/ui/Campo';
 import { Consulta } from '@/ui/Consulta';
-import { UserPlus } from '@/ui/icones';
+import { ClipboardList, QrCodeIcone, UserPlus } from '@/ui/icones';
 import { Pagina, Secao } from '@/ui/Pagina';
 import { Confirmacao, Folha, useAviso } from '@/ui/Sobreposicao';
 import { Texto } from '@/ui/Texto';
@@ -24,7 +24,7 @@ import { Texto } from '@/ui/Texto';
 function Detalhe({ aula }: { aula: AulaCompleta }) {
   const router = useRouter();
   const avisar = useAviso();
-  const { academia, ehEquipe } = useAcademia();
+  const { academia, ehEquipe, pode } = useAcademia();
   const { executar, executando } = useAcao();
   const [folha, setFolha] = useState<'incluir' | 'cancelar' | 'professor'>('incluir');
   const [visivel, setVisivel] = useState(false);
@@ -86,6 +86,19 @@ function Detalhe({ aula }: { aula: AulaCompleta }) {
           {ocupacao(aula)}
         </Texto>
       </Cartao>
+
+      {aula.pode_chamar && (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.xs }}>
+          <Botao titulo={aula.chamada_encerrada ? 'Ver chamada' : aula.presentes > 0 ? 'Continuar chamada' : 'Iniciar chamada'} icone={ClipboardList} aoTocar={() => router.push(`/a/${academia.id}/chamada/${aula.id}` as Href)} />
+          {aberta && !aula.chamada_encerrada && pode('presenca.chamada') && <Botao titulo="QR da aula" icone={QrCodeIcone} variante="secundario" aoTocar={() => router.push(`/a/${academia.id}/chamada/${aula.id}/qr` as Href)} />}
+        </View>
+      )}
+      {(aula.presentes > 0 || aula.pendentes > 0) && ehEquipe && (
+        <Texto cor="textoSuave">
+          {aula.presentes} {aula.presentes === 1 ? 'presente' : 'presentes'}
+          {aula.pendentes > 0 ? `, ${aula.pendentes} esperando confirmação` : ''}.
+        </Texto>
+      )}
 
       {aula.familia.length > 0 && (
         <Secao titulo="Sua família nesta aula">

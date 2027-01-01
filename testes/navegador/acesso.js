@@ -182,7 +182,9 @@ const { chromium, fs, SITE, mail, problemas, sql, codigo, abrir, conferir, botao
       await gestor.route('**/rest/v1/**', (r) => r.abort());
       const marca = problemas.length;
       await gestor.goto(base);
-      await ver(gestor, 'Sem internet');
+      // O início abre com o que estava salvo, e a parte que não estava oferece tentar de novo.
+      await ver(gestor, /^Sem internet/);
+      await botao(gestor, 'Tentar de novo').waitFor();
       await gestor.unroute('**/rest/v1/**');
       await botao(gestor, 'Tentar de novo').click();
       await ver(gestor, /Sua função/);

@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
+import { comCopia } from './aparelho';
 import type { EstadoAula } from './familia';
 import type { Horario } from './horarios';
 import { chamar } from './supabase';
@@ -45,6 +46,11 @@ export type Aula = {
   professores: string[];
   minha: boolean;
   terminou: boolean;
+  presentes: number;
+  pendentes: number;
+  chamada_encerrada: boolean;
+  /** Esta pessoa pode fazer ou corrigir a chamada agora. */
+  pode_chamar: boolean;
 };
 export type AlunoAula = { id: string; nome: string; nascimento: string | null; tipo: 'fixo' | 'reserva' | 'espera' };
 export type AulaCompleta = Aula & {
@@ -68,7 +74,7 @@ export const useTurmasDoAluno = (aluno: string) =>
     queryFn: () => chamar<{ id: string; nome: string; unidade: string; situacao: 'inscrito' | 'espera'; desde: string; horarios: Horario[] }[]>('turmas_do_aluno', { p_aluno: aluno }),
   });
 export const useAgenda = (academia: string, de: string, dias: number) =>
-  useQuery({ queryKey: ['agenda', academia, de, dias], placeholderData: keepPreviousData, queryFn: () => chamar<{ hoje: string; aulas: Aula[] }>('ver_agenda', { p_academia: academia, p_de: de, p_dias: dias }) });
+  useQuery({ queryKey: ['agenda', academia, de, dias], placeholderData: keepPreviousData, queryFn: () => comCopia(dias === 1 ? `agenda:${academia}:${de}` : null, () => chamar<{ hoje: string; aulas: Aula[] }>('ver_agenda', { p_academia: academia, p_de: de, p_dias: dias })) });
 export const useAula = (id: string) => useQuery({ queryKey: ['aula', id], queryFn: () => chamar<AulaCompleta>('ver_aula', { p_aula: id }) });
 export const useProfessores = (academia: string, ligado = true) =>
   useQuery({ queryKey: ['professores', academia], enabled: ligado, queryFn: () => chamar<{ id: string; nome: string }[]>('listar_professores', { p_academia: academia }) });

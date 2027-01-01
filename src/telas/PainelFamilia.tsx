@@ -18,6 +18,7 @@ import { UserPlus, Users } from '@/ui/icones';
 import { Secao } from '@/ui/Pagina';
 import { Texto } from '@/ui/Texto';
 import { AulasFamilia } from './AulasFamilia';
+import { CheckinHoje } from './CheckinHoje';
 import { FotoAluno } from './FotoAluno';
 import { Pedidos } from './Pedidos';
 
@@ -75,6 +76,7 @@ export function PainelFamilia() {
       <Consulta consulta={familia} linhas={2}>
         {(pessoas) => (
           <>
+            {pessoas.length > 0 && <CheckinHoje />}
             {pessoas
               .filter((p) => p.cuida && p.saude !== 'respondida' && p.situacao === 'ativo')
               .map((p) => (

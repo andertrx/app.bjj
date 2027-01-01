@@ -10,7 +10,7 @@
     "ios": { "supportsTablet": true },
     "android": { "predictiveBackGestureEnabled": false },
     "web": { "output": "single", "lang": "pt-BR", "themeColor": "#121416", "backgroundColor": "#121416" },
-    "plugins": ["expo-router", ["expo-splash-screen", { "backgroundColor": "#121416" }], ["expo-image-picker", { "photosPermission": "Para escolher a logo da academia ou a foto do aluno.", "cameraPermission": false, "microphonePermission": false }]],
+    "plugins": ["expo-router", ["expo-splash-screen", { "backgroundColor": "#121416" }], ["expo-image-picker", { "photosPermission": "Para escolher a logo da academia ou a foto do aluno.", "cameraPermission": false, "microphonePermission": false }], ["expo-camera", { "cameraPermission": "Para ler o QR da aula e fazer o check-in.", "microphonePermission": false, "recordAudioAndroid": false }]],
     "experiments": { "typedRoutes": true, "reactCompiler": true }
   }
 }

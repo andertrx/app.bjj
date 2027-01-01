@@ -6,10 +6,11 @@ import { espaco, raio, type Cores } from '@/tema/tokens';
 import { Texto } from './Texto';
 import { Toque } from './Toque';
 
-export type SituacaoCheckin = 'disponivel' | 'enviando' | 'pendente' | 'confirmado' | 'bloqueado';
+export type SituacaoCheckin = 'disponivel' | 'qr' | 'enviando' | 'pendente' | 'confirmado' | 'bloqueado';
 
 const aparencia: Record<SituacaoCheckin, { titulo: string; fundo: keyof Cores; texto: keyof Cores; icone?: typeof Check }> = {
   disponivel: { titulo: 'Fazer check-in', fundo: 'destaque', texto: 'sobreDestaque', icone: ScanLine },
+  qr: { titulo: 'Ler o QR da aula', fundo: 'destaque', texto: 'sobreDestaque', icone: ScanLine },
   enviando: { titulo: 'Enviando…', fundo: 'destaque', texto: 'sobreDestaque' },
   pendente: { titulo: 'Aguardando o professor', fundo: 'alertaFundo', texto: 'alerta', icone: Clock },
   confirmado: { titulo: 'Presença confirmada', fundo: 'sucessoFundo', texto: 'sucesso', icone: Check },
@@ -20,7 +21,7 @@ const aparencia: Record<SituacaoCheckin, { titulo: string; fundo: keyof Cores; t
 export function BotaoCheckin({ situacao, detalhe, aoTocar }: { situacao: SituacaoCheckin; detalhe: string; aoTocar: () => void }) {
   const { cores } = useTema();
   const { titulo, fundo, texto, icone: Icone } = aparencia[situacao];
-  const ativo = situacao === 'disponivel';
+  const ativo = situacao === 'disponivel' || situacao === 'qr';
   return (
     <Toque
       vibrar

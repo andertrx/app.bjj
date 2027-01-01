@@ -24,8 +24,10 @@ const camposPessoa: Record<string, string> = {
   emergencia_telefone: 'telefone de emergência',
   unidade_id: 'unidade',
   inicio: 'início',
+  limite_semana: 'limite de treinos por semana',
 };
 const acaoSituacao: Record<string, string> = { ativo: 'Reativou', trancado: 'Trancou', inativo: 'Inativou' };
+const regras: Record<string, string> = { abre_min: 'abertura do check-in', atraso_min: 'tolerância de atraso', atraso_bloqueia: 'check-in depois do atraso', exige_qr: 'QR obrigatório', confirmacao: 'confirmação da presença' };
 const papel = (v: unknown) => nomePapel[v as Papel] ?? String(v);
 
 /** Transforma o registro técnico em uma frase. `permissoes` traz os títulos do catálogo. */
@@ -86,6 +88,16 @@ export function descrever(r: Registro, permissoes: Record<string, string>): stri
       const aula = `a aula de ${alvo} em ${String(novo.data).split('-').reverse().join('/')}, ${novo.hora}`;
       return novo.professor ? `Mudou o professor d${aula}` : `${novo.cancelada ? 'Cancelou' : 'Reabriu'} ${aula}`;
     }
+    case 'chamadas': {
+      const aula = `a chamada de ${alvo} em ${String(novo.data).split('-').reverse().join('/')}, ${novo.hora}`;
+      if (novo.encerrada === undefined) return `Corrigiu ${aula}, depois do dia. Presenças alteradas: ${novo.mudancas}`;
+      return novo.encerrada ? `Encerrou ${aula}. Presentes: ${novo.presentes}` : `Reabriu ${aula}`;
+    }
+    case 'regras_presenca':
+      return `Mudou as regras de presença: ${Object.keys(novo)
+        .filter((k) => regras[k])
+        .map((k) => regras[k])
+        .join(', ')}`;
     case 'feriados':
       return `${r.acao === 'delete' ? 'Retirou' : 'Marcou'} o feriado ${alvo}`;
     case 'matriculas':

@@ -111,6 +111,16 @@ erDiagram
 - A chamada feita sem internet leva um identificador gerado no aparelho, para não duplicar ao sincronizar.
 - O QR da aula é um código assinado de curta duração. Uma foto enviada a um colega deixa de valer em instantes.
 
+Como ficou na etapa 3.1:
+
+- `regras_presenca` (uma linha por academia): quando o check-in abre, tolerância de atraso, se o atraso bloqueia, se o QR é obrigatório e quem confirma (professor, QR ou ninguém).
+- `chaves_checkin`: chave que assina o QR. Só o servidor lê. O código muda a cada 30 segundos e vale cerca de dois minutos; quem o abre recebe um passe de 5 a 10 minutos, que serve só para aquela conta e aquela aula.
+- `aulas` guarda quem encerrou a chamada e quando. Ao encerrar, check-in não confirmado fica recusado.
+- `alunos.limite_semana`: limite de treinos de segunda a domingo. Até a fase 4 é definido na ficha; depois, vem do plano. A equipe pode passar do limite pela chamada.
+- Chamada sem internet: cada marca leva a hora em que foi feita, e o envio repetido não duplica, porque só existe uma presença por aula e aluno. Entre dois aparelhos vale a marca mais nova. Chamada feita no dia pode chegar até 3 dias depois.
+- No aparelho ficam guardadas a última lista e as marcas por enviar. Saúde e nascimento não são guardados. As cópias somem ao sair da conta; as marcas por enviar esperam a mesma conta voltar.
+- Aula com presença confirmada não pode ser cancelada.
+
 ### Graduação (F3)
 
 | Tabela | Guarda | Observações |

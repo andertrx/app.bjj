@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { useAcademia } from '@/dados/Academia';
 import { useAlunos, type AlunoLista } from '@/dados/alunos';
+import { mensagemDoErro } from '@/dados/erros';
 import { faixaDeIdade } from '@/dados/turmas';
 import { idade } from '@/dados/validar';
 import { espaco } from '@/tema/tokens';
@@ -35,7 +36,12 @@ export function EscolherAluno({ fora, idades, aoEscolher }: Props) {
     <>
       <Campo tipo="busca" rotulo="Nome do aluno" valor={busca} aoMudar={setBusca} autoFocus />
       <Cartao semPreenchimento>
-        {!lista && <CarregandoLista linhas={3} />}
+        {!lista && !consulta.error && <CarregandoLista linhas={3} />}
+        {!lista && consulta.error && (
+          <View style={{ padding: espaco.md }}>
+            <Texto cor="textoSuave">{mensagemDoErro(consulta.error)}</Texto>
+          </View>
+        )}
         {lista?.length === 0 && (
           <View style={{ padding: espaco.md }}>
             <Texto cor="textoSuave">{busca ? 'Nenhum aluno ativo com esse nome.' : 'Não há outros alunos ativos para incluir.'}</Texto>

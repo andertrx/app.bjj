@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 
+import { comCopia } from './aparelho';
 import { useSessao } from './Sessao';
 import { chamar, supabase } from './supabase';
 
 export type Papel = 'dono' | 'gestor' | 'recepcao' | 'professor' | 'aluno' | 'responsavel';
-export type Permissao = 'academia.editar' | 'unidades.gerenciar' | 'equipe.gerenciar' | 'permissoes.gerenciar' | 'auditoria.ver' | 'alunos.ver' | 'alunos.contato' | 'alunos.editar' | 'alunos.situacao' | 'turmas.gerenciar' | 'aulas.gerenciar' | 'reservas.gerenciar' | 'saude.alerta' | 'saude.ver';
+export type Permissao = 'academia.editar' | 'unidades.gerenciar' | 'equipe.gerenciar' | 'permissoes.gerenciar' | 'auditoria.ver' | 'alunos.ver' | 'alunos.contato' | 'alunos.editar' | 'alunos.situacao' | 'turmas.gerenciar' | 'aulas.gerenciar' | 'reservas.gerenciar' | 'presenca.chamada' | 'presenca.corrigir' | 'saude.alerta' | 'saude.ver';
 export type Situacao = 'ativa' | 'suspensa' | 'encerrada';
 
 export const nomePapel: Record<Papel, string> = {
@@ -48,7 +49,7 @@ export function useAcesso() {
     enabled: Boolean(usuario),
     queryFn: async () => {
       try {
-        return await chamar<Acesso>('meu_acesso');
+        return await comCopia('acesso', () => chamar<Acesso>('meu_acesso'));
       } catch (e) {
         // Login guardado no aparelho, mas a conta não existe mais.
         if ((e as { code?: string }).code === '42501') await supabase.auth.signOut({ scope: 'local' });

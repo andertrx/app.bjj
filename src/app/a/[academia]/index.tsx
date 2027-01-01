@@ -6,8 +6,12 @@ import { listarPapeis, useAcesso } from '@/dados/acesso';
 import { useAlunos } from '@/dados/alunos';
 import { useEquipe, useUnidades } from '@/dados/consultas';
 import { usePendencias } from '@/dados/matricula';
+import { usePresencasDoDia } from '@/dados/presenca';
 import { useAgenda, useTurmas } from '@/dados/turmas';
 import { hojeIso } from '@/dados/validar';
+import { AulaDaVez } from '@/telas/AulaDaVez';
+import { CheckinHoje } from '@/telas/CheckinHoje';
+import { AvisoChamadas } from '@/telas/EnvioChamadas';
 import { LinhaAula } from '@/telas/LinhaAula';
 import { PainelFamilia } from '@/telas/PainelFamilia';
 import { useTema } from '@/tema/Tema';
@@ -88,7 +92,7 @@ export default function Inicio() {
 
 function InicioAcademia() {
   const { cores } = useTema();
-  const { academia, pode, ehProfessor } = useAcademia();
+  const { academia, pode, ehProfessor, ehFamilia } = useAcademia();
   const { data: acesso } = useAcesso();
   const unidades = useUnidades(academia.id);
   const equipe = useEquipe(academia.id, pode('equipe.gerenciar'));
@@ -96,6 +100,10 @@ function InicioAcademia() {
   const turmas = useTurmas(academia.id);
   const agenda = useAgenda(academia.id, hojeIso(), 1);
   const router = useRouter();
+  const doDia = usePresencasDoDia(academia.id, hojeIso(), pode('presenca.chamada'));
+  const contar = (s: string) => doDia.data?.reduce((n, a) => n + a.alunos.filter((x) => x.situacao === s).length, 0);
+  const presentes = contar('confirmada');
+  const esperando = contar('pendente') ?? 0;
   const contagem = alunos.data?.pages[0].contagem;
   const base = `/a/${academia.id}`;
 
@@ -112,6 +120,9 @@ function InicioAcademia() {
 
   return (
     <Pagina titulo={`Olá, ${acesso?.conta.nome.split(' ')[0] ?? ''}`} texto={`${academia.nome}. Sua função: ${listarPapeis(academia.papeis)}.`}>
+      <AvisoChamadas />
+      {ehFamilia && <CheckinHoje />}
+      {ehProfessor && agenda.data && <AulaDaVez aulas={agenda.data.aulas} />}
       <Pendencias />
       <PrimeirosPassos passos={passos} />
       <Secao titulo={ehProfessor ? 'Suas aulas de hoje' : 'Aulas de hoje'}>
@@ -130,10 +141,11 @@ function InicioAcademia() {
           </Consulta>
         </Cartao>
       </Secao>
-      {contagem && (
+      {(contagem || presentes !== undefined) && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.sm }}>
-          <Indicador titulo="Alunos ativos" valor={`${contagem.ativo}`} aoTocar={() => router.push(`${base}/alunos` as Href)} />
-          <Indicador titulo="Trancados" valor={`${contagem.trancado}`} aoTocar={() => router.push(`${base}/alunos?situacao=trancado` as Href)} />
+          {presentes !== undefined && <Indicador titulo="Presenças hoje" valor={`${presentes}`} detalhe={esperando > 0 ? `${esperando} esperando confirmação` : undefined} tom="alerta" aoTocar={() => router.push(`${base}/presencas` as Href)} />}
+          {contagem && <Indicador titulo="Alunos ativos" valor={`${contagem.ativo}`} aoTocar={() => router.push(`${base}/alunos` as Href)} />}
+          {contagem && <Indicador titulo="Trancados" valor={`${contagem.trancado}`} aoTocar={() => router.push(`${base}/alunos?situacao=trancado` as Href)} />}
         </View>
       )}
       <Secao titulo="Unidades">

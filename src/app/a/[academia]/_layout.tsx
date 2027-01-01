@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { AcademiaProvider } from '@/dados/Academia';
 import { daEquipe, daFamilia, type Permissao } from '@/dados/acesso';
+import { EnvioChamadas } from '@/telas/EnvioChamadas';
 import { Porta } from '@/telas/Porta';
 import { TemaAcademia, useFormato } from '@/tema/Tema';
 import { espaco } from '@/tema/tokens';
@@ -28,12 +29,12 @@ export default function AreaAcademia() {
         const matriculas = pode('alunos.editar') ? [{ href: `${base}/matriculas`, titulo: 'Matrículas', icone: ClipboardList }] : [];
         const daCasa: ItemMenu[] = [
           { href: base, titulo: 'Início', icone: House, exato: true, tambem: [`${base}/familia`] },
-          { href: `${base}/agenda`, titulo: 'Agenda', icone: CalendarDays },
+          { href: `${base}/agenda`, titulo: 'Agenda', icone: CalendarDays, tambem: [`${base}/ler-qr`] },
           conta,
         ];
         const itens: ItemMenu[] = !daEquipe(academia.papeis) ? daCasa : [
           { href: base, titulo: 'Início', icone: House, exato: true },
-          { href: `${base}/agenda`, titulo: 'Agenda', icone: CalendarDays },
+          { href: `${base}/agenda`, titulo: 'Agenda', icone: CalendarDays, tambem: [`${base}/chamada`, `${base}/presencas`] },
           ...(pode('alunos.ver') || academia.papeis.includes('professor') ? [{ href: `${base}/alunos`, titulo: 'Alunos', icone: GraduationCap, tambem: celular ? [`${base}/matriculas`] : undefined }] : []),
           // No celular cabem poucas abas: o resto fica em Mais.
           ...(celular
@@ -53,6 +54,7 @@ export default function AreaAcademia() {
                     </Texto>
                   </View>
                 }>
+                <EnvioChamadas />
                 <Stack screenOptions={{ headerShown: false, animation: 'none' }} />
               </Navegacao>
             </TemaAcademia>

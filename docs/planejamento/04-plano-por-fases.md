@@ -47,6 +47,11 @@ A saúde ficou para a 2.3 porque esse dado exige autorização do aluno ou do re
 
 Check-in por QR e botão, chamada (também sem internet), regras de atraso e limite, graduação, aptos, certificado, jornada e calendário. Modelos iniciais de jiu-jitsu adulto e infantil, marcados "a conferir com a sua federação".
 
+| Etapa | O que entra | Situação |
+|---|---|---|
+| 3.1 | check-in por botão e QR, chamada com e sem internet, regras de presença, limite por semana, calendário, presenças do dia | pronta e testada no ambiente local; falta testar em Android e iPhone |
+| 3.2 | graduação: faixas e exigências, aptos, registro, certificado, jornada; plano e resumo da aula | a seguir |
+
 - *Pronto quando:* check-in em até 2 toques, chamada em até 3, e a presença confirmada aproxima o aluno da próxima faixa.
 - *Observação:* o limite por plano entra aqui como regra e passa a valer com os planos da fase 4.
 

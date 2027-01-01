@@ -13,6 +13,7 @@ import { adulto } from './demonstracao';
 const META = 30;
 const detalhes: Record<SituacaoCheckin, string> = {
   disponivel: 'Fundamentos, às 19h, com Tiago',
+  qr: 'Kids, às 18:00.',
   enviando: 'Fundamentos, às 19h',
   pendente: 'Você pode guardar o celular',
   confirmado: 'Fundamentos, às 19h. Bom treino!',

@@ -53,4 +53,7 @@ export { default as Phone } from 'lucide-react-native/icons/phone';
 export { default as ClipboardList } from 'lucide-react-native/icons/clipboard-list';
 export { default as FileText } from 'lucide-react-native/icons/file-text';
 export { default as FileUp } from 'lucide-react-native/icons/file-up';
+export { default as QrCodeIcone } from 'lucide-react-native/icons/qr-code';
+export { default as Undo2 } from 'lucide-react-native/icons/undo-2';
+export { default as CalendarCheck } from 'lucide-react-native/icons/calendar-check';
 export { default as HeartHandshake } from 'lucide-react-native/icons/heart-handshake';

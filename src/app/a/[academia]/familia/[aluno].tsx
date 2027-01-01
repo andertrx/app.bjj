@@ -13,6 +13,7 @@ import { ConvidarPessoa } from '@/telas/ConvidarPessoa';
 import { Consentimentos, Documentos } from '@/telas/Documentos';
 import { BotoesFoto, FotoAluno } from '@/telas/FotoAluno';
 import { Linha } from '@/telas/Linha';
+import { Presencas } from '@/telas/Presencas';
 import { Saude } from '@/telas/Saude';
 import { espaco } from '@/tema/tokens';
 import { Cartao, Item, Selo } from '@/ui/Basicos';
@@ -92,6 +93,8 @@ function Ficha({ f }: { f: MinhaFicha }) {
         </View>
         {f.cuida && <BotoesFoto aluno={f.id} foto={f.foto} />}
       </Cartao>
+
+      <Presencas aluno={f.id} />
 
       <Secao titulo="Turmas">
         <Cartao semPreenchimento>

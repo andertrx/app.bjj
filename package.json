@@ -8,6 +8,7 @@
     "@supabase/supabase-js": "^2.121.0",
     "@tanstack/react-query": "^5.109.0",
     "expo": "~58.1.5",
+    "expo-camera": "~58.0.15",
     "expo-constants": "~58.0.16",
     "expo-document-picker": "~58.0.5",
     "expo-font": "~58.0.12",
@@ -51,7 +52,7 @@
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "test:banco": "supabase test db && bash supabase/tests/ultima-vaga.sh",
-    "test:navegador": "node testes/navegador/acesso.js && node testes/navegador/alunos.js && node testes/navegador/agenda.js && node testes/navegador/matricula.js"
+    "test:navegador": "node testes/navegador/acesso.js && node testes/navegador/alunos.js && node testes/navegador/agenda.js && node testes/navegador/matricula.js && node testes/navegador/presenca.js"
   },
   "private": true,
   "jest": {

@@ -16,7 +16,8 @@ export const daFamilia = (aula: string, minhas: MinhaAula[] = []) =>
 
 export function seloDaAula(a: Aula) {
   if (a.situacao === 'cancelada') return <Selo titulo="Cancelada" tom="perigo" />;
-  if (a.terminou) return <Selo titulo="Encerrada" />;
+  if (a.pode_chamar && a.terminou && !a.chamada_encerrada) return <Selo titulo="Chamada aberta" tom="alerta" />;
+  if (a.terminou || a.chamada_encerrada) return <Selo titulo="Encerrada" />;
   if (a.ocupadas >= a.vagas) return <Selo titulo="Lotada" tom="alerta" />;
   return undefined;
 }
@@ -27,7 +28,7 @@ export function LinhaAula({ aula, ultimo, comUnidade, minhas }: { aula: Aula; mi
   return (
     <Item
       titulo={aula.turma}
-      detalhe={`${daFamilia(aula.id, minhas) ? `${daFamilia(aula.id, minhas)}. ` : ''}${nomes(aula.professores)}${aula.substituta ? ' (substituto)' : ''}. ${aula.situacao === 'cancelada' ? (aula.motivo ?? 'Aula cancelada') : ocupacao(aula)}${comUnidade ? `. ${aula.unidade}` : ''}`}
+      detalhe={`${daFamilia(aula.id, minhas) ? `${daFamilia(aula.id, minhas)}. ` : ''}${nomes(aula.professores)}${aula.substituta ? ' (substituto)' : ''}. ${aula.situacao === 'cancelada' ? (aula.motivo ?? 'Aula cancelada') : (aula.presentes > 0 ? `${aula.presentes} ${aula.presentes === 1 ? 'presente' : 'presentes'}` : ocupacao(aula))}${comUnidade ? `. ${aula.unidade}` : ''}`}
       inicio={
         <View style={{ width: 52 }}>
           <Texto variante="destaque">{aula.hora}</Texto>
