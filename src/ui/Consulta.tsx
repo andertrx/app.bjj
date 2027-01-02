@@ -6,7 +6,7 @@ import { CarregandoLista, Erro, Mensagem, SemInternet } from './Estados';
 import { WifiOff } from './icones';
 
 /** Cuida de carregando, erro e sem internet. A tela só descreve o que fazer com os dados. */
-export function Consulta<T>({ consulta, children, linhas }: { consulta: UseQueryResult<T>; children: (dados: T) => ReactNode; linhas?: number }) {
+export function Consulta<T>({ consulta, children, linhas, espera }: { consulta: UseQueryResult<T>; children: (dados: T) => ReactNode; linhas?: number; /** O que mostrar enquanto carrega, quando a tela não é uma lista. */ espera?: ReactNode }) {
   const { data, error, refetch, dataUpdatedAt, fetchStatus } = consulta;
   const fora = fetchStatus === 'paused' || (error !== null && semInternet(error));
   if (data !== undefined)
@@ -18,5 +18,5 @@ export function Consulta<T>({ consulta, children, linhas }: { consulta: UseQuery
     );
   if (fora) return <Mensagem icone={WifiOff} titulo="Sem internet" texto="Confira a conexão do aparelho." acao={{ titulo: 'Tentar de novo', aoTocar: () => void refetch() }} />;
   if (error) return <Erro tentarDeNovo={() => void refetch()} />;
-  return <CarregandoLista linhas={linhas} />;
+  return espera ?? <CarregandoLista linhas={linhas} />;
 }

@@ -9,6 +9,7 @@ import { Pedidos } from '@/telas/Pedidos';
 import { Porta } from '@/telas/Porta';
 import { TemaAcademia, useTema } from '@/tema/Tema';
 import { espaco } from '@/tema/tokens';
+import { Abertura } from '@/ui/Abertura';
 import { Cartao, Item, Selo } from '@/ui/Basicos';
 import { Botao, BotaoIcone } from '@/ui/Botao';
 import { Building2, GraduationCap, Mail, ShieldCheck, UserRound, type Icone as TipoIcone } from '@/ui/icones';
@@ -22,7 +23,7 @@ function Destino({ acesso }: { acesso: Acesso }) {
   const destino = useQuery({ queryKey: ['destino-pendente'], queryFn: lerDestino, gcTime: 0, staleTime: 0 });
   const { academias, admin, conta, pedidos } = acesso;
 
-  if (destino.isPending) return null;
+  if (destino.isPending) return <Abertura />;
   if (destino.data) return <Redirect href={destino.data} />;
   if (academias.length === 1 && !admin && academias[0].situacao === 'ativa') return <Redirect href={`/a/${academias[0].id}`} />;
 

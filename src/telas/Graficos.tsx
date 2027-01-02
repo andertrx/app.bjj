@@ -3,12 +3,12 @@ import { View, type ViewStyle } from 'react-native';
 
 import { useAcademia } from '@/dados/Academia';
 import { useFluxo } from '@/dados/caixa';
-import { porMes, porSemana, semanaAtual, semanasDoFluxo, useEvolucao, vazio } from '@/dados/evolucao';
+import { porMes, porSemana, semanaAtual, semanasDoFluxo, useEvolucao, vazio, type Evolucao as Evolucoes } from '@/dados/evolucao';
 import { reais } from '@/dados/financeiro';
 import { espaco } from '@/tema/tokens';
 import { Cartao } from '@/ui/Basicos';
 import { Consulta } from '@/ui/Consulta';
-import { Colunas, curto, type Ponto, type Serie } from '@/ui/Grafico';
+import { Colunas, EsperaColunas, curto, type Ponto, type Serie } from '@/ui/Grafico';
 import { Texto } from '@/ui/Texto';
 
 /** Centavos no banco, reais no eixo. */
@@ -31,6 +31,12 @@ export function CartaoGrafico({ titulo, texto, children, style }: { titulo: stri
   );
 }
 
+export const EsperaGrafico = ({ titulo, texto, series }: { titulo: string; texto: string; series?: number }) => (
+  <CartaoGrafico titulo={titulo} texto={texto}>
+    <EsperaColunas series={series} />
+  </CartaoGrafico>
+);
+
 function OuVazio({ pontos, texto, children }: { pontos: Ponto[]; texto: string; children: ReactNode }) {
   return vazio(pontos) ? <Texto cor="textoSuave">{texto}</Texto> : children;
 }
@@ -42,7 +48,7 @@ export function GraficoDoMes({ mes, style }: { mes: string; style?: ViewStyle })
   if (!pode('financeiro.ver')) return null;
   return (
     <CartaoGrafico titulo="Entradas e saídas" texto="Por semana do mês" style={style}>
-      <Consulta consulta={consulta} linhas={3}>
+      <Consulta consulta={consulta} espera={<EsperaColunas series={2} />}>
         {({ semanas }) => {
           const pontos = semanasDoFluxo(semanas);
           return (
@@ -60,8 +66,24 @@ export function GraficoDoMes({ mes, style }: { mes: string; style?: ViewStyle })
 export function Evolucao({ so }: { so?: 'dinheiro' }) {
   const { academia, pode } = useAcademia();
   const ve = pode('alunos.ver') || pode('financeiro.ver');
-  const { data } = useEvolucao(academia.id, ve);
-  if (!data) return null;
+  const consulta = useEvolucao(academia.id, ve);
+  if (!ve) return null;
+  return (
+    <Consulta
+      consulta={consulta}
+      espera={
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.md }}>
+          {!so && pode('alunos.ver') && <EsperaGrafico titulo="Presenças" texto="Confirmadas, nas últimas 8 semanas" />}
+          {!so && pode('alunos.ver') && <EsperaGrafico titulo="Alunos" texto="Quem entrou e quem saiu, em 6 meses" series={2} />}
+          {pode('financeiro.ver') && <EsperaGrafico titulo="Dinheiro" texto="Entradas e saídas, em 6 meses" series={2} />}
+        </View>
+      }>
+      {(data) => <GraficosDaEvolucao data={data} so={so} />}
+    </Consulta>
+  );
+}
+
+function GraficosDaEvolucao({ data, so }: { data: Evolucoes; so?: 'dinheiro' }) {
   const dinheiro = data.dinheiro && porMes(data.dinheiro, (m) => [m.entrou, m.saiu]);
   const alunos = data.alunos && porMes(data.alunos, (m) => [m.entraram, m.sairam]);
   const presencas = data.presencas && porSemana(data.presencas);

@@ -8,10 +8,10 @@ import { nomeForma, reais, useCobrancas, useResumo, type GrupoCobranca } from '@
 import { mensagemDoErro } from '@/dados/erros';
 import { hojeIso } from '@/dados/validar';
 import { EscolherMes } from '@/telas/EscolherMes';
-import { CartaoGrafico, Evolucao, GraficoDoMes } from '@/telas/Graficos';
+import { CartaoGrafico, EsperaGrafico, Evolucao, GraficoDoMes } from '@/telas/Graficos';
 import { LinhaCobranca } from '@/telas/LinhaCobranca';
 import { Pendencias } from '@/telas/Pendencias';
-import { useTema } from '@/tema/Tema';
+import { useFormato, useTema } from '@/tema/Tema';
 import { espaco } from '@/tema/tokens';
 import { Cartao, Indicador, Item } from '@/ui/Basicos';
 import { Botao } from '@/ui/Botao';
@@ -19,6 +19,7 @@ import { Campo } from '@/ui/Campo';
 import { Consulta } from '@/ui/Consulta';
 import { CarregandoLista, Mensagem, SemPermissao } from '@/ui/Estados';
 import { BanknoteArrowDown, ChartColumn, CircleAlert, Clock, MessageCircle, TrendingUp, Wallet, type Icone } from '@/ui/icones';
+import { EsperaNumeros } from '@/ui/EsperaNumeros';
 import { BarrasDeitadas } from '@/ui/Grafico';
 import { Pagina, Secao } from '@/ui/Pagina';
 import { Filtro } from '@/ui/Selecao';
@@ -60,18 +61,31 @@ function Resumo({ aoFiltrar }: { aoFiltrar: (g: GrupoCobranca) => void }) {
   const atual = `${hojeIso().slice(0, 7)}-01`;
   const [mes, setMes] = useState(atual);
   const consulta = useResumo(academia.id, mes);
+  const celular = useFormato() === 'celular';
   return (
     <>
       <EscolherMes mes={mes} aoMudar={setMes} />
-      <Consulta consulta={consulta} linhas={2}>
+      <Consulta
+        consulta={consulta}
+        espera={
+          <>
+            <EsperaNumeros cartoes="ddddd" espacoEntre={espaco.sm} altura={celular ? 144 : 158} />
+            <View style={{ flexDirection: 'row' }}>
+              <EsperaGrafico titulo="Entradas e saídas" texto="Por semana do mês" series={2} />
+            </View>
+            <View style={{ flexDirection: 'row' }}>
+              <EsperaGrafico titulo="Dinheiro" texto="Entradas e saídas, em 6 meses" series={2} />
+            </View>
+          </>
+        }>
         {(r) => (
           <>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.sm }}>
-              <Indicador principal icone={Wallet} titulo="Recebido no mês" valor={reais(r.recebido)} detalhe={r.devolvido > 0 ? `Já sem ${reais(r.devolvido)} devolvidos` : undefined} aoTocar={() => aoFiltrar('pagas')} />
-              <Indicador icone={Clock} titulo="A vencer no mês" valor={reais(r.a_receber)} detalhe={`${reais(r.previsto)} cobrados com vencimento no mês`} aoTocar={() => aoFiltrar('abertas')} />
-              <Indicador icone={CircleAlert} titulo="Atrasado, no total" valor={reais(r.atrasado)} detalhe={r.devedores > 0 ? (r.devedores === 1 ? '1 pessoa' : `${r.devedores} pessoas`) : undefined} tom="perigo" aoTocar={() => aoFiltrar('atrasadas')} />
-              <Indicador icone={BanknoteArrowDown} titulo="Despesas pagas" valor={reais(r.despesas)} detalhe={r.despesas_vencidas > 0 ? `${r.despesas_vencidas === 1 ? '1 vencida' : `${r.despesas_vencidas} vencidas`}` : `${reais(r.despesas_abertas)} a pagar no mês`} tom={r.despesas_vencidas > 0 ? 'perigo' : undefined} aoTocar={() => router.push(`/a/${academia.id}/financeiro/despesas` as Href)} />
-              <Indicador icone={TrendingUp} titulo="Resultado do mês" valor={reais(r.recebido - r.despesas - r.tarifas)} detalhe={r.tarifas > 0 ? `Já sem ${reais(r.tarifas)} de tarifas do Asaas` : undefined} aoTocar={() => router.push(`/a/${academia.id}/financeiro/relatorio` as Href)} />
+              <Indicador contar principal icone={Wallet} titulo="Recebido no mês" valor={reais(r.recebido)} detalhe={r.devolvido > 0 ? `Já sem ${reais(r.devolvido)} devolvidos` : undefined} aoTocar={() => aoFiltrar('pagas')} />
+              <Indicador contar icone={Clock} titulo="A vencer no mês" valor={reais(r.a_receber)} detalhe={`${reais(r.previsto)} cobrados com vencimento no mês`} aoTocar={() => aoFiltrar('abertas')} />
+              <Indicador contar icone={CircleAlert} titulo="Atrasado, no total" valor={reais(r.atrasado)} detalhe={r.devedores > 0 ? (r.devedores === 1 ? '1 pessoa' : `${r.devedores} pessoas`) : undefined} tom="perigo" aoTocar={() => aoFiltrar('atrasadas')} />
+              <Indicador contar icone={BanknoteArrowDown} titulo="Despesas pagas" valor={reais(r.despesas)} detalhe={r.despesas_vencidas > 0 ? `${r.despesas_vencidas === 1 ? '1 vencida' : `${r.despesas_vencidas} vencidas`}` : `${reais(r.despesas_abertas)} a pagar no mês`} tom={r.despesas_vencidas > 0 ? 'perigo' : undefined} aoTocar={() => router.push(`/a/${academia.id}/financeiro/despesas` as Href)} />
+              <Indicador contar icone={TrendingUp} titulo="Resultado do mês" valor={reais(r.recebido - r.despesas - r.tarifas)} detalhe={r.tarifas > 0 ? `Já sem ${reais(r.tarifas)} de tarifas do Asaas` : undefined} aoTocar={() => router.push(`/a/${academia.id}/financeiro/relatorio` as Href)} />
             </View>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.md }}>
               <GraficoDoMes mes={mes} style={{ flexGrow: 2 }} />

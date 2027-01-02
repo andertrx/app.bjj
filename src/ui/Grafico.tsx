@@ -3,8 +3,12 @@ import { Platform, View, type LayoutChangeEvent } from 'react-native';
 
 import { useTema } from '@/tema/Tema';
 import { espaco, raio, type Cores } from '@/tema/tokens';
+import { ENCHER, SUBIR } from './crescer';
+import { Bloco } from './Estados';
+import { useEstreia } from './estreia';
 import { Riscado } from './Riscado';
 import { Texto } from './Texto';
+import { Vista } from './animado';
 
 export type Serie = { nome: string; cor: 'destaque' | 'solido' };
 /** `valores` segue a ordem das séries. `previstos` é o que ainda vai acontecer: aparece riscado. */
@@ -50,19 +54,19 @@ function Legenda({ series, temPrevisto }: { series: Serie[]; temPrevisto: boolea
   );
 }
 
-function Barra({ valor, previsto, topo, cor, apagada }: { valor: number; previsto: number; topo: number; cor: keyof Cores; apagada: boolean }) {
+function Barra({ valor, previsto, topo, cor, apagada, entrada }: { valor: number; previsto: number; topo: number; cor: keyof Cores; apagada: boolean; /** Atraso da subida, em ms. Nulo: já pronta. */ entrada: number | null }) {
   const { cores } = useTema();
   const alto = (v: number) => (v <= 0 ? 0 : Math.max(4, (v / topo) * ALTURA));
   const cantos = { borderTopLeftRadius: 6, borderTopRightRadius: 6, borderBottomLeftRadius: 3, borderBottomRightRadius: 3 } as const;
   return (
-    <View style={{ flex: 1, maxWidth: 28, gap: 2, opacity: apagada ? 0.45 : 1 }}>
+    <Vista style={[{ flex: 1, maxWidth: 28, gap: 2, opacity: apagada ? 0.45 : 1 }, entrada !== null && { ...SUBIR, animationDelay: entrada }]}>
       {previsto > 0 && (
         <View style={{ ...cantos, height: alto(previsto), overflow: 'hidden', borderWidth: 1, borderColor: cores[cor] }}>
           <Riscado cor={cores[cor]} />
         </View>
       )}
       {valor > 0 && <View style={{ ...cantos, height: alto(valor), backgroundColor: cores[cor] }} />}
-    </View>
+    </Vista>
   );
 }
 
@@ -77,6 +81,7 @@ export function Colunas({ rotulo, series, pontos, formatar, atual = pontos.lengt
   const i = Math.min(escolhido ?? Math.max(0, atual), pontos.length - 1);
   const p = pontos[i];
   const topo = topoDoEixo(Math.max(...pontos.flatMap((x) => x.valores.map((v, s) => v + (x.previstos?.[s] ?? 0)))));
+  const estreia = useEstreia(`colunas:${rotulo}`);
   const temPrevisto = pontos.some((x) => x.previstos?.some((v) => v > 0));
   const dizer = (x: Ponto) => `${x.nome}: ${series.map((s, n) => `${s.nome.toLowerCase()} ${formatar(x.valores[n])}${x.previstos?.[n] ? `, ainda vence ${formatar(x.previstos[n])}` : ''}`).join('; ')}`;
   const apontar = (x: number) => {
@@ -123,7 +128,7 @@ export function Colunas({ rotulo, series, pontos, formatar, atual = pontos.lengt
                 {pontos.map((x, n) => (
                   <View key={x.nome} style={{ flex: 1, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: 3, paddingHorizontal: pontos.length > 6 ? 3 : 6 }}>
                     {series.map((s, k) => (
-                      <Barra key={s.nome} valor={x.valores[k]} previsto={x.previstos?.[k] ?? 0} topo={topo} cor={s.cor} apagada={n !== i} />
+                      <Barra key={s.nome} valor={x.valores[k]} previsto={x.previstos?.[k] ?? 0} topo={topo} cor={s.cor} apagada={n !== i} entrada={estreia ? n * 30 : null} />
                     ))}
                   </View>
                 ))}
@@ -148,9 +153,36 @@ export function Colunas({ rotulo, series, pontos, formatar, atual = pontos.lengt
   );
 }
 
+const FANTASMAS = [0.45, 0.7, 0.55, 0.85, 0.6, 0.75];
+/** O lugar das colunas enquanto os dados chegam, com a mesma altura: a tela não pula quando elas aparecem. */
+export function EsperaColunas({ series = 1 }: { series?: number }) {
+  return (
+    <View aria-hidden style={{ gap: espaco.md }}>
+      <View style={{ height: 70, gap: 12 }}>
+        <Bloco largura={92} altura={14} />
+        <Bloco largura={124} altura={20} />
+        <Bloco largura={64} altura={11} />
+      </View>
+      <View style={{ height: ALTURA + 32, paddingLeft: EIXO, paddingBottom: 24, flexDirection: 'row', alignItems: 'flex-end' }}>
+        {FANTASMAS.map((f) => (
+          <View key={f} style={{ flex: 1, alignItems: 'center', paddingHorizontal: 6 }}>
+            <Bloco largura={22} altura={f * ALTURA} />
+          </View>
+        ))}
+      </View>
+      {series > 1 && (
+        <View style={{ height: 18, justifyContent: 'center' }}>
+          <Bloco largura={120} altura={11} />
+        </View>
+      )}
+    </View>
+  );
+}
+
 /** Da maior para a menor, com o valor escrito ao lado. `semParte`: quando as linhas não somam o total, a porcentagem enganaria. */
 export function BarrasDeitadas({ linhas, formatar, semParte }: { semParte?: boolean; linhas: { nome: string; valor: number }[]; formatar: (n: number) => string }) {
   const { cores } = useTema();
+  const estreia = useEstreia(`barras:${linhas.map((l) => l.nome).join()}`);
   const total = linhas.reduce((n, l) => n + l.valor, 0);
   // Com porcentagem, a barra cheia é o total; sem ela, é a maior linha.
   const cheia = Math.max(semParte ? Math.max(...linhas.map((l) => l.valor)) : total, 1);
@@ -166,7 +198,7 @@ export function BarrasDeitadas({ linhas, formatar, semParte }: { semParte?: bool
             </Texto>
           </View>
           <View aria-hidden style={{ height: 8, borderRadius: raio.cheio, backgroundColor: cores.elevado }}>
-            <View style={{ width: `${Math.max(1.5, (l.valor / cheia) * 100)}%`, height: 8, borderRadius: raio.cheio, backgroundColor: cores.destaque }} />
+            <Vista style={[{ width: `${Math.max(1.5, (l.valor / cheia) * 100)}%`, height: 8, borderRadius: raio.cheio, backgroundColor: cores.destaque }, estreia && ENCHER]} />
           </View>
         </View>
       ))}

@@ -11,7 +11,7 @@ import { nomeFaixa, pendencia, situacaoPreco, usePrecos, type Precos } from '@/d
 import { chamar } from '@/dados/supabase';
 import { useAcao } from '@/dados/useAcao';
 import { formatarCnpj, mascaraTelefone, mostrarData } from '@/dados/validar';
-import { CartaoGrafico } from '@/telas/Graficos';
+import { CartaoGrafico, EsperaGrafico } from '@/telas/Graficos';
 import { Numero } from '@/telas/Numero';
 import { Porta } from '@/telas/Porta';
 import { CobrancaPendente, faixaAtual, PrecoDaAcademia, TabelaPrecos } from '@/telas/PrecoCentral';
@@ -22,6 +22,7 @@ import { Botao } from '@/ui/Botao';
 import { Campo } from '@/ui/Campo';
 import { Consulta } from '@/ui/Consulta';
 import { Mensagem } from '@/ui/Estados';
+import { EsperaNumeros } from '@/ui/EsperaNumeros';
 import { BarrasDeitadas, Colunas } from '@/ui/Grafico';
 import { Building2, CalendarClock, CircleAlert, GraduationCap, Mail, MessageCircle, Smartphone, Users, Wallet } from '@/ui/icones';
 import { Pagina, Secao } from '@/ui/Pagina';
@@ -49,25 +50,37 @@ function Linhas({ itens }: { itens: [string, string][] }) {
 }
 
 function GraficosCentral({ clientes }: { clientes: Cliente[] }) {
-  const meses = useEvolucaoCentral().data;
+  const consulta = useEvolucaoCentral();
   const maiores = clientes.filter((c) => c.situacao === 'ativa' && !c.demonstracao && c.alunos > 0).sort((a, b) => b.alunos - a.alunos).slice(0, 6);
-  if (!meses) return null;
-  const crescimento = porMes(meses, (m) => [m.clientes]);
-  const alunos = porMes(meses, (m) => [m.alunos]);
-  return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.md }}>
-      <CartaoGrafico titulo="Crescimento" texto="Academias ativas no fim de cada mês">
-        {vazio(crescimento) ? <Texto cor="textoSuave">Ainda não há clientes.</Texto> : <Colunas rotulo="Academias clientes por mês" series={[{ nome: 'Academias', cor: 'destaque' }]} pontos={crescimento} formatar={(n) => `${n}`} />}
-      </CartaoGrafico>
-      <CartaoGrafico titulo="Novos alunos" texto="Cadastrados por todas as academias">
-        {vazio(alunos) ? <Texto cor="textoSuave">Nenhum aluno cadastrado nos últimos meses.</Texto> : <Colunas rotulo="Alunos cadastrados por mês" series={[{ nome: 'Alunos', cor: 'destaque' }]} pontos={alunos} formatar={(n) => `${n}`} />}
-      </CartaoGrafico>
-      {maiores.length > 0 && (
-        <CartaoGrafico titulo="Maiores academias" texto="Por alunos ativos">
-          <BarrasDeitadas semParte linhas={maiores.map((c) => ({ nome: c.nome, valor: c.alunos }))} formatar={(n) => `${n}`} />
-        </CartaoGrafico>
-      )}
+  const grade = { flexDirection: 'row', flexWrap: 'wrap', gap: espaco.md } as const;
+  const espera = (
+    <View style={grade}>
+      <EsperaGrafico titulo="Crescimento" texto="Academias ativas no fim de cada mês" />
+      <EsperaGrafico titulo="Novos alunos" texto="Cadastrados por todas as academias" />
     </View>
+  );
+  return (
+    <Consulta consulta={consulta} espera={espera}>
+      {(meses) => {
+        const crescimento = porMes(meses, (m) => [m.clientes]);
+        const alunos = porMes(meses, (m) => [m.alunos]);
+        return (
+          <View style={grade}>
+            <CartaoGrafico titulo="Crescimento" texto="Academias ativas no fim de cada mês">
+              {vazio(crescimento) ? <Texto cor="textoSuave">Ainda não há clientes.</Texto> : <Colunas rotulo="Academias clientes por mês" series={[{ nome: 'Academias', cor: 'destaque' }]} pontos={crescimento} formatar={(n) => `${n}`} />}
+            </CartaoGrafico>
+            <CartaoGrafico titulo="Novos alunos" texto="Cadastrados por todas as academias">
+              {vazio(alunos) ? <Texto cor="textoSuave">Nenhum aluno cadastrado nos últimos meses.</Texto> : <Colunas rotulo="Alunos cadastrados por mês" series={[{ nome: 'Alunos', cor: 'destaque' }]} pontos={alunos} formatar={(n) => `${n}`} />}
+            </CartaoGrafico>
+            {maiores.length > 0 && (
+              <CartaoGrafico titulo="Maiores academias" texto="Por alunos ativos">
+                <BarrasDeitadas semParte linhas={maiores.map((c) => ({ nome: c.nome, valor: c.alunos }))} formatar={(n) => `${n}`} />
+              </CartaoGrafico>
+            )}
+          </View>
+        );
+      }}
+    </Consulta>
   );
 }
 
@@ -77,9 +90,9 @@ function Receita({ p, abrir }: { p: Precos; abrir: (id: string) => void }) {
   return (
     <>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.md }}>
-        <Numero principal icone={Wallet} titulo="A receber por mês" valor={reais(p.por_mes)} detalhe={plural(p.pagando, 'academia pagante', 'academias pagantes')} />
-        <Numero icone={CalendarClock} titulo="No período grátis" valor={p.em_teste} detalhe={`Mais ${reais(p.depois_do_teste)} por mês se todas ficarem`} />
-        <Numero icone={CircleAlert} titulo="Cobranças para ajustar" valor={resolver} detalhe={resolver === 0 ? 'Tudo certo' : 'Veja a lista abaixo'} />
+        <Numero contar principal icone={Wallet} titulo="A receber por mês" valor={reais(p.por_mes)} detalhe={plural(p.pagando, 'academia pagante', 'academias pagantes')} />
+        <Numero contar icone={CalendarClock} titulo="No período grátis" valor={p.em_teste} detalhe={`Mais ${reais(p.depois_do_teste)} por mês se todas ficarem`} />
+        <Numero contar icone={CircleAlert} titulo="Cobranças para ajustar" valor={resolver} detalhe={resolver === 0 ? 'Tudo certo' : 'Veja a lista abaixo'} />
       </View>
       {avisos.length > 0 && (
         <Cartao semPreenchimento>
@@ -128,18 +141,18 @@ function Central() {
   return (
     <Pagina titulo="Central" texto="Seus clientes e quanto eles usam o sistema. Nomes, saúde e pagamentos dos alunos ficam só com cada academia." voltarPara="/">
       <Secao titulo="Receita do sistema" texto="O que as academias pagam a você. A cobrança é criada no seu Asaas, fora daqui: esta tela não sabe quem já pagou.">
-        <Consulta consulta={precos} linhas={2}>
+        <Consulta consulta={precos} espera={<EsperaNumeros cartoes="dnn" minimo={150} altura={148} />}>
           {(p) => <Receita p={p} abrir={abrir} />}
         </Consulta>
       </Secao>
       <Secao titulo="Uso do sistema" texto="Só academias ativas. As de demonstração ficam de fora.">
-        <Consulta consulta={resumo} linhas={2}>
+        <Consulta consulta={resumo} espera={<EsperaNumeros cartoes="nnnn" minimo={150} altura={148} />}>
           {(r) => (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.md }}>
-              <Numero icone={Building2} titulo="Academias clientes" valor={r.academias} detalhe={plural(r.novas, 'nova em 30 dias', 'novas em 30 dias')} />
-              <Numero icone={Users} titulo="Pessoas com acesso" valor={r.pessoas} detalhe={`${plural(r.ativas, 'entrou', 'entraram')} nos últimos 30 dias`} />
-              <Numero icone={Smartphone} titulo="Entraram hoje" valor={r.hoje} detalhe="Pessoas de todas as academias" />
-              <Numero icone={GraduationCap} titulo="Alunos ativos" valor={r.alunos} detalhe="Somando todas as academias" />
+              <Numero contar icone={Building2} titulo="Academias clientes" valor={r.academias} detalhe={plural(r.novas, 'nova em 30 dias', 'novas em 30 dias')} />
+              <Numero contar icone={Users} titulo="Pessoas com acesso" valor={r.pessoas} detalhe={`${plural(r.ativas, 'entrou', 'entraram')} nos últimos 30 dias`} />
+              <Numero contar icone={Smartphone} titulo="Entraram hoje" valor={r.hoje} detalhe="Pessoas de todas as academias" />
+              <Numero contar icone={GraduationCap} titulo="Alunos ativos" valor={r.alunos} detalhe="Somando todas as academias" />
             </View>
           )}
         </Consulta>

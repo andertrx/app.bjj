@@ -8,8 +8,8 @@ import { useSessao } from '@/dados/Sessao';
 import { configurado } from '@/dados/supabase';
 import { useTema } from '@/tema/Tema';
 import { espaco } from '@/tema/tokens';
+import { Abertura } from '@/ui/Abertura';
 import { Consulta } from '@/ui/Consulta';
-import { CarregandoLista } from '@/ui/Estados';
 import { Aceite } from './Aceite';
 import { NaoConectado } from './NaoConectado';
 
@@ -28,9 +28,9 @@ export function Porta({ children }: { children: (acesso: Acesso) => ReactNode })
   const moldura = (c: ReactNode) => <View style={{ flex: 1, justifyContent: 'center', padding: espaco.md, backgroundColor: cores.fundo }}>{c}</View>;
 
   if (!configurado) return <NaoConectado />;
-  if (carregando) return moldura(<CarregandoLista />);
+  if (carregando) return moldura(<Abertura />);
   if (!usuario) return <Redirect href="/entrar" />;
-  if (!acesso.data) return moldura(<Consulta consulta={acesso}>{() => null}</Consulta>);
+  if (!acesso.data) return moldura(<Consulta consulta={acesso} espera={<Abertura />}>{() => null}</Consulta>);
   if (!acesso.data.termos_em_dia) return <Aceite />;
   return children(acesso.data);
 }

@@ -13,11 +13,24 @@ import { espaco } from '@/tema/tokens';
 import { Cartao, Item, Selo } from '@/ui/Basicos';
 import { Botao } from '@/ui/Botao';
 import { Consulta } from '@/ui/Consulta';
-import { Mensagem, SemPermissao } from '@/ui/Estados';
+import { EsperaNumeros } from '@/ui/EsperaNumeros';
+import { CarregandoLista, Mensagem, SemPermissao } from '@/ui/Estados';
 import { CalendarClock, CircleAlert, CircleCheck, Clock, Settings, TrendingUp } from '@/ui/icones';
 import { Pagina } from '@/ui/Pagina';
 import { Filtro } from '@/ui/Selecao';
 import { Texto } from '@/ui/Texto';
+
+function Espera() {
+  const largo = useWindowDimensions().width >= 700;
+  return (
+    <>
+      {largo && <EsperaNumeros cartoes="dnd" minimo={150} altura={148} />}
+      <Cartao semPreenchimento>
+        <CarregandoLista linhas={4} />
+      </Cartao>
+    </>
+  );
+}
 
 function Conteudo({ d }: { d: Atrasados }) {
   const [esperando, setEsperando] = useState(false);
@@ -30,9 +43,9 @@ function Conteudo({ d }: { d: Atrasados }) {
   const largo = useWindowDimensions().width >= 700;
   const numeros = (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.md }}>
-      <Numero principal titulo="Atrasado" valor={reais(d.total)} detalhe={d.devedores.length === 1 ? '1 pessoa' : `${d.devedores.length} pessoas`} icone={CircleAlert} />
-      <Numero titulo="Prometido" valor={reais(d.prometido)} detalhe="Com data combinada" icone={CalendarClock} />
-      <Numero titulo="Recuperado" valor={reais(d.recuperado)} detalhe="Pago em 30 dias, depois de um contato" icone={TrendingUp} />
+      <Numero contar principal titulo="Atrasado" valor={reais(d.total)} detalhe={d.devedores.length === 1 ? '1 pessoa' : `${d.devedores.length} pessoas`} icone={CircleAlert} />
+      <Numero contar titulo="Prometido" valor={reais(d.prometido)} detalhe="Com data combinada" icone={CalendarClock} />
+      <Numero contar titulo="Recuperado" valor={reais(d.recuperado)} detalhe="Pago em 30 dias, depois de um contato" icone={TrendingUp} />
     </View>
   );
   return (
@@ -83,7 +96,7 @@ export default function CobrarAtrasados() {
       texto="Uma linha por quem paga. Comprovante em análise fica de fora."
       voltarPara={`${base}/financeiro`}
       acao={pode('financeiro.planos') ? <Botao titulo="Mensagens" rotulo="Mudar as mensagens de cobrança" icone={Settings} variante="secundario" aoTocar={() => router.push(`${base}/ajustes/cobranca` as Href)} /> : undefined}>
-      <Consulta consulta={consulta}>{(d) => <Conteudo d={d} />}</Consulta>
+      <Consulta consulta={consulta} espera={<Espera />}>{(d) => <Conteudo d={d} />}</Consulta>
     </Pagina>
   );
 }

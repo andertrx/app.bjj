@@ -1,7 +1,10 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Redirect, Stack, useLocalSearchParams } from 'expo-router';
+import { useEffect } from 'react';
+import { Platform } from 'react-native';
 
-import { AcademiaProvider } from '@/dados/Academia';
-import { daEquipe, daFamilia, listarPapeis, type Permissao } from '@/dados/acesso';
+import { AcademiaProvider, useAcademia } from '@/dados/Academia';
+import { daEquipe, daFamilia, listarPapeis, urlLogo, type Permissao } from '@/dados/acesso';
 import { abreFinanceiro, useAcesso, useRegistrarAcesso } from '@/dados/acesso';
 import { useLojaAberta } from '@/dados/loja';
 import { useEventos } from '@/dados/eventos';
@@ -9,11 +12,25 @@ import { useVideos } from '@/dados/videos';
 import { Sino } from '@/telas/Avisos';
 import { EnvioChamadas } from '@/telas/EnvioChamadas';
 import { Porta } from '@/telas/Porta';
-import { TemaAcademia, useFormato } from '@/tema/Tema';
+import { TemaAcademia, useFormato, useTema } from '@/tema/Tema';
 import { Award, Bell, CalendarDays, ClipboardList, Ellipsis, GraduationCap, HeartHandshake, House, LayoutGrid, LifeBuoy, Megaphone, Settings, ShoppingBag, SquarePlay, Ticket, UserPlus, UserRound, Users, Wallet } from '@/ui/icones';
+import { iniciais } from '@/ui/Basicos';
 import { Marca } from '@/ui/Marca';
 import { Navegacao, type ItemMenu } from '@/ui/Navegacao';
 import { Texto } from '@/ui/Texto';
+
+/** Na próxima vez, a tela de abertura do site já vem com a marca da academia. Some ao sair da conta, junto com as outras cópias. */
+function LembrarAbertura({ unica }: { unica: boolean }) {
+  const { academia } = useAcademia();
+  const { cores } = useTema();
+  const { id, nome, logo } = academia;
+  const { destaque, sobreDestaque } = cores;
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    void AsyncStorage.setItem('copia:abertura', JSON.stringify({ id, unica, nome, iniciais: iniciais(nome), logo: urlLogo(logo), cor: destaque, sobre: sobreDestaque })).catch(() => undefined);
+  }, [id, unica, nome, logo, destaque, sobreDestaque]);
+  return null;
+}
 
 export default function AreaAcademia() {
   const { academia: id } = useLocalSearchParams<{ academia: string }>();
@@ -80,6 +97,7 @@ export default function AreaAcademia() {
                 }
                 ferramentas={<Sino />}
                 pessoa={{ nome: acesso.conta.nome, detalhe: listarPapeis(academia.papeis), href: conta.href, tambem: [...conta.tambem] }}>
+                <LembrarAbertura unica={acesso.academias.length === 1 && !acesso.admin} />
                 <EnvioChamadas />
                 <Stack screenOptions={{ headerShown: false, animation: 'none' }} />
               </Navegacao>

@@ -4,11 +4,15 @@ import { View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useFormato, useTema } from '@/tema/Tema';
 import { espaco, fonte, raio, type Cores } from '@/tema/tokens';
+import { Contado } from './Contado';
+import { ENCHER } from './crescer';
 import { Degrade } from './Degrade';
+import { useEstreia } from './estreia';
 import { Riscado } from './Riscado';
 import { Superficie, useDentroDoCartao } from './superficie';
 import { Texto } from './Texto';
 import { Toque } from './Toque';
+import { Vista } from './animado';
 
 export function Cartao({ children, style, semPreenchimento }: { children: ReactNode; style?: StyleProp<ViewStyle>; semPreenchimento?: boolean }) {
   const { cores } = useTema();
@@ -122,11 +126,13 @@ type IndicadorProps = {
   icone?: TipoIcone;
   /** O número mais importante da tela: ganha a cor da academia. Um por tela. */
   principal?: boolean;
+  /** Conta até o valor na primeira vez. Só nos painéis: Início, Financeiro e Central. */
+  contar?: boolean;
   aoTocar: () => void;
 };
 
 /** Número do painel. Sempre abre a lista por trás dele. */
-export function Indicador({ titulo, valor, detalhe, tom, icone: Icone = ChevronRight, principal, aoTocar }: IndicadorProps) {
+export function Indicador({ titulo, valor, detalhe, tom, icone: Icone = ChevronRight, principal, contar, aoTocar }: IndicadorProps) {
   const { cores } = useTema();
   const dentro = useDentroDoCartao();
   const sobre = principal ? cores.sobrePainel : undefined;
@@ -147,9 +153,13 @@ export function Indicador({ titulo, valor, detalhe, tom, icone: Icone = ChevronR
         </View>
       </View>
       <View style={{ gap: 6 }}>
-        <Texto variante="numero" numberOfLines={1} adjustsFontSizeToFit style={sobre ? { color: sobre } : null}>
-          {valor}
-        </Texto>
+        {contar ? (
+          <Contado chave={titulo} valor={valor} variante="numero" numberOfLines={1} adjustsFontSizeToFit style={sobre ? { color: sobre } : null} />
+        ) : (
+          <Texto variante="numero" numberOfLines={1} adjustsFontSizeToFit style={sobre ? { color: sobre } : null}>
+            {valor}
+          </Texto>
+        )}
         {detalhe ? (
           <View style={tom && !principal ? { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 2, borderRadius: raio.sm, backgroundColor: cores[`${tom}Fundo`] } : null}>
             <Texto variante="legenda" cor={tom ?? 'textoSuave'} style={sobre ? { color: sobre } : null}>
@@ -163,13 +173,14 @@ export function Indicador({ titulo, valor, detalhe, tom, icone: Icone = ChevronR
 }
 
 /** Quanto já foi, na cor da academia; o que falta fica riscado. */
-export function Progresso({ valor, rotulo }: { valor: number; rotulo: string }) {
+export function Progresso({ valor, rotulo, crescer }: { valor: number; rotulo: string; /** Enche da esquerda na primeira vez. Só nos painéis. */ crescer?: boolean }) {
   const { cores } = useTema();
+  const estreia = useEstreia(`progresso:${rotulo}`) && crescer;
   const v = Math.round(Math.max(0, Math.min(valor, 1)) * 100);
   return (
     <View role="progressbar" aria-label={rotulo} aria-valuemin={0} aria-valuemax={100} aria-valuenow={v} style={{ height: 12, borderRadius: 6, overflow: 'hidden' }}>
       <Riscado cor={cores.bordaControle} />
-      <View style={{ width: `${v}%`, height: 12, borderRadius: 6, backgroundColor: cores.destaque }} />
+      <Vista style={[{ width: `${v}%`, height: 12, borderRadius: 6, backgroundColor: cores.destaque }, estreia && ENCHER]} />
     </View>
   );
 }

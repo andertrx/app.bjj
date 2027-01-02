@@ -20,9 +20,9 @@ function registrar(quadros: Record<string, Quadro>): StyleProp<ViewStyle> {
 }
 
 function paraWeb(estilo: unknown): StyleProp<ViewStyle> {
-  const { animationName, animationDuration, transitionDuration, ...resto } = (StyleSheet.flatten(estilo as StyleProp<ViewStyle>) ?? {}) as Solto;
+  const { animationName, animationDuration, animationDelay, transitionDuration, ...resto } = (StyleSheet.flatten(estilo as StyleProp<ViewStyle>) ?? {}) as Solto;
   return [
-    { ...resto, ...(animationName ? { animationDuration: tempo(animationDuration) } : null), ...(transitionDuration ? { transitionDuration: tempo(transitionDuration) } : null) } as ViewStyle,
+    { ...resto, ...(animationName ? { animationDuration: tempo(animationDuration), ...(animationDelay ? { animationDelay: tempo(animationDelay) } : null) } : null), ...(transitionDuration ? { transitionDuration: tempo(transitionDuration) } : null) } as ViewStyle,
     animationName ? registrar(animationName as Record<string, Quadro>) : null,
   ];
 }

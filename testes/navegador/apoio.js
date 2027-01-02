@@ -115,4 +115,4 @@ async function fim(navegador, erro, pagina) {
   if (!process.exitCode) console.log('fluxo completo, sem problemas');
 }
 
-module.exports = { chromium, fs, SITE, FOTOS, mail, problemas, sql, codigo, abrir, conferir, botao, campo, ver, criarConta, aceitar, passo, fim };
+module.exports = { chromium, fs, SITE, FOTOS, mail, problemas, sql, codigo, abrir, acessivel, conferir, botao, campo, ver, criarConta, aceitar, passo, fim };

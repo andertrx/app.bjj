@@ -16,12 +16,14 @@ import { renovarPush, useToqueEmNotificacao } from '@/dados/push';
 import { SessaoProvider, useSessao } from '@/dados/Sessao';
 import { semInternet } from '@/dados/erros';
 import { TemaProvider, useTema } from '@/tema/Tema';
+import { useFimDaAbertura } from '@/ui/Abertura';
 import { AvisoProvider } from '@/ui/Sobreposicao';
 
 function App() {
   const { cores, temaAtual, semMovimento } = useTema();
   const router = useRouter();
   const { usuario } = useSessao();
+  useFimDaAbertura();
   useToqueEmNotificacao(usuario !== null, useCallback((caminho: string) => router.push(caminho as Href), [router]));
   useEffect(() => {
     if (usuario) void renovarPush().catch(() => undefined); // tenta de novo na próxima abertura
@@ -52,7 +54,7 @@ export default function Raiz() {
     return () => s.remove();
   }, []);
 
-  // Se a fonte falhar, o app abre com a do aparelho em vez de travar.
+  // Até aqui a tela de abertura continua por cima. Se a fonte falhar, o app abre com a do aparelho em vez de travar.
   if (!prontas && !falha) return null;
   return (
     <SafeAreaProvider>

@@ -54,7 +54,7 @@ export function SemInternet({ atualizadoEm }: { atualizadoEm: string }) {
 
 const pulsar = { '0%': { opacity: 0.45 }, '50%': { opacity: 0.9 }, '100%': { opacity: 0.45 } };
 
-function Bloco({ largura, altura, redondo }: { largura: number | `${number}%`; altura: number; redondo?: boolean }) {
+export function Bloco({ largura, altura, redondo }: { largura: number | `${number}%`; altura: number; redondo?: boolean }) {
   const { cores, semMovimento } = useTema();
   return (
     <Vista

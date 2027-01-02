@@ -2,7 +2,7 @@ import { useRouter, type Href } from 'expo-router';
 import { View } from 'react-native';
 
 import { useAcademia } from '@/dados/Academia';
-import { listarPapeis, useAcesso } from '@/dados/acesso';
+import { listarPapeis, useAcesso, type Permissao } from '@/dados/acesso';
 import { useAlunos } from '@/dados/alunos';
 import { useAtestados, useAtrasados } from '@/dados/atrasados';
 import { useEquipe, useUnidades } from '@/dados/consultas';
@@ -27,6 +27,9 @@ import { espaco, raio } from '@/tema/tokens';
 import { Cartao, Indicador, Item, Progresso } from '@/ui/Basicos';
 import { Botao } from '@/ui/Botao';
 import { Consulta } from '@/ui/Consulta';
+import { Contado } from '@/ui/Contado';
+import { EsperaNumero } from '@/ui/EsperaNumeros';
+import { Bloco } from '@/ui/Estados';
 import { Award, CalendarCheck, CircleAlert, GraduationCap, LifeBuoy, MapPin, Wallet } from '@/ui/icones';
 import { Pagina, Secao } from '@/ui/Pagina';
 import { Texto } from '@/ui/Texto';
@@ -124,9 +127,11 @@ function InicioAcademia() {
   const router = useRouter();
   const doDia = usePresencasDoDia(academia.id, hojeIso(), pode('presenca.chamada'));
   const graduacao = useGraduacao(academia.id, pode('graduacao.ver'));
-  const dinheiro = useResumo(academia.id, `${hojeIso().slice(0, 7)}-01`, pode('financeiro.ver')).data;
+  const caixa = useResumo(academia.id, `${hojeIso().slice(0, 7)}-01`, pode('financeiro.ver'));
+  const dinheiro = caixa.data;
   const planos = usePlanos(academia.id, pode('financeiro.planos'));
-  const risco = useRetencao(academia.id, pode('retencao.ver')).data;
+  const retencao = useRetencao(academia.id, pode('retencao.ver'));
+  const risco = retencao.data;
   const falar = risco?.abertos.filter((r) => r.falar).length ?? 0;
   const aptos = graduacao.data?.filter((a) => noGrupo(a, 'aptos')).length;
   const contar = (s: string) => doDia.data?.reduce((n, a) => n + a.alunos.filter((x) => x.situacao === s).length, 0);
@@ -149,7 +154,14 @@ function InicioAcademia() {
 
   const ir = (r: string) => () => router.push(`${base}/${r}` as Href);
   const mes = `${hojeIso().slice(0, 7)}-01`;
-  const temNumeros = contagem || presentes !== undefined || aptos !== undefined || risco;
+  // Cada número que a pessoa pode ver já tem o lugar guardado: a tela não pula conforme eles chegam.
+  const vem = (p: Permissao, q: { isPending: boolean }) => pode(p) && q.isPending;
+  const vemAlunos = vem('alunos.ver', alunos);
+  const vemPresencas = vem('presenca.chamada', doDia);
+  const vemAptos = vem('graduacao.ver', graduacao);
+  const vemRisco = vem('retencao.ver', retencao);
+  const vemCaixa = vem('financeiro.ver', caixa);
+  const temNumeros = contagem || presentes !== undefined || aptos !== undefined || risco?.usa_presenca || vemAlunos || vemPresencas || vemAptos || vemRisco;
   const coluna = { flexGrow: 1, flexBasis: 280, minWidth: 0, gap: espaco.md } as const;
 
   return (
@@ -158,15 +170,20 @@ function InicioAcademia() {
       <AvisoChamadas />
       {ehFamilia && <CheckinHoje />}
       {ehProfessor && agenda.data && <AulaDaVez aulas={agenda.data.aulas} />}
-      {(temNumeros || dinheiro) && (
+      {(temNumeros || dinheiro || vemCaixa) && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.md }}>
           {dinheiro && <CartaoCaixa r={dinheiro} />}
+          {vemCaixa && <EsperaCaixa />}
           {temNumeros && (
             <View style={{ ...coluna, flexDirection: 'row', flexWrap: 'wrap', alignContent: 'stretch' }}>
-              {contagem && <Indicador principal titulo="Alunos ativos" valor={`${contagem.ativo}`} detalhe={contagem.trancado > 0 ? `${contagem.trancado} ${contagem.trancado === 1 ? 'trancado' : 'trancados'}` : undefined} icone={GraduationCap} aoTocar={ir('alunos')} />}
-              {presentes !== undefined && <Indicador titulo="Presenças hoje" valor={`${presentes}`} detalhe={esperando > 0 ? `${esperando} esperando confirmação` : undefined} tom="alerta" icone={CalendarCheck} aoTocar={ir('presencas')} />}
-              {aptos !== undefined && <Indicador titulo="Aptos a graduar" valor={`${aptos}`} icone={Award} aoTocar={ir('graduacao')} />}
-              {risco?.usa_presenca && <Indicador titulo="Em risco" valor={`${risco.abertos.length}`} detalhe={falar > 0 ? `${falar} para falar agora` : undefined} tom="alerta" icone={LifeBuoy} aoTocar={ir('retencao')} />}
+              {vemAlunos && <EsperaNumero />}
+              {contagem && <Indicador contar principal titulo="Alunos ativos" valor={`${contagem.ativo}`} detalhe={contagem.trancado > 0 ? `${contagem.trancado} ${contagem.trancado === 1 ? 'trancado' : 'trancados'}` : undefined} icone={GraduationCap} aoTocar={ir('alunos')} />}
+              {vemPresencas && <EsperaNumero />}
+              {presentes !== undefined && <Indicador contar titulo="Presenças hoje" valor={`${presentes}`} detalhe={esperando > 0 ? `${esperando} esperando confirmação` : undefined} tom="alerta" icone={CalendarCheck} aoTocar={ir('presencas')} />}
+              {vemAptos && <EsperaNumero />}
+              {aptos !== undefined && <Indicador contar titulo="Aptos a graduar" valor={`${aptos}`} icone={Award} aoTocar={ir('graduacao')} />}
+              {vemRisco && <EsperaNumero />}
+              {risco?.usa_presenca && <Indicador contar titulo="Em risco" valor={`${risco.abertos.length}`} detalhe={falar > 0 ? `${falar} para falar agora` : undefined} tom="alerta" icone={LifeBuoy} aoTocar={ir('retencao')} />}
             </View>
           )}
           <GraficoDoMes mes={mes} />
@@ -215,6 +232,29 @@ function InicioAcademia() {
   );
 }
 
+/** O lugar do cartão do dinheiro, com as mesmas alturas. */
+function EsperaCaixa() {
+  return (
+    <Cartao style={{ flexGrow: 1, flexBasis: 280 }}>
+      <View style={{ height: 66, justifyContent: 'space-between' }}>
+        <Bloco largura={120} altura={14} />
+        <Bloco largura={190} altura={32} />
+      </View>
+      <View style={{ height: 38, justifyContent: 'space-between' }}>
+        <Bloco largura="100%" altura={12} />
+        <Bloco largura="60%" altura={11} />
+      </View>
+      <View style={{ flexDirection: 'row', gap: espaco.xs }}>
+        <Bloco largura={136} altura={48} redondo />
+        <Bloco largura={112} altura={48} redondo />
+      </View>
+      <View style={{ flexDirection: 'row' }}>
+        <EsperaNumero dinheiro />
+      </View>
+    </Cartao>
+  );
+}
+
 /** O dinheiro do mês em um lugar só: quanto entrou, quanto falta e quem está atrasado. */
 function CartaoCaixa({ r }: { r: Resumo }) {
   const router = useRouter();
@@ -227,12 +267,10 @@ function CartaoCaixa({ r }: { r: Resumo }) {
         <Texto variante="rotulo" cor="textoSuave">
           Recebido no mês
         </Texto>
-        <Texto variante="numero" style={{ fontSize: 34, lineHeight: 42 }}>
-          {reais(r.recebido)}
-        </Texto>
+        <Contado chave="Caixa do mês" valor={reais(r.recebido)} variante="numero" style={{ fontSize: 34, lineHeight: 42 }} />
       </View>
       <View style={{ gap: espaco.xs }}>
-        <Progresso valor={esperado > 0 ? r.recebido / esperado : 0} rotulo="Recebido, do esperado no mês" />
+        <Progresso valor={esperado > 0 ? r.recebido / esperado : 0} rotulo="Recebido, do esperado no mês" crescer />
         <Texto variante="legenda" cor="textoSuave">
           {r.a_receber > 0 ? `Ainda vence ${reais(r.a_receber)} neste mês` : 'Nada mais a vencer neste mês'}
         </Texto>
@@ -242,7 +280,7 @@ function CartaoCaixa({ r }: { r: Resumo }) {
         <Botao titulo="Ver pagas" variante="secundario" aoTocar={ir('?grupo=pagas')} />
       </View>
       <View style={{ flexDirection: 'row' }}>
-        <Indicador titulo="Atrasado" valor={reais(r.atrasado)} detalhe={r.devedores > 0 ? (r.devedores === 1 ? '1 pessoa' : `${r.devedores} pessoas`) : 'Ninguém em atraso'} tom={r.devedores > 0 ? 'perigo' : 'sucesso'} icone={CircleAlert} aoTocar={ir(pode('cobrancas.ver') ? '/atrasados' : '')} />
+        <Indicador contar titulo="Atrasado" valor={reais(r.atrasado)} detalhe={r.devedores > 0 ? (r.devedores === 1 ? '1 pessoa' : `${r.devedores} pessoas`) : 'Ninguém em atraso'} tom={r.devedores > 0 ? 'perigo' : 'sucesso'} icone={CircleAlert} aoTocar={ir(pode('cobrancas.ver') ? '/atrasados' : '')} />
       </View>
     </Cartao>
   );
