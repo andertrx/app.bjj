@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { useAcademia } from '@/dados/Academia';
 import { listarPapeis, useAcesso } from '@/dados/acesso';
 import { useAlunos } from '@/dados/alunos';
+import { useAtestados, useAtrasados } from '@/dados/atrasados';
 import { useEquipe, useUnidades } from '@/dados/consultas';
 import { noGrupo, useGraduacao } from '@/dados/graduacao';
 import { reais, useCobrancas, usePlanos, useResumo, type Resumo } from '@/dados/financeiro';
@@ -70,13 +71,17 @@ function Pendencias() {
   const { data } = usePendencias(academia.id, pode('alunos.editar') || ehDono);
   const comprovantes = useCobrancas(academia.id, 'comprovantes', '', pode('cobrancas.receber')).data?.pages[0].contagem.comprovantes ?? 0;
   const separar = usePedidos(academia.id, 'novo', pode('loja.vender')).data?.pages[0].separar ?? 0;
-  if ((data ? data.matriculas + data.exclusoes.length : 0) + comprovantes + separar === 0) return null;
+  const promessas = useAtrasados(academia.id, pode('cobrancas.ver')).data?.devedores.filter((d) => d.quebrou).length ?? 0;
+  const atestados = useAtestados(academia.id, pode('alunos.contato')).data?.length ?? 0;
   const itens = [
+    ...(promessas > 0 ? [{ titulo: promessas === 1 ? '1 promessa de pagamento vencida' : `${promessas} promessas de pagamento vencidas`, detalhe: 'O dia combinado passou e não pagou', href: 'financeiro/atrasados' }] : []),
     ...(comprovantes > 0 ? [{ titulo: comprovantes === 1 ? '1 comprovante para conferir' : `${comprovantes} comprovantes para conferir`, detalhe: 'Pagamentos informados pelos alunos', href: 'financeiro?grupo=comprovantes' }] : []),
     ...(separar > 0 ? [{ titulo: separar === 1 ? '1 pedido da loja para separar' : `${separar} pedidos da loja para separar`, detalhe: 'Já estão pagos', href: 'vendas' }] : []),
     ...(data && data.matriculas > 0 ? [{ titulo: data.matriculas === 1 ? '1 matrícula para analisar' : `${data.matriculas} matrículas para analisar`, detalhe: 'Enviadas pelo link da academia', href: 'matriculas' }] : []),
     ...(data?.exclusoes ?? []).map((e) => ({ titulo: `${e.nome} pediu a exclusão dos dados`, detalhe: `Em ${new Date(e.pedido_em).toLocaleDateString('pt-BR')}. Inative o aluno e exclua pela ficha`, href: `alunos/${e.id}` })),
+    ...(atestados > 0 ? [{ titulo: atestados === 1 ? '1 atestado vencido ou perto de vencer' : `${atestados} atestados vencidos ou perto de vencer`, detalhe: 'Peça um novo ao aluno', href: 'atestados' }] : []),
   ];
+  if (itens.length === 0) return null;
   return (
     <Secao titulo="Precisa de você">
       <Cartao semPreenchimento>
@@ -207,7 +212,7 @@ function InicioAcademia() {
 /** O dinheiro do mês em um lugar só: quanto entrou, quanto falta e quem está atrasado. */
 function CartaoCaixa({ r }: { r: Resumo }) {
   const router = useRouter();
-  const { academia } = useAcademia();
+  const { academia, pode } = useAcademia();
   const ir = (fim = '') => () => router.push(`/a/${academia.id}/financeiro${fim}` as Href);
   const esperado = r.recebido + r.a_receber;
   return (
@@ -231,7 +236,7 @@ function CartaoCaixa({ r }: { r: Resumo }) {
         <Botao titulo="Ver pagas" variante="secundario" aoTocar={ir('?grupo=pagas')} />
       </View>
       <View style={{ flexDirection: 'row' }}>
-        <Indicador titulo="Atrasado" valor={reais(r.atrasado)} detalhe={r.devedores > 0 ? (r.devedores === 1 ? '1 pessoa' : `${r.devedores} pessoas`) : 'Ninguém em atraso'} tom={r.devedores > 0 ? 'perigo' : 'sucesso'} icone={CircleAlert} aoTocar={ir('?grupo=atrasadas')} />
+        <Indicador titulo="Atrasado" valor={reais(r.atrasado)} detalhe={r.devedores > 0 ? (r.devedores === 1 ? '1 pessoa' : `${r.devedores} pessoas`) : 'Ninguém em atraso'} tom={r.devedores > 0 ? 'perigo' : 'sucesso'} icone={CircleAlert} aoTocar={ir(pode('cobrancas.ver') ? '/atrasados' : '')} />
       </View>
     </Cartao>
   );

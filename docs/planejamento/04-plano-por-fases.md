@@ -126,6 +126,17 @@ Todas as funções liberadas; o preço acompanha os alunos ativos. Trancados e i
 - *Cobrança:* criada à mão no Asaas da plataforma. A Central avisa quando criar, mudar ou encerrar, mas não sabe quem pagou. Automatizar quando o número de academias justificar.
 - *Quem vê:* só a administração vê as academias; cada dono vê o próprio preço, no site. Nos aplicativos das lojas a tela não aparece, por causa das regras de assinatura delas.
 
+## Cobrança de atrasados
+
+Em Financeiro, Cobrar atrasados. Uma linha por quem paga, somando todas as cobranças vencidas com multa e juros.
+
+- *Fila:* promessa vencida primeiro, depois o atraso mais antigo. Comprovante em análise fica de fora. Só vale conversa feita depois do vencimento da dívida atual.
+- *Contato:* a mensagem sai do WhatsApp da própria pessoa, que confirma o envio. Cada contato guarda resultado e data: o dia prometido ou quando falar de novo.
+- *Lembrete automático:* para enquanto houver promessa de pé e volta quando ela vence.
+- *Quem vê:* quem pode ver cobranças. O telefone exige também a permissão de contato; professor só vê o de quem paga por aluno dele.
+- *Dados pessoais:* as conversas saem na cópia de dados da pessoa e são apagadas com a ficha do aluno.
+- *Precisa de você:* mostra promessas vencidas e atestados vencidos há até 90 dias ou que vencem em 15. O aviso de aula experimental entra na etapa de interessados.
+
 Testes automáticos são escritos **dentro** de cada fase. A fase 7 revisa o conjunto.
 
 ## Ao fim de cada fase você recebe

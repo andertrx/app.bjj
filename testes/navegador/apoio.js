@@ -8,7 +8,8 @@ const SITE = 'http://localhost:4173';
 const CORREIO = 'http://127.0.0.1:54324';
 const BANCO = 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
 const FOTOS = process.env.FOTOS;
-const vez = Date.now().toString(36);
+// Com o número do processo: dois roteiros podem começar no mesmo milissegundo.
+const vez = Date.now().toString(36) + process.pid.toString(36);
 const mail = (n) => `${n}-${vez}@teste.local`;
 const problemas = [];
 if (FOTOS) fs.mkdirSync(FOTOS, { recursive: true });

@@ -207,6 +207,8 @@ export function descrever(r: Registro, permissoes: Record<string, string>): stri
       return `${r.acao === 'delete' ? 'Apagou' : 'Enviou'} um documento de ${alvo}`;
     case 'exclusoes':
       return 'Excluiu os dados pessoais de um aluno';
+    case 'contatos_cobranca':
+      return 'Apagou um contato de cobrança que tinha registrado';
     case 'assinaturas':
       return novo.combinado === null ? 'Mudou o preço do sistema: segue a tabela' : novo.combinado === 0 ? 'Mudou o preço do sistema: isenta' : `Mudou o preço do sistema: ${reais(Number(novo.combinado))} por mês`;
     default:

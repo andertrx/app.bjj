@@ -11,18 +11,18 @@ import { chamar } from '@/dados/supabase';
 import { useAcao } from '@/dados/useAcao';
 import { formatarCnpj, mascaraTelefone, mostrarData } from '@/dados/validar';
 import { CartaoGrafico } from '@/telas/Graficos';
+import { Numero } from '@/telas/Numero';
 import { Porta } from '@/telas/Porta';
 import { CobrancaPendente, faixaAtual, PrecoDaAcademia, TabelaPrecos } from '@/telas/PrecoCentral';
 import { useTema } from '@/tema/Tema';
-import { espaco, raio } from '@/tema/tokens';
+import { espaco } from '@/tema/tokens';
 import { Cartao, Item, Selo, type Tom } from '@/ui/Basicos';
 import { Botao } from '@/ui/Botao';
 import { Campo } from '@/ui/Campo';
 import { Consulta } from '@/ui/Consulta';
-import { Degrade } from '@/ui/Degrade';
 import { Mensagem } from '@/ui/Estados';
 import { BarrasDeitadas, Colunas } from '@/ui/Grafico';
-import { Building2, CalendarClock, CircleAlert, GraduationCap, Mail, MessageCircle, Smartphone, Users, Wallet, type Icone as TipoIcone } from '@/ui/icones';
+import { Building2, CalendarClock, CircleAlert, GraduationCap, Mail, MessageCircle, Smartphone, Users, Wallet } from '@/ui/icones';
 import { Pagina, Secao } from '@/ui/Pagina';
 import { Filtro } from '@/ui/Selecao';
 import { Confirmacao, Folha } from '@/ui/Sobreposicao';
@@ -43,30 +43,6 @@ function Linhas({ itens }: { itens: [string, string][] }) {
           <Texto variante="destaque" style={{ marginLeft: 'auto' }}>{valor}</Texto>
         </View>
       ))}
-    </View>
-  );
-}
-
-function Numero({ titulo, valor, detalhe, icone: Icone, principal }: { titulo: string; valor: number | string; detalhe: string; icone: TipoIcone; principal?: boolean }) {
-  const { cores } = useTema();
-  const cor = principal ? { color: cores.sobrePainel } : null;
-  return (
-    <View style={{ flexGrow: 1, flexBasis: 150, minHeight: 148, padding: 18, gap: espaco.sm, justifyContent: 'space-between', borderRadius: raio.lg, overflow: 'hidden', backgroundColor: principal ? cores.painelAte : cores.superficie }}>
-      {principal && <Degrade de={cores.painelDe} ate={cores.painelAte} />}
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: espaco.xs }}>
-        <Texto variante="rotulo" cor="textoSuave" style={[{ flex: 1 }, cor]}>
-          {titulo}
-        </Texto>
-        <Icone size={20} color={principal ? cores.sobrePainel : cores.texto} strokeWidth={1.8} />
-      </View>
-      <View>
-        <Texto variante="numero" style={cor}>
-          {valor}
-        </Texto>
-        <Texto variante="legenda" cor="textoSuave" style={cor}>
-          {detalhe}
-        </Texto>
-      </View>
     </View>
   );
 }

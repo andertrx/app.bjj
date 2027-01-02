@@ -9,7 +9,7 @@ const tom: Record<SituacaoCobranca, Tom> = { aberta: 'info', atrasada: 'perigo',
 export const SeloCobranca = ({ c }: { c: ResumoCobranca }) => (c.comprovante ? <Selo titulo="Em análise" tom="alerta" /> : <Selo titulo={nomeCobranca[c.situacao]} tom={tom[c.situacao]} />);
 
 /** `quem`: a equipe lê o nome de quem paga; a família lê o que está pagando. */
-export function LinhaCobranca({ c, base, quem, ultimo }: { c: ResumoCobranca; base: string; quem: boolean; ultimo: boolean }) {
+export function LinhaCobranca({ c, base, quem, ultimo, aoAbrir }: { c: ResumoCobranca; base?: string; quem: boolean; ultimo: boolean; /** No lugar de `base`, quando abrir exige algo antes. */ aoAbrir?: () => void }) {
   const router = useRouter();
   const alunos = c.alunos.join(', ');
   return (
@@ -22,7 +22,7 @@ export function LinhaCobranca({ c, base, quem, ultimo }: { c: ResumoCobranca; ba
           <SeloCobranca c={c} />
         </View>
       }
-      aoTocar={() => router.push(`${base}/${c.id}` as Href)}
+      aoTocar={aoAbrir ?? (() => router.push(`${base}/${c.id}` as Href))}
       ultimo={ultimo}
     />
   );

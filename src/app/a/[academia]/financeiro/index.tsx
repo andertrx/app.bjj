@@ -18,7 +18,7 @@ import { Botao } from '@/ui/Botao';
 import { Campo } from '@/ui/Campo';
 import { Consulta } from '@/ui/Consulta';
 import { CarregandoLista, Mensagem, SemPermissao } from '@/ui/Estados';
-import { BanknoteArrowDown, ChartColumn, CircleAlert, Clock, TrendingUp, Wallet, type Icone } from '@/ui/icones';
+import { BanknoteArrowDown, ChartColumn, CircleAlert, Clock, MessageCircle, TrendingUp, Wallet, type Icone } from '@/ui/icones';
 import { BarrasDeitadas } from '@/ui/Grafico';
 import { Pagina, Secao } from '@/ui/Pagina';
 import { Filtro } from '@/ui/Selecao';
@@ -39,6 +39,7 @@ function Atalhos() {
   const { academia, pode } = useAcademia();
   const ve = pode('financeiro.ver');
   const itens: { rota: string; titulo: string; detalhe: string; icone: Icone }[] = [
+    ...(pode('cobrancas.ver') ? [{ rota: 'atrasados', titulo: 'Cobrar atrasados', detalhe: 'Mensagem pronta, promessas e retorno', icone: MessageCircle }] : []),
     ...(ve || pode('caixa.operar') ? [{ rota: 'caixa', titulo: 'Caixa', detalhe: 'Abrir, conferir e fechar o dinheiro', icone: Wallet }] : []),
     ...(ve || pode('despesas.gerenciar') ? [{ rota: 'despesas', titulo: 'Despesas', detalhe: 'Contas do mês e as que se repetem', icone: BanknoteArrowDown }] : []),
     ...(ve ? [{ rota: 'fluxo', titulo: 'Fluxo', detalhe: 'O que entrou, saiu e ainda vence', icone: TrendingUp }, { rota: 'relatorio', titulo: 'Relatório do mês', detalhe: 'Comparação, PDF e planilha', icone: ChartColumn }] : []),

@@ -2,6 +2,7 @@ import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
 
 import { useAcademia } from '@/dados/Academia';
+import { useMensagensCobranca, type MensagensCobranca } from '@/dados/atrasados';
 import { lerPorcento, mostrarPorcento, useRegrasCobranca, type RegrasCobranca } from '@/dados/financeiro';
 import { chamar } from '@/dados/supabase';
 import { useAcao } from '@/dados/useAcao';
@@ -76,15 +77,40 @@ function Formulario({ inicial }: { inicial: RegrasCobranca }) {
   );
 }
 
+function Mensagens({ inicial }: { inicial: MensagensCobranca }) {
+  const { academia } = useAcademia();
+  const { executar, executando } = useAcao();
+  const [m, setM] = useState(inicial);
+  const [erro, setErro] = useState<string>();
+  const salvar = () => {
+    setErro(undefined);
+    void executar(() => chamar('salvar_mensagens_cobranca', { p_academia: academia.id, p: m }), { sucesso: 'Mensagens salvas.', aoErro: setErro });
+  };
+  return (
+    <Secao titulo="Mensagens para atrasados" texto="Dá para mudar antes de cada envio. Use {nome}, {academia}, {valor}, {vencimento} e, na promessa, {combinado}. A chave Pix entra sozinha no fim. Vazio, volta o texto original.">
+      <Campo rotulo="Cobrança atrasada" valor={m.cobranca} aoMudar={(cobranca) => setM({ ...m, cobranca })} maxLength={600} multiline linhas={6} />
+      <Campo rotulo="Promessa que venceu" valor={m.cobranca_promessa} aoMudar={(cobranca_promessa) => setM({ ...m, cobranca_promessa })} maxLength={600} multiline linhas={6} />
+      {erro && (
+        <Texto cor="perigo" role="alert">
+          {erro}
+        </Texto>
+      )}
+      <Botao titulo="Salvar mensagens" variante="secundario" largo carregando={executando} aoTocar={salvar} />
+    </Secao>
+  );
+}
+
 export default function AjustesCobranca() {
   const router = useRouter();
   const { academia, pode } = useAcademia();
   const regras = useRegrasCobranca(academia.id);
+  const mensagens = useMensagensCobranca(academia.id, pode('financeiro.planos'));
   const voltar = `/a/${academia.id}/ajustes`;
   if (!pode('financeiro.planos')) return <SemPermissao voltar={() => router.replace(voltar as Href)} />;
   return (
     <Pagina estreita titulo="Cobrança" voltarPara={voltar}>
       <Consulta consulta={regras}>{(r) => <Formulario inicial={r} />}</Consulta>
+      <Consulta consulta={mensagens} linhas={2}>{(m) => <Mensagens key={JSON.stringify(m)} inicial={m} />}</Consulta>
     </Pagina>
   );
 }

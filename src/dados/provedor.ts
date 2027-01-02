@@ -13,7 +13,7 @@ export type Provedor = {
 export type MeuCartao = { disponivel: boolean; cartao: { bandeira: string | null; final: string | null; ativo: boolean } | null };
 
 export const useProvedor = (academia: string, ligado: boolean) => useQuery({ queryKey: ['provedor', academia], enabled: ligado, queryFn: () => chamar<Provedor>('ver_provedor', { p_academia: academia }) });
-export const usePendencias = (academia: string) => useQuery({ queryKey: ['pendencias', academia], queryFn: () => chamar<Pendencia[]>('ver_pendencias', { p_academia: academia }) });
+export const usePendencias = (academia: string) => useQuery({ queryKey: ['pendencias-asaas', academia], queryFn: () => chamar<Pendencia[]>('ver_pendencias', { p_academia: academia }) });
 export const useMeuCartao = (academia: string) => useQuery({ queryKey: ['meu-cartao', academia], queryFn: () => chamar<MeuCartao>('ver_meu_cartao', { p_academia: academia }) });
 
 export const nomePendencia: Record<TipoPendencia, string> = {

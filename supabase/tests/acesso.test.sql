@@ -123,6 +123,7 @@ with e as (insert into eventos (academia_id, tipo, titulo, local, comeca, public
 insert into modelos_mensagem (academia_id, codigo, texto) values (t.id('B'), 'queda_aluno', 'Mensagem da B');
 insert into riscos (academia_id, aluno_id, motivo, inicio) values (t.id('B'), t.id('alunoB'), 'sem_treino', current_date);
 insert into contatos_retencao (academia_id, aluno_id, canal, resultado) values (t.id('B'), t.id('alunoB'), 'ligacao', 'outro');
+insert into contatos_cobranca (academia_id, pagador_id, canal, resultado, ate) values (t.id('B'), t.id('alunoB'), 'ligacao', 'prometeu', current_date);
 insert into aula_planos (aula_id, academia_id, plano) values (t.aula('turmaB'), t.id('B'), 'segredo');
 insert into aluno_consentimentos (academia_id, aluno_id, termo_id, por) select t.id('B'), t.id('alunoB'), id, 'Rui' from termos where tipo = 'saude' and vigente;
 insert into aluno_documentos (id, academia_id, aluno_id, tipo, nome, arquivo) values (t.novo('docB'), t.id('B'), t.id('alunoB'), 'atestado', 'Atestado', t.id('B') || '/' || t.id('alunoB') || '/doc-00000001.pdf');
@@ -623,7 +624,7 @@ begin
   if tipo = 'uuid' then
     if nome in ('p_chave', 'p_id') then return quote_literal(gen_random_uuid()); end if;
     tab := case nome when 'p_aluno' then 'alunos' when 'p_anotacao' then 'aluno_observacoes' when 'p_aula' then 'aulas' when 'p_caixa' then 'caixas' when 'p_cobranca' then 'cobrancas'
-      when 'p_comunicado' then 'comunicados' when 'p_contato' then 'contatos_retencao' when 'p_convite' then 'convites' when 'p_desconto' then 'descontos' when 'p_despesa' then 'despesas'
+      when 'p_comunicado' then 'comunicados' when 'p_contato' then case f when 'apagar_contato_cobranca' then 'contatos_cobranca' else 'contatos_retencao' end when 'p_convite' then 'convites' when 'p_desconto' then 'descontos' when 'p_despesa' then 'despesas'
       when 'p_categoria' then 'categorias_despesa' when 'p_documento' then 'aluno_documentos' when 'p_evento' then 'eventos' when 'p_feriado' then 'feriados' when 'p_fixa' then 'despesas_fixas'
       when 'p_graduacao' then 'graduacoes' when 'p_inscricao' then 'evento_inscricoes' when 'p_item' then 'pedido_itens' when 'p_nivel' then 'niveis' when 'p_pagador' then 'pessoas' when 'p_pagamento' then 'pagamentos'
       when 'p_pedido' then case when f in ('ver_pedido', 'retirar_pedido', 'aprovar_pedido', 'recusar_pedido') then 'pedidos_matricula' else 'pedidos' end when 'p_pendencia' then 'pendencias_provedor' when 'p_pessoa' then 'pessoas' when 'p_plano' then 'planos' when 'p_produto' then 'produtos' when 'p_responsavel' then 'pessoas'

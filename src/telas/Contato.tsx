@@ -20,7 +20,7 @@ import { Texto } from '@/ui/Texto';
 
 const primeiro = (nome: string) => nome.split(' ')[0];
 
-function Opcoes<T extends string>({ titulo, opcoes, valor, aoMudar }: { titulo: string; opcoes: { valor: T; titulo: string }[]; valor: T | undefined; aoMudar: (v: T) => void }) {
+export function Opcoes<T extends string>({ titulo, opcoes, valor, aoMudar }: { titulo: string; opcoes: { valor: T; titulo: string }[]; valor: T | undefined; aoMudar: (v: T) => void }) {
   return (
     <View style={{ gap: espaco.xs }}>
       <Texto variante="rotulo">{titulo}</Texto>
@@ -32,7 +32,7 @@ function Opcoes<T extends string>({ titulo, opcoes, valor, aoMudar }: { titulo: 
     </View>
   );
 }
-const lista = <T extends string>(nomes: Record<T, string>) => (Object.keys(nomes) as T[]).map((valor) => ({ valor, titulo: nomes[valor] }));
+export const lista = <T extends string>(nomes: Record<T, string>) => (Object.keys(nomes) as T[]).map((valor) => ({ valor, titulo: nomes[valor] }));
 
 function Registrar({ aluno, emRisco, canalInicial, aoFechar }: { aluno: string; emRisco: boolean; canalInicial?: Canal; aoFechar: () => void }) {
   const { executar, executando } = useAcao();
