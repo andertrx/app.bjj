@@ -142,6 +142,7 @@ Em Financeiro, Cobrar atrasados. Uma linha por quem paga, somando todas as cobra
 Quem procurou a academia e ainda não é aluno: nome, WhatsApp, origem, dia da experimental, observação e quando falar de novo. Sem funil em colunas.
 
 - *Falar agora:* quem nunca foi chamado, quem tem retorno para hoje e quem tem experimental hoje ou sem resposta. Depois da aula, marcar "veio" ou "faltou" traz a pessoa de volta com a mensagem certa.
+- *Na chamada:* a recepção escolhe a aula, e o nome aparece para quem dá a aula, que responde "veio" ou "faltou". O professor vê só o nome. Se a aula for cancelada ou sair da grade, a pessoa volta para falar agora, para remarcar. A resposta precisa de internet.
 - *Fim:* cadastrar como aluno já leva nome e telefone para a ficha; quem não fechou fica com o motivo e pode ser chamado de novo.
 - *De onde vêm:* nos últimos 90 dias, quantos procuraram, fizeram a experimental e viraram alunos, por origem.
 - *Quem vê:* permissão própria. Dono sempre; gestor e recepção já começam com ela; professor, só se o dono liberar.

@@ -62,6 +62,9 @@ begin
 
   insert into public.aulas (academia_id, turma_id, data, hora, duracao, chamada_encerrada_em)
     select ac, tu.id, d::date, hora, duracao, case when d < hoje then (d::date + time '22:00') at time zone 'America/Sao_Paulo' end from tu, generate_series(hoje - 180, hoje + 28, interval '1 day') d where extract(dow from d) = any (dias);
+  -- Quem tem experimental marcada entra na primeira aula daquele dia, se houver.
+  update public.interessados i set turma_id = a.turma_id, experimental_hora = a.hora from (select distinct on (data) data, turma_id, hora from public.aulas where academia_id = ac order by data, hora, turma_id) a
+    where i.academia_id = ac and i.veio is null and a.data = i.experimental_em;
   insert into public.presencas (academia_id, aula_id, aluno_id, situacao, origem, checkin_em)
     select ac, a.id, al.id, 'confirmada', 'chamada', (a.data + a.hora) at time zone 'America/Sao_Paulo' from public.aulas a join tu on tu.id = a.turma_id join al on al.turma = tu.nome
     where a.academia_id = ac and a.data < hoje and a.data >= hoje - make_interval(months => al.meses) and abs(hashtext(a.data::text || al.nome)) % 100 < 84

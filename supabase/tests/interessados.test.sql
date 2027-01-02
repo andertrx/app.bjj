@@ -100,6 +100,50 @@ select t.entrar('dono'); select definir_permissao_papel(t.id('A'), 'professor', 
 select t.entrar('prof');
 select is(t.erro(format('select ver_interessados(%L)', t.id('A'))), 'passou', 'o dono pode liberar para o professor');
 
+-- ------------------------------------------------------------ na chamada
+select t.entrar('dono'); select definir_permissao_papel(t.id('A'), 'professor', 'interessados.gerenciar', false);
+select t.sair();
+insert into t.v (n) values ('turma'), ('outra'), ('aula'), ('aula_outra');
+insert into turmas (id, academia_id, unidade_id, modalidade_id, nome, vagas) select t.id(x), t.id('A'), (select id from unidades where academia_id = t.id('A')), (select id from modalidades where academia_id = t.id('A') limit 1), x, 20 from unnest(array['turma', 'outra']) x;
+insert into turma_professores (academia_id, turma_id, vinculo_id) select t.id('A'), t.id('turma'), id from vinculos where conta_id = t.id('prof');
+-- A aula é agora: a chamada só abre perto dela.
+insert into aulas (id, academia_id, turma_id, data, hora, duracao) select t.id(a), t.id('A'), t.id(tu), i::date, i::time, 60 from (values ('aula', 'turma'), ('aula_outra', 'outra')) x(a, tu), date_trunc('minute', now() at time zone 'America/Sao_Paulo') i;
+create function t.marcada(tu text) returns jsonb language sql stable security definer as $$ select jsonb_build_object('nome', 'Vera Visita', 'experimental_em', data, 'experimental_hora', to_char(hora, 'HH24:MI'), 'turma', t.id(tu)) from public.aulas where id = t.id('aula') $$;
+grant execute on function t.marcada(text) to authenticated;
+select t.entrar('recepcao');
+select is(t.salvar(null, t.marcada('turma') || '{"experimental_hora": "03:33"}'), 'Esta aula não está na agenda. Escolha de novo.', 'só vale aula que existe');
+select is(t.salvar(null, t.marcada('turma')), 'passou', 'marca numa aula da agenda');
+select is((t.ver('Vera Visita') ->> 'turma') || (t.ver('Vera Visita') ->> 'mudou') || (t.ver('Vera Visita') ->> 'hoje'), 'turmafalsetrue', 'e a lista mostra a turma');
+select t.sair();
+insert into t.v select 'vera', id from interessados where nome = 'Vera Visita';
+select t.entrar('prof');
+select is(ver_chamada(t.id('aula')) -> 'visitas', jsonb_build_array(jsonb_build_object('id', t.id('vera'), 'nome', 'Vera Visita', 'veio', null)), 'o professor vê só o nome, na chamada');
+select is(t.erro(format('select marcar_experimental(%L, true)', t.id('vera'))), 'Você não tem permissão para fazer isso.', 'mas não cuida dos interessados');
+select marcar_visita(t.id('aula'), t.id('vera'), true);
+select is(ver_chamada(t.id('aula')) #>> '{visitas,0,veio}', 'true', 'diz que veio');
+select is(t.erro(format('select marcar_visita(%L, %L, true)', t.id('aula'), t.id('irma'))), 'Você não tem permissão para fazer isso.', 'não responde por quem não é desta aula');
+select is(t.erro(format('select marcar_visita(%L, %L, true)', t.id('aula_outra'), t.id('vera'))), 'Você não tem permissão para fazer isso.', 'nem pela aula de outro professor');
+select t.entrar('recepcao');
+select is((t.ver('Vera Visita') ->> 'veio') || (t.ver('Vera Visita') ->> 'falar'), 'truetrue', 'a recepção recebe a resposta para convidar');
+select adiar_interessado(t.id('vera'), t.hj() + 2);
+select t.entrar('prof'); select marcar_visita(t.id('aula'), t.id('vera'), true);
+select t.entrar('recepcao');
+select is(t.ver('Vera Visita') ->> 'falar_em', (t.hj() + 2)::text, 'repetir a resposta não apaga o retorno combinado');
+select t.entrar('prof'); select marcar_visita(t.id('aula'), t.id('vera'), null);
+select is(ver_chamada(t.id('aula')) #> '{visitas,0,veio}', 'null'::jsonb, 'dá para desfazer');
+select t.entrar('mae');
+select is(t.erro(format('select marcar_visita(%L, %L, true)', t.id('aula'), t.id('vera'))), 'Você não tem permissão para fazer isso.', 'família não responde');
+select t.entrar('fora');
+select is(t.erro(format('select marcar_visita(%L, %L, true)', t.id('aula'), t.id('vera'))), 'Você não tem permissão para fazer isso.', 'outra academia não responde');
+select is(t.erro(format('select salvar_interessado(%L, null, %L)', t.id('B'), t.marcada('turma') || '{"telefone":"81999990000","origem":"google"}')), 'Esta aula não está na agenda. Escolha de novo.', 'nem marca em turma alheia');
+select t.mudar(format($q$update public.aulas set situacao = 'cancelada', cancelada_por = 'pessoa' where id = %L$q$, t.id('aula')));
+select t.entrar('recepcao');
+select is((t.ver('Vera Visita') ->> 'mudou') || (t.ver('Vera Visita') ->> 'falar') || (t.ver('Vera Visita') ->> 'hoje'), 'truetruefalse', 'aula cancelada: é para avisar e remarcar');
+select is(t.salvar('vera', t.marcada('turma') || '{"observacao": "x"}'), 'passou', 'e ainda dá para editar o resto');
+select is(t.salvar('vera', '{"nome": "Vera Visita"}'), 'passou', 'tirar a aula resolve');
+select is(t.ver('Vera Visita') ->> 'mudou', 'false', 'e o aviso some');
+select apagar_interessado(t.id('vera'));
+
 -- ------------------------------------------------------------ mensagens
 select t.entrar('recepcao');
 select is(t.erro(format('select salvar_mensagens_interessados(%L, %L)', t.id('A'), '{}')), 'Você não tem permissão para fazer isso.', 'recepção não muda o texto');

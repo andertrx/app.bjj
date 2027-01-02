@@ -4,10 +4,11 @@ import { Linking, View } from 'react-native';
 
 import { useAcademia } from '@/dados/Academia';
 import { dataDe } from '@/dados/avisos';
-import { faltaResposta, montarConvite, nomeMotivo, nomeOrigem, qualMensagem, quandoAula, type Interessado, type Interessados, type MotivoFim, type Origem } from '@/dados/interessados';
+import { faltaResposta, montarConvite, nomeMotivo, nomeOrigem, qualMensagem, quandoAula, situacaoInteressado, type Interessado, type Interessados, type MotivoFim, type Origem } from '@/dados/interessados';
 import { linkWhatsApp } from '@/dados/retencao';
 import { chamar } from '@/dados/supabase';
 import { useAcao } from '@/dados/useAcao';
+import { useAgenda } from '@/dados/turmas';
 import { hojeIso, horaValida, lerData, mascaraData, mascaraHora, mascaraTelefone, mostrarData, somarDias, telefoneValido } from '@/dados/validar';
 import { espaco } from '@/tema/tokens';
 import { Botao } from '@/ui/Botao';
@@ -16,6 +17,7 @@ import { MessageCircle, Phone } from '@/ui/icones';
 import { Secao } from '@/ui/Pagina';
 import { Confirmacao, Folha } from '@/ui/Sobreposicao';
 import { Texto } from '@/ui/Texto';
+import { Filtro } from '@/ui/Selecao';
 import { lista, Opcoes } from './Contato';
 
 const Erro = ({ texto }: { texto?: string }) =>
@@ -25,20 +27,45 @@ const Erro = ({ texto }: { texto?: string }) =>
     </Texto>
   ) : null;
 
+/** As aulas do dia escolhido. Com uma delas marcada, a pessoa entra na chamada do professor. */
+function AulasDoDia({ dia, turma, hora, aoEscolher }: { dia: string; turma: string | null; hora: string; aoEscolher: (turma: string | null, hora: string) => void }) {
+  const { academia } = useAcademia();
+  const { data } = useAgenda(academia.id, dia, 1);
+  if (!data) return null;
+  const aulas = data.aulas.filter((a) => a.data === dia && a.situacao === 'agendada');
+  if (aulas.length === 0) return <Texto cor="textoSuave">Nenhuma aula na agenda neste dia.</Texto>;
+  const unidades = new Set(aulas.map((a) => a.unidade_id)).size > 1;
+  return (
+    <View style={{ gap: espaco.xs }}>
+      <Texto variante="rotulo">Em qual aula</Texto>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.xs }}>
+        {aulas.map((a) => {
+          const ativo = a.turma_id === turma && a.hora === hora;
+          return <Filtro key={a.id} titulo={`${a.hora} ${a.turma}${unidades ? `, ${a.unidade}` : ''}`} ativo={ativo} aoMudar={() => aoEscolher(ativo ? null : a.turma_id, a.hora)} />;
+        })}
+      </View>
+      <Texto variante="legenda" cor="textoSuave">
+        {turma ? 'O nome aparece na chamada desta aula.' : 'Escolha a aula para o nome aparecer na chamada do professor.'}
+      </Texto>
+    </View>
+  );
+}
+
 function Formulario({ i, aoFechar }: { i?: Interessado; aoFechar: () => void }) {
   const { academia } = useAcademia();
   const { executar, executando } = useAcao();
-  const [d, setD] = useState({ nome: i?.nome ?? '', telefone: mascaraTelefone(i?.telefone ?? ''), origem: i?.origem, dia: i?.experimental_em ? mostrarData(i.experimental_em) : '', hora: i?.experimental_hora ?? '', observacao: i?.observacao ?? '' });
+  const [d, setD] = useState({ nome: i?.nome ?? '', telefone: mascaraTelefone(i?.telefone ?? ''), origem: i?.origem, dia: i?.experimental_em ? mostrarData(i.experimental_em) : '', hora: i?.experimental_hora ?? '', turma: i?.turma_id ?? null, observacao: i?.observacao ?? '' });
   const [erro, setErro] = useState<string>();
   const mudar = (parte: Partial<typeof d>) => setD({ ...d, ...parte });
+  const dia = lerData(d.dia);
   const salvar = async () => {
     if (d.nome.trim().length < 2) return setErro('Informe o nome.');
     if (!telefoneValido(d.telefone)) return setErro('Informe o WhatsApp com DDD.');
     if (!d.origem) return setErro('Diga de onde a pessoa veio.');
-    if (d.dia !== '' && !lerData(d.dia)) return setErro('Dia da experimental: use dia/mês/ano.');
+    if (d.dia !== '' && !dia) return setErro('Dia da experimental: use dia/mês/ano.');
     if (d.hora !== '' && !horaValida(d.hora)) return setErro('Horário: use o formato 19:00.');
     setErro(undefined);
-    const p = { nome: d.nome, telefone: d.telefone, origem: d.origem, observacao: d.observacao, experimental_em: lerData(d.dia), experimental_hora: d.hora };
+    const p = { nome: d.nome, telefone: d.telefone, origem: d.origem, observacao: d.observacao, experimental_em: dia, experimental_hora: d.hora, turma: d.turma };
     if (await executar(() => chamar('salvar_interessado', { p_academia: academia.id, p_interessado: i?.id ?? null, p }), { sucesso: i ? 'Alterações salvas.' : 'Interessado na lista.', aoErro: setErro })) aoFechar();
   };
   return (
@@ -48,15 +75,19 @@ function Formulario({ i, aoFechar }: { i?: Interessado; aoFechar: () => void }) 
       <Opcoes<Origem> titulo="De onde veio" opcoes={lista(nomeOrigem)} valor={d.origem} aoMudar={(origem) => mudar({ origem })} />
       <View style={{ flexDirection: 'row', gap: espaco.sm }}>
         <View style={{ flex: 3 }}>
-          <Campo rotulo="Dia da experimental" valor={d.dia} aoMudar={(v) => mudar({ dia: mascaraData(v) })} inputMode="numeric" placeholder="dd/mm/aaaa" />
+          <Campo rotulo="Dia da experimental" valor={d.dia} aoMudar={(v) => mudar({ dia: mascaraData(v), turma: null })} inputMode="numeric" placeholder="dd/mm/aaaa" />
         </View>
         <View style={{ flex: 2 }}>
-          <Campo rotulo="Horário" valor={d.hora} aoMudar={(v) => mudar({ hora: mascaraHora(v) })} inputMode="numeric" placeholder="19:00" />
+          <Campo rotulo="Horário" valor={d.hora} aoMudar={(v) => mudar({ hora: mascaraHora(v), turma: null })} inputMode="numeric" placeholder="19:00" />
         </View>
       </View>
-      <Texto variante="legenda" cor="textoSuave">
-        Sem dia marcado, a pessoa fica em Falar agora.
-      </Texto>
+      {dia ? (
+        <AulasDoDia dia={dia} turma={d.turma} hora={d.hora} aoEscolher={(turma, hora) => mudar({ turma, hora })} />
+      ) : (
+        <Texto variante="legenda" cor="textoSuave">
+          Sem dia marcado, a pessoa fica em Falar agora.
+        </Texto>
+      )}
       <Campo rotulo="Observação (opcional)" valor={d.observacao} aoMudar={(observacao) => mudar({ observacao })} maxLength={300} multiline ajuda="Ex.: quer treinar à noite. Não escreva dados de saúde." />
       <Erro texto={erro} />
       <Botao titulo={i ? 'Salvar' : 'Guardar interessado'} largo carregando={executando} aoTocar={() => void salvar()} />
@@ -116,8 +147,9 @@ function Ver({ i, d, irPara, aoFechar }: { i: Interessado; d: Interessados; irPa
         {`${mascaraTelefone(i.telefone)}. ${nomeOrigem[i.origem]}, desde ${dataDe(i.criado_em)}.${i.contatado_em ? ` Último contato em ${dataDe(i.contatado_em)}.` : ''}`}
       </Texto>
       {i.observacao && <Texto>{i.observacao}</Texto>}
+      {i.mudou && <Texto cor="alerta">{situacaoInteressado(i, hojeIso())}</Texto>}
       {perguntar && (
-        <Secao titulo={`Aula experimental ${quandoAula(i)}`}>
+        <Secao titulo={`Aula experimental ${quandoAula(i)}`} texto={i.turma ? `${i.turma}. O professor também pode responder na chamada.` : undefined}>
           <View style={{ flexDirection: 'row', gap: espaco.xs }}>
             <View style={{ flex: 1 }}>
               <Botao titulo="Veio" largo desativado={executando} aoTocar={() => marcar(true)} />
@@ -201,7 +233,7 @@ function Conteudo({ i, d, tela, irPara, aoFechar }: { i?: Interessado; d: Intere
   if (tela === 'depois') return <Depois i={i} aoFechar={aoFechar} />;
   if (tela === 'nao_fechou') return <NaoFechou i={i} aoFechar={aoFechar} />;
   // A chave refaz a mensagem quando a resposta da aula muda.
-  return <Ver key={qualMensagem(i)} i={i} d={d} irPara={irPara} aoFechar={aoFechar} />;
+  return <Ver key={`${qualMensagem(i)}${i.mudou}`} i={i} d={d} irPara={irPara} aoFechar={aoFechar} />;
 }
 
 /** Sem `i`, cadastra um novo. */

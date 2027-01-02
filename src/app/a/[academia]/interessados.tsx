@@ -61,7 +61,7 @@ function Conteudo({ d, aoNovo }: { d: Interessados; aoNovo: () => void }) {
                 titulo={i.nome}
                 detalhe={`${situacaoInteressado(i, hoje)}\n${nomeOrigem[i.origem]}`}
                 inicio={<Avatar nome={i.nome} />}
-                abaixo={faltaResposta(i, hoje) ? <Selo titulo={i.hoje ? 'Aula hoje' : 'Diga se veio'} tom="alerta" /> : undefined}
+                abaixo={i.mudou || faltaResposta(i, hoje) ? <Selo titulo={i.mudou ? 'Remarcar' : i.hoje ? 'Aula hoje' : 'Diga se veio'} tom="alerta" /> : undefined}
                 aoTocar={() => {
                   setId(i.id);
                   setAberta(true);

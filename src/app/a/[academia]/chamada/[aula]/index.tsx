@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { useAcademia } from '@/dados/Academia';
-import { aplicar, encerrar, marcar, reabrirNoAparelho, useChamada, useFila, type AlunoChamada, type Chamada, type Marca } from '@/dados/chamada';
+import { aplicar, encerrar, marcar, reabrirNoAparelho, useChamada, useFila, type AlunoChamada, type Chamada, type Marca, type Visita } from '@/dados/chamada';
 import { DIAS } from '@/dados/horarios';
 import { chamar } from '@/dados/supabase';
 import { fimDaAula } from '@/dados/turmas';
@@ -14,7 +14,7 @@ import { EscolherAluno } from '@/telas/EscolherAluno';
 import { FotoAluno } from '@/telas/FotoAluno';
 import { useTema } from '@/tema/Tema';
 import { espaco } from '@/tema/tokens';
-import { Cartao, Selo } from '@/ui/Basicos';
+import { Avatar, Cartao, Selo } from '@/ui/Basicos';
 import { Botao, BotaoIcone } from '@/ui/Botao';
 import { Consulta } from '@/ui/Consulta';
 import { Erro, Mensagem, SemPermissao } from '@/ui/Estados';
@@ -57,6 +57,41 @@ function LinhaAluno({ a, ultimo, aoAbrir, children }: { a: AlunoChamada; ultimo:
   );
 }
 
+/** Quem veio conhecer. Vai direto para o servidor, sem passar pela fila do aparelho. */
+function Visitas({ aula, visitas }: { aula: string; visitas: Visita[] }) {
+  const { cores } = useTema();
+  const { executar } = useAcao();
+  const responder = (v: Visita, veio: boolean | null) =>
+    void executar(() => chamar('marcar_visita', { p_aula: aula, p_interessado: v.id, p_veio: veio }), { sucesso: veio === null ? 'Resposta desfeita.' : veio ? 'Anotado. A recepção já pode convidar.' : 'Anotado. A recepção pode remarcar.' });
+  return (
+    <Secao titulo="Aula experimental" texto="Ainda não é aluno. Diga se a pessoa veio.">
+      <Cartao semPreenchimento>
+        {visitas.map((v, i) => (
+          <View key={v.id} style={{ flexDirection: 'row', alignItems: 'center', gap: espaco.sm, minHeight: 68, paddingVertical: espaco.sm, paddingLeft: espaco.md, paddingRight: espaco.xs, borderBottomWidth: i === visitas.length - 1 ? 0 : 1, borderColor: cores.borda }}>
+            <Avatar nome={v.nome} />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Texto variante="destaque" numberOfLines={2}>
+                {v.nome}
+              </Texto>
+              <Texto variante="legenda" cor="textoSuave">
+                {v.veio === null ? 'Veio conhecer?' : v.veio ? 'Veio' : 'Faltou'}
+              </Texto>
+            </View>
+            {v.veio === null ? (
+              <>
+                <BotaoIcone icone={X} rotulo={`${v.nome} faltou`} aoTocar={() => responder(v, false)} />
+                <BotaoIcone icone={Check} rotulo={`${v.nome} veio`} aoTocar={() => responder(v, true)} />
+              </>
+            ) : (
+              <BotaoIcone icone={Undo2} rotulo={`Desfazer resposta de ${v.nome}`} aoTocar={() => responder(v, null)} />
+            )}
+          </View>
+        ))}
+      </Cartao>
+    </Secao>
+  );
+}
+
 function FichaRapida({ a, aoFechar }: { a: AlunoChamada; aoFechar: () => void }) {
   const router = useRouter();
   const { academia } = useAcademia();
@@ -95,6 +130,7 @@ function Lista({ servidor }: { servidor: Chamada }) {
   const [folha, setFolha] = useState<'incluir' | AlunoChamada | null>(null);
   const [fechar, setFechar] = useState(false);
   const daAula = { aula: c.id, academia: academia.id, titulo: `${c.turma}, ${mostrarData(c.data).slice(0, 5)} às ${c.hora}` };
+  const visitas = c.visitas ?? [];
   const aberta = !c.chamada_encerrada;
   const de = (s: AlunoChamada['situacao']) => c.alunos.filter((a) => a.situacao === s);
   const esperando = de('pendente');
@@ -143,6 +179,7 @@ function Lista({ servidor }: { servidor: Chamada }) {
         )}
       </Cartao>
 
+      {visitas.length > 0 && <Visitas aula={c.id} visitas={visitas} />}
       {esperando.length > 0 && (
         <Secao titulo="Fizeram check-in">
           {linhas(esperando, (a) => (
@@ -180,7 +217,7 @@ function Lista({ servidor }: { servidor: Chamada }) {
           ))}
         </Secao>
       )}
-      {c.alunos.length === 0 && (
+      {c.alunos.length + visitas.length === 0 && (
         <Cartao>
           <Texto cor="textoSuave">Ninguém na lista ainda. Os check-ins aparecem aqui, e você pode incluir alunos.</Texto>
         </Cartao>

@@ -28,6 +28,8 @@ const sim = async (acao, corpo = {}) => (await fetch(`http://127.0.0.1:${porta}/
     await botao(p, 'Aceitar convite').click();
     await p.waitForURL(base);
   };
+  /** A tela confere o pagamento a cada 8 segundos: a espera precisa passar disso. */
+  const pago = (texto) => aluno.getByText(texto).filter({ visible: true }).first().waitFor({ timeout: 20_000 });
   try {
     await passo('academia com recepção, aluno e cobranças', async () => {
       await dona.goto(`${SITE}/criar-conta`);
@@ -89,7 +91,7 @@ const sim = async (acao, corpo = {}) => (await fetch(`http://127.0.0.1:${porta}/
       await botao(aluno, 'Copiar código Pix').waitFor();
       await conferir(aluno, 'asaas-pix');
       await sim('pagar', { ref: referencia('Kimono') });
-      await ver(aluno, /R\$\s250,00 em Pix/); // sem recarregar: a tela descobre sozinha
+      await pago(/R\$\s250,00 em Pix/); // sem recarregar: a tela descobre sozinha
       await conferir(aluno, 'asaas-pago');
     });
 
@@ -107,7 +109,7 @@ const sim = async (acao, corpo = {}) => (await fetch(`http://127.0.0.1:${porta}/
       await pagina.getByRole('button', { name: 'Pagar com cartão' }).click();
       await pagina.getByText('CONFIRMED').waitFor();
       await pagina.close();
-      await ver(aluno, /em Cartão de crédito/);
+      await pago(/em Cartão de crédito/);
       await aluno.goto(`${base}/pagamentos`);
       await ver(aluno, 'Visa final 2220');
       await conferir(aluno, 'asaas-cartao');

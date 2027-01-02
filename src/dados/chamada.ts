@@ -25,7 +25,12 @@ export type AlunoChamada = {
   alerta: string | null;
   faixa?: (Nivel & { grau: number }) | null;
 };
-export type Chamada = Aula & { abre: string; abre_em: string; encerrada_por: string | null; idade_min: number | null; idade_max: number | null; alunos: AlunoChamada[] };
+/** Aula experimental marcada para esta aula. Nulo: ninguém disse se veio. */
+export type Visita = { id: string; nome: string; veio: boolean | null };
+export type Chamada = Aula & {
+  /** Falta nas cópias guardadas no aparelho antes desta versão. */
+  visitas?: Visita[];
+  abre: string; abre_em: string; encerrada_por: string | null; idade_min: number | null; idade_max: number | null; alunos: AlunoChamada[] };
 
 export type Marca = { situacao: 'confirmada' | 'recusada' | 'limpar'; em: string; nome: string };
 /** O que foi marcado neste aparelho e o servidor ainda não recebeu. */
