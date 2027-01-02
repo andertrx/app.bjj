@@ -1,11 +1,14 @@
 import { CircleAlert, Eye, EyeOff, Search, X } from '@/ui/icones';
 import { useId, useState } from 'react';
-import { TextInput, View, type TextInputProps } from 'react-native';
+import { Platform, TextInput, View, type TextInputProps, type TextStyle } from 'react-native';
 
 import { useTema } from '@/tema/Tema';
 import { espaco, raio, TOQUE_MINIMO, tipografia } from '@/tema/tokens';
 import { BotaoIcone } from './Botao';
 import { Texto } from './Texto';
+
+// O navegador pinta de azul o que ele preenche sozinho. A espera longa mantém a cor do campo.
+const SEM_PINTURA = Platform.OS === 'web' ? ({ transitionProperty: 'background-color', transitionDuration: '86400s' } as TextStyle) : null;
 
 type Props = Omit<TextInputProps, 'style' | 'onChangeText' | 'value'> & {
   rotulo: string;
@@ -58,6 +61,7 @@ export function Campo({ rotulo, valor, aoMudar, ajuda, erro, tipo = 'texto', lin
           onBlur={() => setFoco(false)}
           style={[
             tipografia.corpo,
+            SEM_PINTURA,
             { lineHeight: undefined, flex: 1, minHeight: resto.multiline ? 24 + linhas * 24 : undefined, textAlignVertical: resto.multiline ? 'top' : undefined, minWidth: 0, color: cores.texto, paddingVertical: espaco.sm, paddingRight: espaco.sm, outlineWidth: 0 },
           ]}
         />

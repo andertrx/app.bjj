@@ -18,11 +18,12 @@ const porCodigo: Record<string, string> = {
   '23514': 'Confira os dados: algum campo está fora do formato.',
 };
 
-type ErroConhecido = { code?: string; message?: string; name?: string };
+type ErroConhecido = { code?: string; message?: string; name?: string; status?: number };
 
 export function semInternet(erro: unknown): boolean {
   const e = erro as ErroConhecido;
-  return e?.name === 'AuthRetryableFetchError' || /failed to fetch|network request failed|networkerror|load failed/i.test(e?.message ?? '');
+  // O login usa o mesmo nome de erro quando o servidor responde com falha: aí a internet está boa.
+  return (e?.name === 'AuthRetryableFetchError' && !e.status) || /failed to fetch|network request failed|networkerror|load failed/i.test(e?.message ?? '');
 }
 
 /** Traduz qualquer falha para uma frase que a pessoa entende. */

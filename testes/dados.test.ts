@@ -25,6 +25,8 @@ describe('mensagens de erro', () => {
     expect(mensagemDoErro(new Error('duplicate key violates constraint'))).toMatch(/^Não deu certo/);
     expect(mensagemDoErro({ code: '42501', message: 'permission denied for table contas' })).toBe('Você não tem permissão para fazer isso.');
     expect(mensagemDoErro(null)).toMatch(/^Não deu certo/);
+    expect(mensagemDoErro({ name: 'AuthRetryableFetchError', status: 500, message: '{}' })).toMatch(/^Não deu certo/);
+    expect(mensagemDoErro({ name: 'AuthRetryableFetchError', status: 0, message: 'Failed to fetch' })).toMatch(/^Sem internet/);
   });
   it('mostra a mensagem do servidor quando ela é para a pessoa', () =>
     expect(mensagemDoErro({ code: 'P0001', message: 'A academia precisa ter ao menos um dono.' })).toBe('A academia precisa ter ao menos um dono.'));
