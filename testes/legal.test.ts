@@ -15,9 +15,8 @@ test('rascunho avisa que é rascunho e nenhum campo some em silêncio', () => {
   }
 });
 
-test('enquanto faltar empresa ou revisão, o lançamento fica barrado', () => {
+test('enquanto faltar nome, empresa ou revisão, o lançamento fica barrado', () => {
   const faltam = pendencias();
   for (const [campo, nome] of Object.entries(NOMES)) expect(faltam.join().includes(nome)).toBe(!identidade[campo as keyof typeof identidade]);
-  expect(faltam.join()).not.toContain('o nome em app.json');
   expect(faltam.join()).toContain('advogado');
 });

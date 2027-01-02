@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "Tatame Flow",
+    "name": "Jiu-jitsu (nome provisório)",
     "slug": "app-bjj",
     "version": "0.1.0",
     "orientation": "default",
-    "scheme": "tatameflow",
+    "scheme": "appbjj",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#121416",
     "ios": {
