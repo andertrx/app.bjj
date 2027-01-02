@@ -17,6 +17,7 @@ Para falar sobre privacidade, escreva para {{email}}. Para assuntos da sua matr�
 - Conta: nome, e-mail, senha embaralhada (ninguém consegue ler) e os documentos que você aceitou.
 - Cadastro: nascimento, telefone, CPF, endereço, contato de emergência e foto, quando a academia pede ou você envia.
 - Treino: turmas, reservas, presenças, atrasos, graduações, observações dos professores, eventos e resultados.
+- Federação: a federação em que o aluno é registrado, o número, a validade e se a academia conferiu. É opcional, e não consultamos nem enviamos nada à federação.
 - Saúde: respostas do questionário e atestados, só se você autorizar.
 - Documentos: os arquivos que você ou a academia anexam.
 - Pagamentos: planos, cobranças, recibos, comprovantes e compras na loja.
