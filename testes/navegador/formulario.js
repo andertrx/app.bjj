@@ -69,7 +69,12 @@ const { chromium, SITE, mail, sql, problemas, abrir, conferir, botao, campo, ver
       atual = dona;
       await dona.goto(base);
       await ver(dona, '1 interessado para chamar');
-      await dona.goto(`${base}/interessados`);
+      await dona.getByRole('button', { name: 'Avisos, 1 novo' }).filter({ visible: true }).first().waitFor();
+      await dona.goto(`${base}/avisos`);
+      await dona.getByRole('button', { name: /^Pedido de aula experimental/ }).filter({ visible: true }).last().click();
+      await ver(dona, 'Ver interessados');
+      await conferir(dona, 'formulario-aviso');
+      await botao(dona, 'Ver interessados').click();
       await dona.getByRole('button', { name: /^Nina Nova/ }).click();
       await ver(dona, 'Pediu pelo formulário. A aula é para uma criança ou adolescente. Turma: Kids.');
       if (!(await campo(dona, 'Mensagem').inputValue()).startsWith('Oi, Nina!')) problemas.push('sem a mensagem de primeiro contato');

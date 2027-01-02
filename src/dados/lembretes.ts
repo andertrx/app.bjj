@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { chamar } from './supabase';
 
 export type Canal = 'email' | 'push';
-export type Grupo = 'comunicados' | 'aulas' | 'graduacao' | 'pagamentos';
+export type Grupo = 'comunicados' | 'aulas' | 'graduacao' | 'pagamentos' | 'interessados';
 export type Aparelho = { id: string; nome: string; plataforma: 'ios' | 'android'; visto_em: string };
 export type Preferencias = { email: boolean; push: boolean; endereco: string; grupos: { grupo: Grupo; email: boolean; push: boolean }[]; aparelhos: Aparelho[] };
 export const nomeGrupo: Record<Grupo, { titulo: string; detalhe: string }> = {
@@ -11,6 +11,7 @@ export const nomeGrupo: Record<Grupo, { titulo: string; detalhe: string }> = {
   aulas: { titulo: 'Aulas', detalhe: 'Cancelamento, vaga aberta e lembrete de aula reservada' },
   graduacao: { titulo: 'Graduação', detalhe: 'Cada graduação nova' },
   pagamentos: { titulo: 'Pagamentos e loja', detalhe: 'Vencimentos, confirmações e pedidos' },
+  interessados: { titulo: 'Pedidos de aula experimental', detalhe: 'Quando alguém preenche o formulário da academia' },
 };
 export const usePreferencias = () => useQuery({ queryKey: ['preferencias'], queryFn: () => chamar<Preferencias>('ver_preferencias') });
 

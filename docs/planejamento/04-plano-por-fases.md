@@ -186,8 +186,8 @@ Judô e muay thai entraram no mesmo sistema: o dono escolhe o esporte ao criar a
 - *Troca:* o dono troca o esporte até informar a primeira graduação.
 - *Falta:* os textos legais ainda falam só em jiu-jitsu (revisão com o advogado).
 
-### Para depois
+### Aviso de pedido pelo formulário
 
-- Aviso no sino quando entra um pedido pelo formulário de aula experimental (pedido em 02/01/2027).
+Feito em 02/01/2027. Quem tem a permissão de cuidar de interessados recebe no sino, e por e-mail e celular quando esses canais estiverem ligados. O aviso não leva nome nem telefone. Pedidos seguidos viram um aviso só, até ser lido ou passar uma hora.
 
 Não estavam no pedido e não serão feitos sem você pedir: nota fiscal de serviço (NFS-e), comissão de professores, catraca, e chat entre alunos. Nota fiscal e comissão podem entrar depois sem refazer o modelo.

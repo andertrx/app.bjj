@@ -14,8 +14,8 @@ import { Folha } from '@/ui/Sobreposicao';
 import { Texto } from '@/ui/Texto';
 import { Toque } from '@/ui/Toque';
 
-const icones: Record<TipoAviso, Icone> = { comunicado: Megaphone, aula: CalendarX, vaga: UserPlus, graduacao: Award, pagamento: Wallet, vencimento: Wallet, lembrete_aula: Clock, pedido: ShoppingBag, evento: Ticket };
-const irPara: Partial<Record<TipoAviso, string>> = { aula: 'Ver agenda', vaga: 'Ver agenda', graduacao: 'Ver a ficha', pagamento: 'Ver pagamento', vencimento: 'Ver pagamento', lembrete_aula: 'Ver agenda', pedido: 'Ver o pedido', evento: 'Ver o evento' };
+const icones: Record<TipoAviso, Icone> = { comunicado: Megaphone, aula: CalendarX, vaga: UserPlus, graduacao: Award, pagamento: Wallet, vencimento: Wallet, lembrete_aula: Clock, pedido: ShoppingBag, evento: Ticket, interessado: UserPlus };
+const irPara: Partial<Record<TipoAviso, string>> = { aula: 'Ver agenda', vaga: 'Ver agenda', graduacao: 'Ver a ficha', pagamento: 'Ver pagamento', vencimento: 'Ver pagamento', lembrete_aula: 'Ver agenda', pedido: 'Ver o pedido', evento: 'Ver o evento', interessado: 'Ver interessados' };
 
 /** No celular o sino fica ao lado do título; nas telas grandes, já está no topo do app. */
 export const SinoNoTitulo = () => (useFormato() === 'celular' ? <Sino /> : null);
