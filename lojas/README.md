@@ -12,9 +12,9 @@ npm run legal
 
 | O quê | Onde |
 |---|---|
-| Nome do app (até 30 letras), empresa, CNPJ, endereço e e-mail de privacidade | `src/dados/identidade.json`; depois `npm run legal -- rascunho-3` e `npm run icones` |
+| Empresa, CNPJ, endereço e e-mail de privacidade | `src/dados/identidade.json`; depois `npm run legal -- rascunho-5` e `npm run icones` |
 | Revisão do advogado | editar `legal/*.md`; depois `npm run legal -- 2027-03` (a data da versão aprovada) |
-| Nome, identificadores e projeto do Expo | `app.json` |
+| Identificadores e projeto do Expo | `app.json` |
 | Endereço do site na internet | nos links abaixo, no lugar de `SITE` |
 | Senhas das contas de demonstração | direto nos painéis das lojas, nunca no repositório |
 
@@ -27,7 +27,7 @@ npm run legal
 
 ## Textos
 
-**Nome (30):** a definir
+**Nome (30):** Tatame Flow
 
 **Subtítulo na Apple (30):** Academia de jiu-jitsu em dia
 

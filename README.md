@@ -1,4 +1,4 @@
-# App de jiu-jitsu (nome provisório)
+# Tatame Flow
 
 Gestão para academias de jiu-jitsu. Um só código para web, Android e iOS, com Expo e TypeScript.
 

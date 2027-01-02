@@ -47,7 +47,7 @@ select t.sair();
 with v as (insert into vinculos (academia_id, conta_id) select t.id('A'), id from t.v where n in ('gestor', 'recepcao', 'prof', 'outro') returning id, conta_id)
   insert into vinculo_papeis (academia_id, vinculo_id, papel) select t.id('A'), v.id, case when x.n in ('prof', 'outro') then 'professor' else x.n end::papel from v join t.v x on x.id = v.conta_id;
 -- Ana é a própria professora. Caio (10 anos no ano) é filho da mãe. Teo faz 16 neste ano.
-with n as (insert into pessoas (academia_id, nome, nascimento) select t.id('A'), x, d from (values ('mae', '1985-01-01'::date), ('ana', '1990-01-01'), ('caio', make_date(extract(year from current_date)::int - 10, 12, 31)), ('teo', make_date(extract(year from current_date)::int - 16, 12, 31)), ('davi', '1992-01-01'), ('eva', '1993-01-01')) v(x, d) returning id, nome)
+with n as (insert into pessoas (academia_id, nome, nascimento) select t.id('A'), x, d from (values ('mae', '1985-01-01'::date), ('ana', '1990-01-01'), ('caio', make_date(extract(year from (now() at time zone 'America/Sao_Paulo')::date)::int - 10, 12, 31)), ('teo', make_date(extract(year from (now() at time zone 'America/Sao_Paulo')::date)::int - 16, 12, 31)), ('davi', '1992-01-01'), ('eva', '1993-01-01')) v(x, d) returning id, nome)
   insert into t.v (n, id) select 'p_' || nome, id from n;
 update pessoas set nome = 'Caio Lima Souza' where id = t.id('p_caio');
 insert into alunos (id, academia_id, unidade_id, matricula, inicio) select v.id, t.id('A'), (select id from unidades where academia_id = t.id('A')), row_number() over (order by n), '2024-01-01' from t.v v where n like 'p\_%' and n <> 'p_mae';
@@ -69,13 +69,13 @@ select is((select count(*) from auditoria where academia_id = t.id('A') and tabe
 
 -- ------------------------------------------------------------ faixa de chegada
 select t.entrar('prof');
-select is(t.erro($$ select registrar_graduacoes(t.id('A'), t.item('p_davi', 'Adulto', 'azul', 0), current_date) $$), 'davi: informe antes a faixa atual.', 'sem faixa informada não gradua');
+select is(t.erro($$ select registrar_graduacoes(t.id('A'), t.item('p_davi', 'Adulto', 'azul', 0), (now() at time zone 'America/Sao_Paulo')::date) $$), 'davi: informe antes a faixa atual.', 'sem faixa informada não gradua');
 select lives_ok($$ select informar_faixas(t.id('A'), jsonb_build_array(jsonb_build_object('aluno', t.id('p_davi'), 'nivel', t.nivel('Adulto', 'branca'), 'grau', 0, 'data', '2026-01-01', 'aulas_grau', 25))) $$, 'o professor informa a faixa de chegada');
 select throws_ok($$ select informar_faixas(t.id('A'), jsonb_build_array(jsonb_build_object('aluno', t.id('p_davi'), 'nivel', t.nivel('Adulto', 'azul'), 'grau', 0))) $$, 'P0001', 'davi já tem faixa registrada.', 'não informa duas vezes');
 select throws_ok($$ select informar_faixas(t.id('A'), jsonb_build_array(jsonb_build_object('aluno', t.id('p_eva'), 'nivel', t.nivel('Adulto', 'branca'), 'grau', 0))) $$, '42501', null, 'não informa aluno de outra turma');
 select throws_ok($$ select informar_faixas(t.id('A'), jsonb_build_array(jsonb_build_object('aluno', t.id('p_ana'), 'nivel', t.nivel('Adulto', 'preta'), 'grau', 0))) $$, '42501', null, 'o professor não informa a própria faixa');
 select t.entrar('dono');
-select lives_ok($$ select informar_faixas(t.id('A'), jsonb_build_array(jsonb_build_object('aluno', t.id('p_ana'), 'nivel', t.nivel('Adulto', 'marrom'), 'grau', 4, 'data', '2026-01-01', 'faixa_desde', '2020-01-01', 'aulas_faixa', 400), jsonb_build_object('aluno', t.id('p_eva'), 'nivel', t.nivel('Adulto', 'azul'), 'grau', 4, 'data', current_date - 10, 'faixa_desde', current_date - 60, 'aulas_faixa', 500), jsonb_build_object('aluno', t.id('p_teo'), 'nivel', t.nivel('Infantil', 'verde'), 'grau', 2, 'data', '2026-01-01'))) $$, 'o dono informa vários');
+select lives_ok($$ select informar_faixas(t.id('A'), jsonb_build_array(jsonb_build_object('aluno', t.id('p_ana'), 'nivel', t.nivel('Adulto', 'marrom'), 'grau', 4, 'data', '2026-01-01', 'faixa_desde', '2020-01-01', 'aulas_faixa', 400), jsonb_build_object('aluno', t.id('p_eva'), 'nivel', t.nivel('Adulto', 'azul'), 'grau', 4, 'data', (now() at time zone 'America/Sao_Paulo')::date - 10, 'faixa_desde', (now() at time zone 'America/Sao_Paulo')::date - 60, 'aulas_faixa', 500), jsonb_build_object('aluno', t.id('p_teo'), 'nivel', t.nivel('Infantil', 'verde'), 'grau', 2, 'data', '2026-01-01'))) $$, 'o dono informa vários');
 
 -- ------------------------------------------------------------ cálculo
 select is(t.px('p_davi') ->> 'grau', '1', 'o próximo passo é o primeiro grau');
@@ -90,40 +90,40 @@ select is((t.px('p_davi') ->> 'progresso')::numeric, 0.967, 'progresso pelas aul
 select t.treinar('p_davi', 'um', '2026-05-01', 1);
 select is(t.px('p_davi') ->> 'apto', 'true', 'com 30 fica apto');
 select is(t.px('p_eva') ->> 'apto', 'false', 'aulas sobrando não compensam o tempo mínimo');
-select is((t.px('p_eva') ->> 'libera_em')::date, ((current_date - 60) + interval '24 months')::date, 'o tempo conta desde a faixa, não desde o grau');
+select is((t.px('p_eva') ->> 'libera_em')::date, (((now() at time zone 'America/Sao_Paulo')::date - 60) + interval '24 months')::date, 'o tempo conta desde a faixa, não desde o grau');
 select is(t.px('p_ana') ->> 'tipo' || ',' || (t.px('p_ana') ->> 'apto'), 'faixa,true', 'marrom com tudo cumprido fica apta à preta');
 select is(t.px('p_teo') ->> 'tipo' || ',' || jsonb_array_length(t.px('p_teo') -> 'opcoes'), 'trilha,2', 'quem faz 16 no ano muda de trilha, com duas opções');
 
 -- ------------------------------------------------------------ registrar
 select t.entrar('dono');
-select throws_ok($$ select registrar_graduacoes(t.id('A'), t.item('p_davi', 'Adulto', 'branca', 1), current_date) $$, '42501', null, 'o dono começa sem graduar');
+select throws_ok($$ select registrar_graduacoes(t.id('A'), t.item('p_davi', 'Adulto', 'branca', 1), (now() at time zone 'America/Sao_Paulo')::date) $$, '42501', null, 'o dono começa sem graduar');
 select t.entrar('recepcao');
-select throws_ok($$ select registrar_graduacoes(t.id('A'), t.item('p_davi', 'Adulto', 'branca', 1), current_date) $$, '42501', null, 'a recepção não gradua');
+select throws_ok($$ select registrar_graduacoes(t.id('A'), t.item('p_davi', 'Adulto', 'branca', 1), (now() at time zone 'America/Sao_Paulo')::date) $$, '42501', null, 'a recepção não gradua');
 select throws_ok($$ select ver_graduacao(t.id('A')) $$, '42501', null, 'a recepção não vê aptos');
 select t.entrar('mae');
-select throws_ok($$ select registrar_graduacoes(t.id('A'), t.item('p_caio', 'Infantil', 'branca', 1), current_date) $$, '42501', null, 'a família não gradua');
+select throws_ok($$ select registrar_graduacoes(t.id('A'), t.item('p_caio', 'Infantil', 'branca', 1), (now() at time zone 'America/Sao_Paulo')::date) $$, '42501', null, 'a família não gradua');
 select throws_ok($$ select ver_graduacao(t.id('A')) $$, '42501', null, 'a família não vê a lista de aptos');
 select t.entrar('outro');
-select throws_ok($$ select registrar_graduacoes(t.id('A'), t.item('p_davi', 'Adulto', 'branca', 1), current_date) $$, '42501', null, 'professor de outra turma não gradua');
+select throws_ok($$ select registrar_graduacoes(t.id('A'), t.item('p_davi', 'Adulto', 'branca', 1), (now() at time zone 'America/Sao_Paulo')::date) $$, '42501', null, 'professor de outra turma não gradua');
 select is(jsonb_array_length(ver_graduacao(t.id('A'))), 1, 'e só vê os alunos dele');
 select t.entrar('prof');
-select throws_ok($$ select registrar_graduacoes(t.id('A'), t.item('p_ana', 'Adulto', 'preta', 0), current_date) $$, '42501', null, 'ninguém gradua a si');
-select throws_ok($$ select registrar_graduacoes(t.id('A'), t.item('p_davi', 'Adulto', 'branca', 1), current_date + 1) $$, 'P0001', 'A data da graduação não pode ser no futuro.', 'data futura não vale');
-select is(t.erro($$ select registrar_graduacoes(t.id('A'), t.item('p_davi', 'Adulto', 'azul', 0), current_date) $$), 'davi: fora das exigências. Escreva a justificativa.', 'pular passo exige justificativa');
-select is(t.erro($$ select registrar_graduacoes(t.id('A'), t.item('p_davi', 'Adulto', 'branca', 1) || t.item('p_teo', 'Infantil', 'verde', 3), current_date) $$), 'teo: fora das exigências. Escreva a justificativa.', 'um do lote fora das exigências barra o lote');
+select throws_ok($$ select registrar_graduacoes(t.id('A'), t.item('p_ana', 'Adulto', 'preta', 0), (now() at time zone 'America/Sao_Paulo')::date) $$, '42501', null, 'ninguém gradua a si');
+select throws_ok($$ select registrar_graduacoes(t.id('A'), t.item('p_davi', 'Adulto', 'branca', 1), (now() at time zone 'America/Sao_Paulo')::date + 1) $$, 'P0001', 'A data da graduação não pode ser no futuro.', 'data futura não vale');
+select is(t.erro($$ select registrar_graduacoes(t.id('A'), t.item('p_davi', 'Adulto', 'azul', 0), (now() at time zone 'America/Sao_Paulo')::date) $$), 'davi: fora das exigências. Escreva a justificativa.', 'pular passo exige justificativa');
+select is(t.erro($$ select registrar_graduacoes(t.id('A'), t.item('p_davi', 'Adulto', 'branca', 1) || t.item('p_teo', 'Infantil', 'verde', 3), (now() at time zone 'America/Sao_Paulo')::date) $$), 'teo: fora das exigências. Escreva a justificativa.', 'um do lote fora das exigências barra o lote');
 select is((select count(*) from jsonb_array_elements(ver_jornada(t.id('p_davi')) -> 'historico')), 1::bigint, 'e ninguém do lote foi graduado');
-insert into t.v (n, txt) select 'cert', registrar_graduacoes(t.id('A'), t.item('p_davi', 'Adulto', 'branca', 1, 'sobrou'), current_date, 'Boa!') #>> '{0,codigo}';
+insert into t.v (n, txt) select 'cert', registrar_graduacoes(t.id('A'), t.item('p_davi', 'Adulto', 'branca', 1, 'sobrou'), (now() at time zone 'America/Sao_Paulo')::date, 'Boa!') #>> '{0,codigo}';
 select is(t.px('p_davi') ->> 'grau' || ',' || (t.px('p_davi') #>> '{tem,aulas}'), '2,0', 'depois do grau a contagem recomeça');
 select is(ver_jornada(t.id('p_davi')) #>> '{historico,0,justificativa}', null, 'dentro das exigências não guarda justificativa');
 select t.sair();
 select is((select exigencias #>> '{exige,aulas}' from graduacoes where id = t.ultima('p_davi')), '30', 'guarda o que era exigido na época');
 select t.entrar('prof');
-select throws_ok($$ select registrar_graduacoes(t.id('A'), t.item('p_davi', 'Adulto', 'branca', 1), current_date) $$, 'P0001', 'davi já tem esta graduação ou uma maior.', 'tocar duas vezes não repete');
-select lives_ok($$ select registrar_graduacoes(t.id('A'), t.item('p_davi', 'Adulto', 'azul', 0, 'Campeão estadual'), current_date) $$, 'com justificativa o professor decide');
+select throws_ok($$ select registrar_graduacoes(t.id('A'), t.item('p_davi', 'Adulto', 'branca', 1), (now() at time zone 'America/Sao_Paulo')::date) $$, 'P0001', 'davi já tem esta graduação ou uma maior.', 'tocar duas vezes não repete');
+select lives_ok($$ select registrar_graduacoes(t.id('A'), t.item('p_davi', 'Adulto', 'azul', 0, 'Campeão estadual'), (now() at time zone 'America/Sao_Paulo')::date) $$, 'com justificativa o professor decide');
 select is(t.px('p_davi') #>> '{faixa,nome}' || ',' || (t.px('p_davi') ->> 'grau'), 'azul,1', 'segue da faixa nova');
-select lives_ok($$ select registrar_graduacoes(t.id('A'), t.item('p_teo', 'Adulto', 'azul', 0), current_date) $$, 'a passagem para o adulto não pede justificativa');
-select throws_ok($$ select registrar_graduacoes(t.id('A'), t.item('p_davi', 'Adulto', 'branca', 3, 'voltar atrás'), current_date) $$, 'P0001', 'davi já tem esta graduação ou uma maior.', 'não rebaixa');
-select throws_ok($$ insert into graduacoes (academia_id, aluno_id, nivel_id, grau, tipo, data) values (t.id('A'), t.id('p_davi'), t.nivel('Adulto', 'preta'), 0, 'promocao', current_date) $$, '42501', null, 'ninguém grava direto na tabela');
+select lives_ok($$ select registrar_graduacoes(t.id('A'), t.item('p_teo', 'Adulto', 'azul', 0), (now() at time zone 'America/Sao_Paulo')::date) $$, 'a passagem para o adulto não pede justificativa');
+select throws_ok($$ select registrar_graduacoes(t.id('A'), t.item('p_davi', 'Adulto', 'branca', 3, 'voltar atrás'), (now() at time zone 'America/Sao_Paulo')::date) $$, 'P0001', 'davi já tem esta graduação ou uma maior.', 'não rebaixa');
+select throws_ok($$ insert into graduacoes (academia_id, aluno_id, nivel_id, grau, tipo, data) values (t.id('A'), t.id('p_davi'), t.nivel('Adulto', 'preta'), 0, 'promocao', (now() at time zone 'America/Sao_Paulo')::date) $$, '42501', null, 'ninguém grava direto na tabela');
 
 -- ------------------------------------------------------------ anular
 select throws_ok($$ select anular_graduacao(t.ultima('p_davi'), 'motivo qualquer') $$, '42501', null, 'o professor começa sem anular');
@@ -162,12 +162,12 @@ select t.entrar('gestor');
 select throws_ok($$ select definir_permissao_papel(t.id('A'), 'dono', 'graduacao.registrar', true) $$, '42501', null, 'o gestor não mexe na permissão do dono');
 select t.entrar('dono');
 select lives_ok($$ select definir_permissao_papel(t.id('A'), 'dono', 'graduacao.registrar', true) $$, 'o dono liga para si');
-select lives_ok($$ select registrar_graduacoes(t.id('A'), t.item('p_ana', 'Adulto', 'preta', 0), current_date) $$, 'e passa a graduar qualquer aluno');
+select lives_ok($$ select registrar_graduacoes(t.id('A'), t.item('p_ana', 'Adulto', 'preta', 0), (now() at time zone 'America/Sao_Paulo')::date) $$, 'e passa a graduar qualquer aluno');
 
 -- ------------------------------------------------------------ família e certificado
 select t.entrar('prof');
 select informar_faixas(t.id('A'), jsonb_build_array(jsonb_build_object('aluno', t.id('p_caio'), 'nivel', t.nivel('Infantil', 'branca'), 'grau', 0)));
-insert into t.v (n, txt) select 'kids', registrar_graduacoes(t.id('A'), t.item('p_caio', 'Infantil', 'branca', 1, 'Evoluiu muito'), current_date) #>> '{0,codigo}';
+insert into t.v (n, txt) select 'kids', registrar_graduacoes(t.id('A'), t.item('p_caio', 'Infantil', 'branca', 1, 'Evoluiu muito'), (now() at time zone 'America/Sao_Paulo')::date) #>> '{0,codigo}';
 select t.entrar('mae');
 select is(ver_jornada(t.id('p_caio')) ->> 'grau', '1', 'a mãe vê a jornada do filho');
 select is(ver_jornada(t.id('p_caio')) #>> '{historico,0,justificativa}', null, 'mas não a justificativa interna');

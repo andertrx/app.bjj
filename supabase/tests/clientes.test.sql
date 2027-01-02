@@ -43,13 +43,13 @@ insert into t.v (n) values ('ficha');
 insert into pessoas (id, academia_id, nome, nascimento, conta_id) values (t.id('ficha'), t.id('A'), 'Ana Segredo', '1990-01-01', t.id('aluno'));
 insert into alunos (id, academia_id, unidade_id, matricula, inicio) select t.id('ficha'), t.id('A'), id, 1, '2025-01-01' from unidades where academia_id = t.id('A');
 select t.entrar('dona');
-insert into t.v select 'cob', criar_cobranca(t.id('ficha'), t.id('ficha'), current_date + 5, 'Mensalidade', 20000);
+insert into t.v select 'cob', criar_cobranca(t.id('ficha'), t.id('ficha'), (now() at time zone 'America/Sao_Paulo')::date + 5, 'Mensalidade', 20000);
 
 -- ------------------------------------------------------------ professor e financeiro
 select t.sair();
 create function t.tentar(cmd text) returns text language plpgsql as $$ begin execute cmd; return 'passou'; exception when insufficient_privilege then return 'recusado'; end $$;
 create function t.financeiro() returns text language sql as $$
-  select concat_ws(',', t.tentar(format('select ver_cobranca(%L)', t.id('cob'))), t.tentar(format('select resumo_financeiro(%L, date_trunc(''month'', current_date)::date)', t.id('A'))), t.tentar(format('select ver_despesas(%L, date_trunc(''month'', current_date)::date)', t.id('A'))));
+  select concat_ws(',', t.tentar(format('select ver_cobranca(%L)', t.id('cob'))), t.tentar(format('select resumo_financeiro(%L, date_trunc(''month'', (now() at time zone ''America/Sao_Paulo'')::date)::date)', t.id('A'))), t.tentar(format('select ver_despesas(%L, date_trunc(''month'', (now() at time zone ''America/Sao_Paulo'')::date)::date)', t.id('A'))));
 $$;
 grant execute on all functions in schema t to authenticated;
 select t.entrar('prof');
@@ -58,7 +58,7 @@ select t.entrar('dona');
 select lives_ok(format($$ select definir_permissao_pessoa(%L, 'cobrancas.ver', true), definir_permissao_pessoa(%L, 'cobrancas.receber', true) $$, t.id('v-prof'), t.id('v-prof')), 'a dona libera mensalidades para um professor');
 select t.entrar('prof');
 select is(t.financeiro(), 'passou,recusado,recusado', 'esse professor vê cobranças, sem faturamento nem despesas');
-select is(t.tentar(format($$ select receber_cobranca(%L, 'pix', current_date) $$, t.id('cob'))), 'passou', 'e dá baixa em uma mensalidade');
+select is(t.tentar(format($$ select receber_cobranca(%L, 'pix', (now() at time zone 'America/Sao_Paulo')::date) $$, t.id('cob'))), 'passou', 'e dá baixa em uma mensalidade');
 select t.entrar('prof2');
 select is(t.financeiro(), 'recusado,recusado,recusado', 'o outro professor continua sem acesso');
 select throws_ok(format($$ select definir_permissao_papel(%L, 'professor', 'financeiro.ver', true) $$, t.id('A')), '42501', null, 'professor não libera para si mesmo');
