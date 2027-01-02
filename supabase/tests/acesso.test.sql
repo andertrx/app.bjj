@@ -127,6 +127,7 @@ insert into contatos_cobranca (academia_id, pagador_id, canal, resultado, ate) v
 insert into interessados (academia_id, nome, telefone, origem) values (t.id('B'), 'Interessada B', '81999990000', 'google');
 insert into links_experimental (academia_id, codigo, aberta) values (t.id('B'), 'experimentalb', true);
 insert into envios_experimental (academia_id) values (t.id('B'));
+insert into registros_federacao (academia_id, aluno_id, federacao_id, numero) values (t.id('B'), t.id('alunoB'), 'jj_ibjjf', 'B-1');
 insert into aula_planos (aula_id, academia_id, plano) values (t.aula('turmaB'), t.id('B'), 'segredo');
 insert into aluno_consentimentos (academia_id, aluno_id, termo_id, por) select t.id('B'), t.id('alunoB'), id, 'Rui' from termos where tipo = 'saude' and vigente;
 insert into aluno_documentos (id, academia_id, aluno_id, tipo, nome, arquivo) values (t.novo('docB'), t.id('B'), t.id('alunoB'), 'atestado', 'Atestado', t.id('B') || '/' || t.id('alunoB') || '/doc-00000001.pdf');
@@ -138,7 +139,7 @@ select is_empty($$ select c.relname from pg_class c where c.relnamespace = 'publ
 select is_empty($$ select c.relname from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('v', 'm') $$, 'nenhuma visão contorna a proteção');
 select is_empty($$
   select tablename from pg_tables where schemaname = 'public'
-    and tablename not in ('academias', 'contas', 'administradores_plataforma', 'permissoes', 'permissoes_padrao', 'termos', 'consentimentos', 'questionarios_saude', 'modelos_graduacao', 'preferencias_contato', 'aparelhos_push', 'canais_envio', 'faixas_preco', 'ajustes_preco')
+    and tablename not in ('academias', 'contas', 'administradores_plataforma', 'permissoes', 'permissoes_padrao', 'termos', 'consentimentos', 'questionarios_saude', 'modelos_graduacao', 'preferencias_contato', 'aparelhos_push', 'canais_envio', 'faixas_preco', 'ajustes_preco', 'federacoes')
     and not exists (select 1 from information_schema.columns c where c.table_schema = 'public' and c.table_name = tablename and c.column_name = 'academia_id')
 $$, 'toda tabela nova tem academia_id ou entra nesta lista de propósito');
 

@@ -13,6 +13,7 @@ import { ConvidarPessoa } from '@/telas/ConvidarPessoa';
 import { Consentimentos, Documentos } from '@/telas/Documentos';
 import { BotoesFoto, FotoAluno } from '@/telas/FotoAluno';
 import { Competicoes } from '@/telas/Eventos';
+import { Federacoes } from '@/telas/Federacoes';
 import { Jornada } from '@/telas/Jornada';
 import { Linha } from '@/telas/Linha';
 import { Presencas } from '@/telas/Presencas';
@@ -98,6 +99,7 @@ function Ficha({ f }: { f: MinhaFicha }) {
 
       <Jornada aluno={f.id} nome={nome} />
       <Competicoes aluno={f.id} />
+      <Federacoes aluno={f.id} pergunta={f.eu ? 'Você tem registro em alguma federação?' : `${nome.split(' ')[0]} tem registro em alguma federação?`} />
 
       <Presencas aluno={f.id} />
 

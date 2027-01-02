@@ -208,6 +208,9 @@ export function descrever(r: Registro, permissoes: Record<string, string>, espor
       return r.acao === 'delete' ? `Retirou o acesso de ${alvo}` : `Criou um convite de acesso para ${alvo}`;
     case 'aluno_saude':
       return r.acao === 'delete' ? `Apagou as respostas de saúde de ${alvo}` : `Respondeu o questionário de saúde de ${alvo}`;
+    case 'registros_federacao':
+      if (r.acao === 'update' && !['federacao_id', 'outra', 'numero', 'validade'].some((c) => (novo.campos as string[] | undefined)?.includes(c))) return `Mudou a conferência da federação de ${alvo}`;
+      return `${r.acao === 'insert' ? 'Incluiu' : r.acao === 'delete' ? 'Retirou' : 'Alterou'} uma federação de ${alvo}`;
     case 'aluno_documentos':
       return `${r.acao === 'delete' ? 'Apagou' : 'Enviou'} um documento de ${alvo}`;
     case 'exclusoes':
