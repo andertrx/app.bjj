@@ -125,6 +125,8 @@ insert into riscos (academia_id, aluno_id, motivo, inicio) values (t.id('B'), t.
 insert into contatos_retencao (academia_id, aluno_id, canal, resultado) values (t.id('B'), t.id('alunoB'), 'ligacao', 'outro');
 insert into contatos_cobranca (academia_id, pagador_id, canal, resultado, ate) values (t.id('B'), t.id('alunoB'), 'ligacao', 'prometeu', current_date);
 insert into interessados (academia_id, nome, telefone, origem) values (t.id('B'), 'Interessada B', '81999990000', 'google');
+insert into links_experimental (academia_id, codigo, aberta) values (t.id('B'), 'experimentalb', true);
+insert into envios_experimental (academia_id) values (t.id('B'));
 insert into aula_planos (aula_id, academia_id, plano) values (t.aula('turmaB'), t.id('B'), 'segredo');
 insert into aluno_consentimentos (academia_id, aluno_id, termo_id, por) select t.id('B'), t.id('alunoB'), id, 'Rui' from termos where tipo = 'saude' and vigente;
 insert into aluno_documentos (id, academia_id, aluno_id, tipo, nome, arquivo) values (t.novo('docB'), t.id('B'), t.id('alunoB'), 'atestado', 'Atestado', t.id('B') || '/' || t.id('alunoB') || '/doc-00000001.pdf');
@@ -332,6 +334,8 @@ select throws_ok('select * from academias', '42501', null, 'sem login não lê a
 select throws_ok('select meu_acesso()', '42501', null, 'sem login não chama funções');
 select is(ver_convite((select 'codigo-errado')), null, 'código errado não revela nada');
 select t.sair();
+select is((select string_agg(proname, ', ' order by proname) from pg_proc p where pronamespace = 'public'::regnamespace and has_function_privilege('anon', p.oid, 'execute') and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')),
+  'pedir_experimental, ver_certificado, ver_convite, ver_experimental, ver_matricula', 'sem login, só estas cinco funções');
 
 -- Arquivos
 select ok(privado.academia_do_arquivo('../x/y') is null and privado.academia_do_arquivo('abc') is null, 'pasta inválida de arquivo é ignorada');
@@ -691,7 +695,7 @@ select is_empty('select caso, funcao from ataque where mexeu', 'invasão: nada d
 select is_empty($$ select caso, funcao from ataque where t.vazou(trouxe, t.id('B')) $$, 'invasão: nenhuma resposta traz algo da outra academia');
 -- O que não é recusado por permissão: só o que trata da própria conta ou depende de um código secreto.
 select is_empty($$ select caso, funcao, codigo, recado from ataque where caso <> 'códigos trocados' and codigo <> '42501' and funcao not in ('abrir_checkin', 'aceitar_convite', 'aceitar_termos', 'criar_academia', 'enviar_matricula', 'esquecer_aparelho',
-  'excluir_minha_conta', 'link_aberto', 'loja_aberta', 'manter_so_este_aparelho', 'meus_checkins', 'meus_pedidos', 'minha_familia', 'minhas_aulas', 'registrar_acesso', 'registrar_aparelho', 'retirar_pedido', 'salvar_preferencia', 'treinos_da_familia', 'ver_certificado', 'ver_convite', 'ver_matricula') $$,
+  'excluir_minha_conta', 'link_aberto', 'loja_aberta', 'manter_so_este_aparelho', 'meus_checkins', 'meus_pedidos', 'minha_familia', 'minhas_aulas', 'pedir_experimental', 'registrar_acesso', 'registrar_aparelho', 'retirar_pedido', 'salvar_preferencia', 'treinos_da_familia', 'ver_certificado', 'ver_convite', 'ver_experimental', 'ver_matricula') $$,
   'invasão: o resto é recusado por falta de permissão');
 
 -- Por dentro: aluno e professor sem nenhum vínculo com os alunos da B. Função nova precisa ser recusada ou entrar na lista de propósito.
@@ -704,12 +708,12 @@ with p as (insert into pessoas (academia_id, nome, nascimento, conta_id) values 
   insert into alunos (id, academia_id, unidade_id, matricula, inicio) select p.id, t.id('B'), u.id, 99, '2025-01-01' from p, (select id from unidades where academia_id = t.id('B') limit 1) u;
 create temp table dentro as select 'aluno' caso, * from t.chamar_tudo('curioso', t.id('B'), t.id('B')) union all select 'professor', * from t.chamar_tudo('profB', t.id('B'), t.id('B'));
 select is_empty($$ select funcao, codigo, recado from dentro where caso = 'aluno' and codigo <> '42501' and funcao not in ('abrir_checkin', 'aceitar_convite', 'aceitar_termos', 'autorizar_cartao', 'criar_academia', 'enviar_matricula', 'esquecer_aparelho',
-  'excluir_minha_conta', 'informar_meu_cpf', 'link_aberto', 'listar_turmas', 'loja_aberta', 'manter_so_este_aparelho', 'marcar_avisos', 'meus_checkins', 'meus_pedidos', 'minha_familia', 'minhas_aulas', 'minhas_cobrancas', 'pendencias',
-  'registrar_acesso', 'registrar_aparelho', 'retirar_pedido', 'salvar_preferencia', 'treinos_da_familia', 'ver_agenda', 'ver_aula', 'ver_avisos', 'ver_certificado', 'ver_convite', 'ver_evento', 'ver_eventos', 'ver_loja', 'ver_matricula', 'ver_meu_cartao', 'ver_trilhas', 'ver_turma', 'ver_videos') $$,
+  'excluir_minha_conta', 'informar_meu_cpf', 'link_aberto', 'listar_turmas', 'loja_aberta', 'manter_so_este_aparelho', 'marcar_avisos', 'meus_checkins', 'meus_pedidos', 'minha_familia', 'minhas_aulas', 'minhas_cobrancas', 'pedir_experimental', 'pendencias',
+  'registrar_acesso', 'registrar_aparelho', 'retirar_pedido', 'salvar_preferencia', 'treinos_da_familia', 'ver_agenda', 'ver_aula', 'ver_avisos', 'ver_certificado', 'ver_convite', 'ver_evento', 'ver_eventos', 'ver_experimental', 'ver_loja', 'ver_matricula', 'ver_meu_cartao', 'ver_trilhas', 'ver_turma', 'ver_videos') $$,
   'por dentro: o aluno só alcança o que é dele ou de todos');
 select is_empty($$ select funcao, codigo, recado from dentro where caso = 'professor' and codigo <> '42501' and funcao not in ('abrir_checkin', 'aceitar_convite', 'aceitar_termos', 'criar_academia', 'enviar_matricula', 'esquecer_aparelho', 'excluir_minha_conta',
-  'informar_faixas', 'link_aberto', 'listar_alunos', 'listar_turmas', 'loja_aberta', 'manter_so_este_aparelho', 'marcar_avisos', 'meus_checkins', 'meus_pedidos', 'minha_familia', 'minhas_aulas', 'minhas_cobrancas', 'pendencias', 'presencas_do_dia',
-  'registrar_acesso', 'registrar_aparelho', 'registrar_graduacoes', 'retirar_pedido', 'salvar_preferencia', 'treinos_da_familia', 'ver_agenda', 'ver_aula', 'ver_avisos', 'ver_certificado', 'ver_convite', 'ver_evento', 'ver_eventos', 'ver_graduacao', 'ver_loja',
+  'informar_faixas', 'link_aberto', 'listar_alunos', 'listar_turmas', 'loja_aberta', 'manter_so_este_aparelho', 'marcar_avisos', 'meus_checkins', 'meus_pedidos', 'minha_familia', 'minhas_aulas', 'minhas_cobrancas', 'pedir_experimental', 'pendencias', 'presencas_do_dia',
+  'registrar_acesso', 'registrar_aparelho', 'registrar_graduacoes', 'retirar_pedido', 'salvar_preferencia', 'treinos_da_familia', 'ver_agenda', 'ver_aula', 'ver_avisos', 'ver_certificado', 'ver_convite', 'ver_evento', 'ver_eventos', 'ver_experimental', 'ver_graduacao', 'ver_loja',
   'ver_matricula', 'ver_meu_cartao', 'ver_trilhas', 'ver_turma', 'ver_videos') $$, 'por dentro: o professor não alcança o financeiro nem alunos de outras turmas');
 select is_empty($$ select caso, funcao from dentro where trouxe ~ 'Bia Rocha|Rui Rocha|Beto B|52998224725|529\.982' $$, 'por dentro: nome e CPF de outras famílias não aparecem');
 

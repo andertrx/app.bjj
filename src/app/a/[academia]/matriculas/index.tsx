@@ -3,64 +3,21 @@ import { useState } from 'react';
 
 import { useAcademia } from '@/dados/Academia';
 import { useLinkMatricula, usePedidos } from '@/dados/matricula';
-import { chamar } from '@/dados/supabase';
-import { useAcao } from '@/dados/useAcao';
 import { idade } from '@/dados/validar';
-import { Compartilhar, site } from '@/telas/Compartilhar';
+import { Divulgar } from '@/telas/Divulgar';
 import { Avatar, Cartao, Item } from '@/ui/Basicos';
 import { Botao } from '@/ui/Botao';
 import { Consulta } from '@/ui/Consulta';
 import { Mensagem, SemPermissao } from '@/ui/Estados';
 import { ClipboardList, Share2 } from '@/ui/icones';
 import { Pagina, Secao } from '@/ui/Pagina';
-import { QrCode } from '@/ui/QrCode';
-import { Interruptor } from '@/ui/Selecao';
-import { Confirmacao, Folha } from '@/ui/Sobreposicao';
-import { Texto } from '@/ui/Texto';
-
-function Divulgar() {
-  const { academia } = useAcademia();
-  const link = useLinkMatricula(academia.id, true);
-  const { executar } = useAcao();
-  const [trocar, setTrocar] = useState(false);
-  const mudar = (p_aberta: boolean, p_trocar = false) => chamar('mudar_link_matricula', { p_academia: academia.id, p_aberta, p_trocar });
-  return (
-    <Consulta consulta={link} linhas={1}>
-      {({ codigo, aberta }) => {
-        const url = `${site()}/matricula/${codigo}`;
-        return (
-          <>
-            <Texto cor="textoSuave">Envie o link ou deixe o código na recepção. Cada pedido espera a sua aprovação.</Texto>
-            <Interruptor titulo="Receber matrículas pelo link" ligado={aberta} aoMudar={(v) => void executar(() => mudar(v), { sucesso: v ? 'Matrículas abertas.' : 'Matrículas fechadas.' })} />
-            {aberta && (
-              <>
-                <QrCode texto={url} rotulo="Código para abrir a matrícula com a câmera" />
-                <Compartilhar link={url} texto={`Faça sua matrícula na ${academia.nome}: ${url}`} />
-                <Botao titulo="Trocar o link" variante="discreto" largo aoTocar={() => setTrocar(true)} />
-              </>
-            )}
-            <Confirmacao
-              aberta={trocar}
-              titulo="Trocar o link?"
-              texto="O link e o código impresso atuais param de funcionar. Os pedidos já enviados continuam."
-              acao="Trocar link"
-              aoFechar={() => setTrocar(false)}
-              aoConfirmar={() => {
-                setTrocar(false);
-                void executar(() => mudar(true, true), { sucesso: 'Link trocado.' });
-              }}
-            />
-          </>
-        );
-      }}
-    </Consulta>
-  );
-}
+import { Folha } from '@/ui/Sobreposicao';
 
 export default function Matriculas() {
   const router = useRouter();
   const { academia, pode } = useAcademia();
   const [divulgar, setDivulgar] = useState(false);
+  const link = useLinkMatricula(academia.id, divulgar);
   const pedidos = usePedidos(academia.id, pode('alunos.editar'));
   if (!pode('alunos.editar')) return <SemPermissao voltar={() => router.replace(`/a/${academia.id}`)} />;
   return (
@@ -88,7 +45,19 @@ export default function Matriculas() {
         </Cartao>
       </Secao>
       <Folha aberta={divulgar} titulo="Link de matrícula" aoFechar={() => setDivulgar(false)}>
-        {divulgar && <Divulgar />}
+        {divulgar && (
+          <Divulgar
+            link={link}
+            rpc="mudar_link_matricula"
+            caminho="matricula"
+            explicacao="Envie o link ou deixe o código na recepção. Cada pedido espera a sua aprovação."
+            interruptor="Receber matrículas pelo link"
+            abriu="Matrículas abertas."
+            fechou="Matrículas fechadas."
+            qr="Código para abrir a matrícula com a câmera"
+            convite={`Faça sua matrícula na ${academia.nome}:`}
+          />
+        )}
       </Folha>
     </Pagina>
   );

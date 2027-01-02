@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
+import type { PaginaMatricula } from './matricula';
 import { chamar } from './supabase';
 import { mostrarData } from './validar';
 
@@ -20,6 +21,12 @@ export type Interessados = { demonstracao: boolean; mensagens: Mensagens; aberto
 
 export const useInteressados = (academia: string, ligado = true) => useQuery({ queryKey: ['interessados', academia], enabled: ligado, queryFn: () => chamar<Interessados>('ver_interessados', { p_academia: academia }) });
 export const useMensagensInteressados = (academia: string, ligado: boolean) => useQuery({ queryKey: ['mensagens-interessados', academia], enabled: ligado, queryFn: () => chamar<Mensagens>('ver_mensagens_interessados', { p_academia: academia }) });
+
+/** O formulário público, sem login. Nulo: fechado ou link trocado. */
+export type PaginaExperimental = Pick<PaginaMatricula, 'academia' | 'cidade' | 'cor' | 'logo' | 'unidades' | 'turmas'>;
+export const useExperimental = (codigo: string) => useQuery({ queryKey: ['experimental', codigo], queryFn: () => chamar<PaginaExperimental | null>('ver_experimental', { p_codigo: codigo }) });
+export const useLinkExperimental = (academia: string, ligado: boolean) =>
+  useQuery({ queryKey: ['link-experimental', academia], enabled: ligado, queryFn: () => chamar<{ codigo: string; aberta: boolean }>('link_experimental', { p_academia: academia }) });
 
 export const nomeOrigem: Record<Origem, string> = { indicacao: 'Indicação', instagram: 'Instagram', google: 'Google', passou: 'Passou na frente', evento: 'Evento', outro: 'Outro' };
 export const nomeMotivo: Record<MotivoFim, string> = { preco: 'Preço', horario: 'Horário', distancia: 'Distância', outra_academia: 'Foi para outra academia', sem_resposta: 'Parou de responder', outro: 'Outro' };

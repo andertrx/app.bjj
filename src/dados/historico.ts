@@ -199,6 +199,8 @@ export function descrever(r: Registro, permissoes: Record<string, string>): stri
       return r.acao === 'delete' ? 'Recusou um pedido de matrícula' : `Aprovou a matrícula de ${alvo}`;
     case 'links_matricula':
       return novo.trocou ? 'Trocou o link de matrícula' : `${novo.aberta ? 'Abriu' : 'Fechou'} as matrículas pelo link`;
+    case 'links_experimental':
+      return novo.trocou ? 'Trocou o link da aula experimental' : `${novo.aberta ? 'Abriu' : 'Fechou'} o formulário de aula experimental`;
     case 'acessos_pessoa':
       return r.acao === 'delete' ? `Retirou o acesso de ${alvo}` : `Criou um convite de acesso para ${alvo}`;
     case 'aluno_saude':

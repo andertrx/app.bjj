@@ -4,10 +4,11 @@ import { View } from 'react-native';
 
 import { useAcademia } from '@/dados/Academia';
 import { dataDe } from '@/dados/avisos';
-import { explicarOrigem, faltaResposta, nomeMotivo, nomeOrigem, situacaoInteressado, useInteressados, type Interessados } from '@/dados/interessados';
+import { explicarOrigem, faltaResposta, nomeMotivo, nomeOrigem, situacaoInteressado, useInteressados, useLinkExperimental, type Interessados } from '@/dados/interessados';
 import { chamar } from '@/dados/supabase';
 import { useAcao } from '@/dados/useAcao';
 import { hojeIso } from '@/dados/validar';
+import { Divulgar } from '@/telas/Divulgar';
 import { FolhaInteressado } from '@/telas/Interessado';
 import { useFormato } from '@/tema/Tema';
 import { espaco } from '@/tema/tokens';
@@ -15,10 +16,10 @@ import { Avatar, Cartao, Item, Selo } from '@/ui/Basicos';
 import { Botao } from '@/ui/Botao';
 import { Consulta } from '@/ui/Consulta';
 import { Mensagem, SemPermissao } from '@/ui/Estados';
-import { CircleCheck, Clock, History, Settings, UserPlus, type Icone } from '@/ui/icones';
+import { CircleCheck, Clock, History, Settings, Share2, UserPlus, type Icone } from '@/ui/icones';
 import { Pagina, Secao } from '@/ui/Pagina';
 import { Filtro } from '@/ui/Selecao';
-import { Confirmacao } from '@/ui/Sobreposicao';
+import { Confirmacao, Folha } from '@/ui/Sobreposicao';
 
 type Grupo = 'falar' | 'esperando' | 'encerrados';
 const vazios: Record<Grupo, { icone: Icone; titulo: string; texto: string }> = {
@@ -103,6 +104,8 @@ export default function TelaInteressados() {
   const celular = useFormato() === 'celular';
   const consulta = useInteressados(academia.id, pode('interessados.gerenciar'));
   const [novo, setNovo] = useState(false);
+  const [divulgar, setDivulgar] = useState(false);
+  const link = useLinkExperimental(academia.id, divulgar && pode('interessados.gerenciar'));
   const base = `/a/${academia.id}`;
   if (!pode('interessados.gerenciar')) return <SemPermissao voltar={() => router.replace(base as Href)} />;
   return (
@@ -111,8 +114,9 @@ export default function TelaInteressados() {
       texto="Quem procurou a academia e ainda não é aluno."
       voltarPara={celular ? `${base}/ajustes` : undefined}
       acao={
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.xs }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.xs, flexShrink: 1 }}>
           <Botao titulo="Novo" rotulo="Novo interessado" icone={UserPlus} aoTocar={() => setNovo(true)} />
+          <Botao titulo="Formulário" rotulo="Formulário de aula experimental" icone={Share2} variante="secundario" aoTocar={() => setDivulgar(true)} />
           {pode('academia.editar') && <Botao titulo="Mensagens" rotulo="Mudar as mensagens para interessados" icone={Settings} variante="secundario" aoTocar={() => router.push(`${base}/ajustes/interessados` as Href)} />}
         </View>
       }>
@@ -124,6 +128,21 @@ export default function TelaInteressados() {
           </>
         )}
       </Consulta>
+      <Folha aberta={divulgar} titulo="Formulário de aula experimental" aoFechar={() => setDivulgar(false)}>
+        {divulgar && (
+          <Divulgar
+            link={link}
+            rpc="mudar_link_experimental"
+            caminho="experimental"
+            explicacao="Um link para o Instagram ou o WhatsApp. A pessoa deixa nome e telefone, sem criar conta, e aparece em Falar agora para você combinar o dia."
+            interruptor="Receber pedidos pelo formulário"
+            abriu="Formulário aberto."
+            fechou="Formulário fechado."
+            qr="Código para abrir o formulário com a câmera"
+            convite={`Marque sua aula experimental na ${academia.nome}:`}
+          />
+        )}
+      </Folha>
     </Pagina>
   );
 }

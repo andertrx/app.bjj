@@ -143,6 +143,7 @@ Quem procurou a academia e ainda não é aluno: nome, WhatsApp, origem, dia da e
 
 - *Falar agora:* quem nunca foi chamado, quem tem retorno para hoje e quem tem experimental hoje ou sem resposta. Depois da aula, marcar "veio" ou "faltou" traz a pessoa de volta com a mensagem certa.
 - *Na chamada:* a recepção escolhe a aula, e o nome aparece para quem dá a aula, que responde "veio" ou "faltou". O professor vê só o nome. Se a aula for cancelada ou sair da grade, a pessoa volta para falar agora, para remarcar. A resposta precisa de internet.
+- *Formulário público:* link sem login, desligado até a academia abrir. Pede nome, WhatsApp, origem, para quem é e a turma (opcional). Limite por endereço de internet (15 por hora) e por academia (60 por hora, 200 por dia), no servidor; o endereço é guardado embaralhado e some em um dia. Não revela quem já está na lista. O aviso de privacidade fica na própria página; falta citar o formulário na política, na revisão com o advogado.
 - *Fim:* cadastrar como aluno já leva nome e telefone para a ficha; quem não fechou fica com o motivo e pode ser chamado de novo.
 - *De onde vêm:* nos últimos 90 dias, quantos procuraram, fizeram a experimental e viraram alunos, por origem.
 - *Quem vê:* permissão própria. Dono sempre; gestor e recepção já começam com ela; professor, só se o dono liberar.

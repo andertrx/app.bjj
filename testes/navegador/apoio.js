@@ -95,6 +95,8 @@ async function criarConta(p, nome, email) {
 async function aceitar(p) {
   await p.getByRole('switch', { name: /Li e aceito/ }).click();
   await botao(p, 'Continuar').click();
+  // Só segue com o aceite gravado: os roteiros vão direto ao banco depois daqui.
+  await p.getByRole('switch', { name: /Li e aceito/ }).waitFor({ state: 'detached' });
 }
 const passo = async (nome, f) => {
   await f();
