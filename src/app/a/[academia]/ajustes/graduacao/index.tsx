@@ -3,11 +3,13 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { useAcademia } from '@/dados/Academia';
+import { comPeca, nomeEsporte } from '@/dados/esportes';
 import { useTrilhas, type Exigencia, type NivelEditavel, type Trilha } from '@/dados/graduacao';
 import { chamar } from '@/dados/supabase';
 import { useAcao } from '@/dados/useAcao';
 import { mostrarData } from '@/dados/validar';
 import { Amostra, maiuscula } from '@/telas/EscolherFaixa';
+import { TrocarEsporte } from '@/telas/EscolherEsporte';
 import { espaco } from '@/tema/tokens';
 import { Cartao, Item, Selo } from '@/ui/Basicos';
 import { Botao } from '@/ui/Botao';
@@ -25,7 +27,7 @@ const exigido = (e: Exigencia | undefined) => (e ? [e.aulas && `${e.aulas} aulas
 function resumo(n: NivelEditavel, primeira: boolean): string {
   const faixa = exigido(n.exigencias.find((e) => e.grau === 0));
   const graus = n.exigencias.filter((e) => e.grau > 0).length;
-  return [primeira ? 'Primeira faixa' : faixa ? `Para receber: ${faixa}` : 'Sem exigência para receber', n.grausMaximo === 0 ? 'Sem graus' : `${n.grausMaximo} ${n.grausMaximo === 1 ? 'grau' : 'graus'}${graus < n.grausMaximo ? `, ${n.grausMaximo - graus} sem exigência` : ''}`].join('. ');
+  return [primeira ? comPeca(n.esporte, 'Primeira faixa') : faixa ? `Para receber: ${faixa}` : 'Sem exigência para receber', n.grausMaximo === 0 ? (n.esporte ? '' : 'Sem graus') : `${n.grausMaximo} ${n.grausMaximo === 1 ? 'grau' : 'graus'}${graus < n.grausMaximo ? `, ${n.grausMaximo - graus} sem exigência` : ''}`].filter(Boolean).join('. ');
 }
 
 function FormularioTrilha({ trilha: t, aoFechar }: { trilha: Trilha | null; aoFechar: () => void }) {
@@ -83,13 +85,14 @@ function FormularioTrilha({ trilha: t, aoFechar }: { trilha: Trilha | null; aoFe
 
 export default function AjustesGraduacao() {
   const router = useRouter();
-  const { academia, pode } = useAcademia();
+  const { academia, peca, pode, ehDono } = useAcademia();
   const trilhas = useTrilhas(academia.id);
   const { executar } = useAcao();
   const [edicao, setEdicao] = useState<Trilha | null>(null);
   const [visivel, setVisivel] = useState(false);
   const [vez, setVez] = useState(0);
   const [apagar, setApagar] = useState<Trilha | null>(null);
+  const [trocar, setTrocar] = useState(false);
   const voltar = `/a/${academia.id}/ajustes`;
   if (!pode('graduacao.configurar')) return <SemPermissao voltar={() => router.replace(voltar as Href)} />;
   const abrir = (t: Trilha | null) => {
@@ -99,7 +102,18 @@ export default function AjustesGraduacao() {
   };
   const faixa = (t: Trilha, n?: string) => router.push(`/a/${academia.id}/ajustes/graduacao/${t.id}${n ? `?faixa=${n}` : ''}` as Href);
   return (
-    <Pagina estreita titulo="Faixas e exigências" texto="Mudar uma exigência vale para o próximo passo de cada aluno. As graduações já registradas não mudam." voltarPara={voltar}>
+    <Pagina estreita titulo={peca('Faixas e exigências')} texto="Mudar uma exigência vale para o próximo passo de cada aluno. As graduações já registradas não mudam." voltarPara={voltar}>
+      <Cartao semPreenchimento>
+        <Item
+          titulo={nomeEsporte[academia.esporte ?? 'jiu_jitsu']}
+          detalhe={academia.sistema ? `Escala da ${academia.sistema.toUpperCase()}` : 'Esporte desta academia'}
+          fim={ehDono ? <Botao titulo="Trocar" rotulo="Trocar o esporte" variante="discreto" aoTocar={() => setTrocar(true)} /> : undefined}
+          ultimo
+        />
+      </Cartao>
+      <Folha aberta={trocar} titulo="Trocar o esporte" aoFechar={() => setTrocar(false)}>
+        {trocar && <TrocarEsporte aoFechar={() => setTrocar(false)} />}
+      </Folha>
       <Consulta consulta={trilhas}>
         {(lista) =>
           lista.map((t) => {
@@ -112,14 +126,15 @@ export default function AjustesGraduacao() {
                 ) : (
                   <Cartao>
                     <Selo titulo="A conferir com a sua federação" tom="alerta" />
-                    <Texto>Este é só um ponto de partida. Confira idades e tempos no regulamento da sua federação. As quantidades de aulas são uma sugestão: cada academia decide a sua.</Texto>
+                    <Texto>Este é só um ponto de partida. Confira idades e tempos no regulamento da sua federação.{' '}
+                      {(academia.esporte ?? 'jiu_jitsu') === 'jiu_jitsu' ? 'As quantidades de aulas são uma sugestão: cada academia decide a sua.' : 'Quantidade de aulas não vem preenchida: coloque a sua, se quiser.'}</Texto>
                     <Botao titulo="Já conferi" rotulo={`Já conferi a trilha ${t.nome}`} variante="secundario" aoTocar={() => void executar(() => chamar('mudar_trilha', { p_trilha: t.id, p_acao: 'conferir' }), { sucesso: 'Trilha marcada como conferida.' })} />
                   </Cartao>
                 )}
                 <Cartao semPreenchimento>
                   {t.niveis.length === 0 && (
                     <View style={{ padding: espaco.md }}>
-                      <Texto cor="textoSuave">Nenhuma faixa nesta trilha ainda.</Texto>
+                      <Texto cor="textoSuave">{peca('Nenhuma faixa nesta trilha ainda.')}</Texto>
                     </View>
                   )}
                   {[...ativas, ...retiradas].map((n, i) => (
@@ -127,7 +142,7 @@ export default function AjustesGraduacao() {
                   ))}
                 </Cartao>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.xs }}>
-                  <Botao titulo="Nova faixa" rotulo={`Nova faixa em ${t.nome}`} icone={Plus} variante="secundario" aoTocar={() => faixa(t)} />
+                  <Botao titulo={peca('Nova faixa')} rotulo={peca(`Nova faixa em ${t.nome}`)} icone={Plus} variante="secundario" aoTocar={() => faixa(t)} />
                   <Botao titulo="Editar trilha" rotulo={`Editar trilha ${t.nome}`} variante="discreto" aoTocar={() => abrir(t)} />
                   <Botao titulo="Apagar" rotulo={`Apagar trilha ${t.nome}`} variante="discreto" aoTocar={() => setApagar(t)} />
                 </View>
@@ -143,7 +158,7 @@ export default function AjustesGraduacao() {
       <Confirmacao
         aberta={apagar !== null}
         titulo={`Apagar a trilha ${apagar?.nome ?? ''}?`}
-        texto="As faixas e exigências dela somem. Se algum aluno já foi graduado nela, o sistema não deixa apagar."
+        texto={peca('As faixas e exigências dela somem. Se algum aluno já foi graduado nela, o sistema não deixa apagar.')}
         acao="Apagar trilha"
         aoFechar={() => setApagar(null)}
         aoConfirmar={() => {

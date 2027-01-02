@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { comCopia } from './aparelho';
+import type { Esporte, Sistema } from './esportes';
 import { useSessao } from './Sessao';
 import { sairDaConta } from './sair';
 import { chamar, supabase } from './supabase';
@@ -35,6 +36,9 @@ export type AcademiaAcesso = {
   cor: string;
   logo: string | null;
   situacao: Situacao;
+  /** Pode faltar numa cópia guardada no aparelho por uma versão antiga. */
+  esporte?: Esporte;
+  sistema?: Sistema | null;
   vinculo_id: string;
   papeis: Papel[];
   permissoes: Permissao[];

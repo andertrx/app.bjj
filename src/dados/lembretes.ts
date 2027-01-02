@@ -9,7 +9,7 @@ export type Preferencias = { email: boolean; push: boolean; endereco: string; gr
 export const nomeGrupo: Record<Grupo, { titulo: string; detalhe: string }> = {
   comunicados: { titulo: 'Comunicados e eventos', detalhe: 'Recados da academia, eventos e mudanças de data' },
   aulas: { titulo: 'Aulas', detalhe: 'Cancelamento, vaga aberta e lembrete de aula reservada' },
-  graduacao: { titulo: 'Graduação', detalhe: 'Faixas e graus novos' },
+  graduacao: { titulo: 'Graduação', detalhe: 'Cada graduação nova' },
   pagamentos: { titulo: 'Pagamentos e loja', detalhe: 'Vencimentos, confirmações e pedidos' },
 };
 export const usePreferencias = () => useQuery({ queryKey: ['preferencias'], queryFn: () => chamar<Preferencias>('ver_preferencias') });

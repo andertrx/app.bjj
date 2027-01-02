@@ -55,7 +55,7 @@ const { chromium, SITE, mail, sql, problemas, abrir, conferir, botao, campo, ver
       await campo(dona, 'Título').fill(titulo);
       await campo(dona, 'Assunto').fill(assunto);
       if (faixas) for (const f of faixas) await filtro(dona, f).click();
-      else await dona.getByRole('switch', { name: 'Todas as faixas' }).click();
+      else await dona.getByRole('switch', { name: 'Todos os níveis' }).click();
       if (!publicar) await dona.getByRole('switch', { name: 'Publicar' }).click();
     };
     const cartao = (p, nome) => p.getByRole('button', { name: new RegExp(`^${nome}`) }).filter({ visible: true });
@@ -82,9 +82,9 @@ const { chromium, SITE, mail, sql, problemas, abrir, conferir, botao, campo, ver
       await campo(dona, 'Assunto').fill('Fundamentos');
       await campo(dona, 'Descrição (opcional)').fill('Queixo no peito e braço que bate no chão.');
       await botao(dona, 'Salvar vídeo').click();
-      await ver(dona, 'Escolha as faixas, ou libere para todas.');
+      await ver(dona, 'Escolha os níveis, ou libere para todos.');
       await conferir(dona, 'video-novo');
-      await dona.getByRole('switch', { name: 'Todas as faixas' }).click();
+      await dona.getByRole('switch', { name: 'Todos os níveis' }).click();
       await botao(dona, 'Salvar vídeo').click();
       await ver(dona, 'Vídeo publicado.');
       await ver(dona, 'Queixo no peito e braço que bate no chão.');

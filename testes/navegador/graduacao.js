@@ -142,7 +142,7 @@ const { chromium, SITE, mail, sql, problemas, abrir, conferir, botao, campo, ver
       await ver(mae, 'faltam 20 aulas');
       await conferir(mae, 'inicio-familia-faixa');
       await mae.goto(`${base}/familia/${pessoa('Caio Lima')}`);
-      await ver(mae, 'Faixa informada ao entrar no sistema');
+      await ver(mae, 'Informada ao entrar no sistema');
       await conferir(mae, 'familia-jornada');
       if (await mae.getByRole('button', { name: 'Graduar' }).count()) problemas.push('a família vê o botão Graduar');
     });

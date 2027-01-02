@@ -39,7 +39,7 @@ function Formulario({ v, outros, trilhas }: { v?: Video; outros: Video[]; trilha
     if (repetido) return setErro(`Este vídeo já está cadastrado como “${repetido.titulo}”.`);
     if (titulo.trim().length < 2) return setErro('Dê um título ao vídeo.');
     if (assunto.trim().length < 2) return setErro('Informe o assunto.');
-    if (!todos && niveis.length === 0) return setErro('Escolha as faixas, ou libere para todas.');
+    if (!todos && niveis.length === 0) return setErro('Escolha os níveis, ou libere para todos.');
     setErro(undefined);
     let id = '';
     const ok = await executar(async () => void (id = await chamar<string>('salvar_video', { p_academia: academia.id, p_video: v?.id ?? null, p: { ...endereco, titulo, assunto, descricao, para_todos: todos, niveis, publicado } })), { sucesso: publicado ? 'Vídeo publicado.' : 'Rascunho salvo.', aoErro: setErro });
@@ -66,9 +66,9 @@ function Formulario({ v, outros, trilhas }: { v?: Video; outros: Video[]; trilha
         </View>
       )}
       <Campo rotulo="Descrição (opcional)" valor={descricao} aoMudar={setDescricao} maxLength={1000} multiline placeholder="O que observar, erros comuns" />
-      <Secao titulo="Quem pode ver" texto={todos ? undefined : 'Quem já passou por essas faixas também vê.'}>
+      <Secao titulo="Quem pode ver" texto={todos ? undefined : 'Quem já passou por esses níveis também vê.'}>
         <Cartao>
-          <Interruptor titulo="Todas as faixas" descricao="Qualquer aluno ativo assiste" ligado={todos} aoMudar={setTodos} />
+          <Interruptor titulo="Todos os níveis" descricao="Qualquer aluno ativo assiste" ligado={todos} aoMudar={setTodos} />
           {!todos &&
             trilhas.map((t) => (
               <View key={t.id} role="group" aria-label={t.nome} style={{ gap: espaco.xs }}>

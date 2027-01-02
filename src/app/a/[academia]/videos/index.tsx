@@ -32,7 +32,7 @@ export default function Videos() {
   const base = `/a/${academia.id}`;
   const novo = () => router.push(`${base}/videos/publicar` as Href);
   return (
-    <Pagina titulo="Vídeos" texto={ehEquipe ? undefined : 'Para estudar entre um treino e outro. Novos vídeos aparecem conforme a faixa.'} voltarPara={celular ? (ehEquipe ? `${base}/ajustes` : base) : undefined} acao={publica && <Botao titulo="Novo vídeo" icone={Plus} aoTocar={novo} />}>
+    <Pagina titulo="Vídeos" texto={ehEquipe ? undefined : 'Para estudar entre um treino e outro. Novos vídeos aparecem conforme a graduação.'} voltarPara={celular ? (ehEquipe ? `${base}/ajustes` : base) : undefined} acao={publica && <Botao titulo="Novo vídeo" icone={Plus} aoTocar={novo} />}>
       <Consulta consulta={videos}>
         {(d) => {
           const familia = !d.equipe;
@@ -44,7 +44,7 @@ export default function Videos() {
                 <Mensagem
                   icone={SquarePlay}
                   titulo={parada ? 'Vídeos para quem está treinando' : 'Nenhum vídeo ainda'}
-                  texto={parada ? 'Eles voltam quando a matrícula estiver ativa.' : publica ? 'Cole o link de um vídeo do YouTube ou do Vimeo e escolha as faixas que podem ver.' : 'Quando a academia publicar, eles aparecem aqui.'}
+                  texto={parada ? 'Eles voltam quando a matrícula estiver ativa.' : publica ? 'Cole o link de um vídeo do YouTube ou do Vimeo e escolha quem pode ver.' : 'Quando a academia publicar, eles aparecem aqui.'}
                   acao={publica ? { titulo: 'Cadastrar o primeiro', aoTocar: novo } : undefined}
                 />
               </Cartao>

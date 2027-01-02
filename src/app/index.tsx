@@ -3,6 +3,7 @@ import { Redirect, useRouter } from 'expo-router';
 import { View } from 'react-native';
 
 import { daEquipe, listarPapeis, type Acesso } from '@/dados/acesso';
+import { nomeEsporte } from '@/dados/esportes';
 import { lerDestino } from '@/dados/destinoPendente';
 import { Pedidos } from '@/telas/Pedidos';
 import { Porta } from '@/telas/Porta';
@@ -27,6 +28,8 @@ function Destino({ acesso }: { acesso: Acesso }) {
 
   const perfil = <BotaoIcone icone={UserRound} rotulo="Minha conta" aoTocar={() => router.push('/conta')} />;
   const primeiro = conta.nome.split(' ')[0];
+
+  const variosEsportes = new Set(academias.map((a) => a.esporte)).size > 1;
 
   // Quem mandou matrícula é aluno ou responsável: só o andamento dela interessa aqui.
   if (academias.length === 0 && !admin && pedidos.length > 0)
@@ -65,7 +68,7 @@ function Destino({ acesso }: { acesso: Acesso }) {
             <TemaAcademia key={a.id} cor={a.cor}>
               <Item
                 titulo={a.nome}
-                detalhe={a.situacao === 'suspensa' ? 'Acesso suspenso. Fale com o suporte.' : listarPapeis(a.papeis)}
+                detalhe={a.situacao === 'suspensa' ? 'Acesso suspenso. Fale com o suporte.' : [variosEsportes && a.esporte && nomeEsporte[a.esporte], listarPapeis(a.papeis)].filter(Boolean).join('. ')}
                 inicio={<Marca nome={a.nome} logo={a.logo} tamanho={44} />}
                 fim={a.situacao === 'suspensa' ? <Selo titulo="Suspensa" tom="alerta" /> : undefined}
                 aoTocar={a.situacao === 'ativa' ? () => router.push(`/a/${a.id}`) : undefined}

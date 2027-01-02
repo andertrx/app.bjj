@@ -29,8 +29,8 @@ const grupos: { valor: Grupo; titulo: string; vazio: string }[] = [
   { valor: 'todos', titulo: 'Com faixa', vazio: 'Nenhum aluno com faixa informada.' },
 ];
 
-function detalhe(a: AlunoGraduacao): string {
-  if (!a.informada) return 'Faixa não informada';
+function detalhe(a: AlunoGraduacao, peca: (s: string) => string): string {
+  if (!a.informada) return peca('Faixa não informada');
   const atual = descreverFaixa(a.faixa, a.grau);
   const p = a.proximo;
   if (!p) return atual;
@@ -52,7 +52,7 @@ function Marcador({ nome, marcado, aoTocar }: { nome: string; marcado: boolean; 
 
 function Lista({ alunos, grupo, aoTrocar }: { alunos: AlunoGraduacao[]; grupo: Grupo; aoTrocar: (g: Grupo) => void }) {
   const router = useRouter();
-  const { academia } = useAcademia();
+  const { academia, peca } = useAcademia();
   const [busca, setBusca] = useState('');
   const [marcados, setMarcados] = useState<string[]>([]);
   const [folha, setFolha] = useState<'graduar' | 'informar' | null>(null);
@@ -72,7 +72,7 @@ function Lista({ alunos, grupo, aoTrocar }: { alunos: AlunoGraduacao[]; grupo: G
         {grupos.map((g) => (
           <Filtro
             key={g.valor}
-            titulo={g.titulo}
+            titulo={peca(g.titulo)}
             quantidade={alunos.filter((a) => noGrupo(a, g.valor)).length}
             ativo={g.valor === grupo}
             aoMudar={() => {
@@ -89,19 +89,19 @@ function Lista({ alunos, grupo, aoTrocar }: { alunos: AlunoGraduacao[]; grupo: G
         </View>
       )}
       <Cartao semPreenchimento>
-        {lista.length === 0 && <Mensagem icone={Award} titulo="Ninguém aqui" texto={busca ? 'Mude a busca.' : grupos.find((g) => g.valor === grupo)!.vazio} />}
+        {lista.length === 0 && <Mensagem icone={Award} titulo="Ninguém aqui" texto={busca ? 'Mude a busca.' : peca(grupos.find((g) => g.valor === grupo)!.vazio)} />}
         {lista.map((a, i) => (
           <View key={a.id} style={{ flexDirection: 'row', alignItems: 'center' }}>
             {possiveis.length > 0 && (selecionavel(a, grupo) ? <Marcador nome={a.nome} marcado={marcados.includes(a.id)} aoTocar={() => setMarcados((m) => (m.includes(a.id) ? m.filter((x) => x !== a.id) : [...m, a.id]))} /> : <View style={{ width: 48 }} />)}
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Item titulo={a.nome} detalhe={detalhe(a)} inicio={<FotoAluno nome={a.nome} foto={a.foto} corFaixa={a.informada ? a.faixa.cor : undefined} />} aoTocar={() => router.push(`/a/${academia.id}/alunos/${a.id}` as Href)} ultimo={i === lista.length - 1} />
+              <Item titulo={a.nome} detalhe={detalhe(a, peca)} inicio={<FotoAluno nome={a.nome} foto={a.foto} corFaixa={a.informada ? a.faixa.cor : undefined} />} aoTocar={() => router.push(`/a/${academia.id}/alunos/${a.id}` as Href)} ultimo={i === lista.length - 1} />
             </View>
           </View>
         ))}
       </Cartao>
       {escolhidos.length > 0 && (
         <Botao
-          titulo={grupo === 'sem' ? `Informar faixa de ${escolhidos.length}` : `Graduar ${escolhidos.length}`}
+          titulo={grupo === 'sem' ? peca(`Informar faixa de ${escolhidos.length}`) : `Graduar ${escolhidos.length}`}
           icone={Award}
           largo
           aoTocar={() => {
@@ -110,7 +110,7 @@ function Lista({ alunos, grupo, aoTrocar }: { alunos: AlunoGraduacao[]; grupo: G
           }}
         />
       )}
-      <Folha aberta={folha !== null} titulo={folha === 'informar' ? 'Faixa atual' : naFolha.length === 1 ? `Graduar ${naFolha[0].nome.split(' ')[0]}` : 'Graduar'} aoFechar={fechar}>
+      <Folha aberta={folha !== null} titulo={folha === 'informar' ? peca('Faixa atual') : naFolha.length === 1 ? `Graduar ${naFolha[0].nome.split(' ')[0]}` : 'Graduar'} aoFechar={fechar}>
         {folha === 'graduar' && <Graduar pessoas={naFolha} aoFechar={fechar} />}
         {folha === 'informar' && <InformarFaixa pessoas={naFolha} aoFechar={fechar} />}
       </Folha>
@@ -120,7 +120,7 @@ function Lista({ alunos, grupo, aoTrocar }: { alunos: AlunoGraduacao[]; grupo: G
 
 export default function Graduacao() {
   const router = useRouter();
-  const { academia, pode, ehDono } = useAcademia();
+  const { academia, peca, pode, ehDono } = useAcademia();
   const { grupo } = useLocalSearchParams<{ grupo?: Grupo }>();
   const consulta = useGraduacao(academia.id, pode('graduacao.ver'));
   const trilhas = useTrilhas(academia.id);
@@ -131,7 +131,7 @@ export default function Graduacao() {
       {aConferir && (
         <Cartao>
           <Texto>As exigências vieram de um modelo inicial e ainda precisam ser conferidas com a sua federação.</Texto>
-          {pode('graduacao.configurar') && <Botao titulo="Conferir faixas e exigências" variante="secundario" aoTocar={() => router.push(`/a/${academia.id}/ajustes/graduacao` as Href)} />}
+          {pode('graduacao.configurar') && <Botao titulo={peca('Conferir faixas e exigências')} variante="secundario" aoTocar={() => router.push(`/a/${academia.id}/ajustes/graduacao` as Href)} />}
         </Cartao>
       )}
       {ehDono && !pode('graduacao.registrar') && (

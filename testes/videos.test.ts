@@ -28,7 +28,7 @@ const video = (x: object) => ({ ...yt(), id: '1', titulo: 'A', descricao: null, 
 test('listas', () => {
   expect(assuntos([{ assunto: 'Queda' }, { assunto: 'Ância' }, { assunto: 'Queda' }])).toEqual(['Ância', 'Queda']);
   expect(maisNovos([video({ id: 'a', publicado_em: '2027-01-01' }), video({ id: 'r' }), video({ id: 'b', publicado_em: '2027-01-02' })], 2).map((v) => v.id)).toEqual(['b', 'a']);
-  expect([paraQuem(video({ para_todos: true })), paraQuem(video({})), paraQuem(video({ faixas: [{ nome: 'Branca' }, { nome: 'Branca' }, { nome: 'Azul' }] }))]).toEqual(['Todas as faixas', 'Nenhuma faixa', 'Branca, Azul']);
+  expect([paraQuem(video({ para_todos: true })), paraQuem(video({})), paraQuem(video({ faixas: [{ nome: 'Branca' }, { nome: 'Branca' }, { nome: 'Azul' }] }))]).toEqual(['Todos os níveis', 'Nenhum nível', 'Branca, Azul']);
 });
 test('histórico', () => {
   const h = (acao: 'insert' | 'delete', depois: object) => descrever({ id: 1, quem: 'Ana', tabela: 'videos', acao, alvo: 'Raspagem', antes: null, depois: depois as never, criado_em: '' }, {});

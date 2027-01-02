@@ -101,7 +101,7 @@ export default function TelaCertificado() {
                   <Botao titulo="Enviar" icone={Share2} variante="secundario" aoTocar={() => setEnviar(true)} />
                 </View>
                 <Folha aberta={enviar} titulo="Enviar certificado" aoFechar={() => setEnviar(false)}>
-                  <Texto cor="textoSuave">Quem tiver o link vê o nome, a faixa e a data. De menores de idade, só o primeiro nome.</Texto>
+                  <Texto cor="textoSuave">Quem tiver o link vê o nome, a graduação e a data. De menores de idade, só o primeiro nome.</Texto>
                   <Compartilhar link={link} texto={`${nomeGraduacao(c.faixa, c.grau)}. Certificado da ${c.academia}: ${link}`} />
                 </Folha>
               </View>

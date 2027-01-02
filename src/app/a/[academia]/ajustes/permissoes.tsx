@@ -16,7 +16,7 @@ const PAPEIS: Papel[] = ['gestor', 'recepcao', 'professor'];
 
 export default function Permissoes() {
   const router = useRouter();
-  const { academia, pode, ehDono } = useAcademia();
+  const { academia, peca, pode, ehDono } = useAcademia();
   const permissoes = usePermissoes(academia.id);
   const { executar } = useAcao();
   if (!pode('permissoes.gerenciar')) return <SemPermissao voltar={() => router.replace(`/a/${academia.id}`)} />;
@@ -40,10 +40,10 @@ export default function Permissoes() {
                       return (
                         <Interruptor
                           key={c.codigo}
-                          titulo={c.titulo}
+                          titulo={peca(c.titulo)}
                           descricao={c.descricao}
                           ligado={agora}
-                          aoMudar={(v) => void executar(() => mudar(v), { sucesso: `${c.titulo}: ${v ? 'liberado' : 'bloqueado'} para ${nomePapel[papel]}.`, desfazer: () => mudar(agora) })}
+                          aoMudar={(v) => void executar(() => mudar(v), { sucesso: `${peca(c.titulo)}: ${v ? 'liberado' : 'bloqueado'} para ${nomePapel[papel]}.`, desfazer: () => mudar(agora) })}
                         />
                       );
                     })}

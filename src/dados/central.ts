@@ -1,3 +1,4 @@
+import type { Esporte } from './esportes';
 import { useQuery } from '@tanstack/react-query';
 
 import type { Situacao } from './acesso';
@@ -19,6 +20,7 @@ export type Cliente = {
   pessoas: number;
   ativas: number;
   ultimo_acesso: string | null;
+  esporte: Esporte;
 };
 export type ResumoCentral = { academias: number; novas: number; pessoas: number; ativas: number; hoje: number; alunos: number };
 export type FiltroCentral = Situacao | 'parada';

@@ -46,9 +46,9 @@ function Exigido({ titulo, linha, aoMudar }: { titulo: string; linha: Linha; aoM
 
 function Editor({ trilha: t, nivel: n, trilhas }: { trilha: Trilha; nivel: NivelEditavel | undefined; trilhas: Trilha[] }) {
   const router = useRouter();
-  const { academia } = useAcademia();
+  const { academia, peca } = useAcademia();
   const { executar, executando } = useAcao();
-  const [f, setF] = useState<DesenhoFaixa>(n ?? nova);
+  const [f, setF] = useState<DesenhoFaixa>(n ?? (academia.esporte && academia.esporte !== 'jiu_jitsu' ? { ...nova, esporte: academia.esporte, corPonteira: nova.cor, grausMaximo: 0 } : nova));
   const [vira, setVira] = useState(n?.vira ?? []);
   const [exig, setExig] = useState<Linha[]>(
     Array.from({ length: MAXIMO + 1 }, (_, g) => {
@@ -60,6 +60,7 @@ function Editor({ trilha: t, nivel: n, trilhas }: { trilha: Trilha; nivel: Nivel
   const [tentou, setTentou] = useState(false);
   const [retirar, setRetirar] = useState(false);
   const [erro, setErro] = useState<string>();
+  const corda = f.esporte === 'muay_thai';
   const ativas = t.niveis.filter((x) => x.ativo);
   const posicao = n ? ativas.findIndex((x) => x.id === n.id) : ativas.length;
   const voltar = `/a/${academia.id}/ajustes/graduacao` as Href;
@@ -73,7 +74,7 @@ function Editor({ trilha: t, nivel: n, trilhas }: { trilha: Trilha; nivel: Nivel
     setErro(undefined);
     const valor = (v: string) => (v ? Number(v) : null);
     const p = { ...f, nome: f.nome.trim(), vira, exigencias: passos.map((g) => ({ grau: g, aulas: valor(exig[g].aulas), meses: valor(exig[g].meses), idade: valor(exig[g].idade) })) };
-    if (await executar(() => chamar('salvar_nivel', { p_trilha: t.id, p_nivel: n?.id ?? null, p }), { sucesso: 'Faixa salva.', aoErro: setErro })) router.replace(voltar);
+    if (await executar(() => chamar('salvar_nivel', { p_trilha: t.id, p_nivel: n?.id ?? null, p }), { sucesso: peca('Faixa salva.'), aoErro: setErro })) router.replace(voltar);
   };
   return (
     <>
@@ -82,25 +83,25 @@ function Editor({ trilha: t, nivel: n, trilhas }: { trilha: Trilha; nivel: Nivel
         {f.grausMaximo > 0 && <Contador rotulo="Graus no desenho" valor={Math.min(graus, f.grausMaximo)} maximo={f.grausMaximo} aoMudar={setGraus} />}
       </View>
       <Cartao>
-        <Campo rotulo="Nome da faixa" valor={f.nome} aoMudar={(nome) => mudar({ nome })} maxLength={40} placeholder="azul" autoCapitalize="none" erro={tentou && f.nome.trim().length < 2 ? 'Dê um nome à faixa.' : undefined} />
-        <CampoCor rotulo="Tecido" cor={f.cor} aoMudar={(c) => c && mudar({ cor: c })} />
-        <CampoCor rotulo="Listra no centro" cor={f.corCentral} opcional aoMudar={(corCentral) => mudar({ corCentral })} />
-        <CampoCor rotulo="Blocos alternados" cor={f.corAlternada} opcional aoMudar={(corAlternada) => mudar({ corAlternada })} />
-        <CampoCor rotulo="Ponteira" cor={f.corPonteira} aoMudar={(c) => c && mudar({ corPonteira: c })} />
-        <CampoCor rotulo="Borda da ponteira" cor={f.corBordaPonteira} opcional aoMudar={(corBordaPonteira) => mudar({ corBordaPonteira })} />
-        <CampoCor rotulo="Graus" cor={f.corGrau} aoMudar={(c) => c && mudar({ corGrau: c })} />
-        <Contador rotulo="Quantidade de graus" valor={f.grausMaximo} maximo={MAXIMO} aoMudar={(grausMaximo) => mudar({ grausMaximo })} />
+        <Campo rotulo={peca('Nome da faixa')} valor={f.nome} aoMudar={(nome) => mudar({ nome })} maxLength={40} placeholder="azul" autoCapitalize="none" erro={tentou && f.nome.trim().length < 2 ? peca('Dê um nome à faixa.') : undefined} />
+        <CampoCor rotulo={corda ? 'Corda' : 'Tecido'} cor={f.cor} aoMudar={(c) => c && mudar({ cor: c })} />
+        {!corda && <CampoCor rotulo="Listra no centro" cor={f.corCentral} opcional aoMudar={(corCentral) => mudar({ corCentral })} />}
+        <CampoCor rotulo={corda ? 'Segunda cor da trança' : 'Blocos alternados'} cor={f.corAlternada} opcional aoMudar={(corAlternada) => mudar({ corAlternada })} />
+        <CampoCor rotulo={f.esporte ? 'Ponta' : 'Ponteira'} cor={f.corPonteira} aoMudar={(c) => c && mudar({ corPonteira: c })} />
+        <CampoCor rotulo={corda ? 'Segunda cor da ponta' : 'Borda da ponteira'} cor={f.corBordaPonteira} opcional aoMudar={(corBordaPonteira) => mudar({ corBordaPonteira })} />
+        {!corda && <CampoCor rotulo="Graus" cor={f.corGrau} aoMudar={(c) => c && mudar({ corGrau: c })} />}
+        {!corda && <Contador rotulo="Quantidade de graus" valor={f.grausMaximo} maximo={MAXIMO} aoMudar={(grausMaximo) => mudar({ grausMaximo })} />}
       </Cartao>
-      <Secao titulo="O que cada passo exige" texto="Deixe vazio o que não é exigido. Para receber a faixa, aulas e meses contam desde a faixa anterior. Para cada grau, desde a última graduação.">
+      <Secao titulo="O que cada passo exige" texto={peca(`Deixe vazio o que não é exigido. Para receber a faixa, aulas e meses contam desde a faixa anterior.${f.grausMaximo > 0 ? ' Para cada grau, desde a última graduação.' : ''}`)}>
         <Cartao>
-          {passos.length === 0 && <Texto cor="textoSuave">A primeira faixa sem graus não exige nada.</Texto>}
+          {passos.length === 0 && <Texto cor="textoSuave">{peca(f.grausMaximo === 0 && f.esporte ? 'A primeira faixa não exige nada.' : 'A primeira faixa sem graus não exige nada.')}</Texto>}
           {passos.map((g) => (
-            <Exigido key={g} titulo={g === 0 ? 'Receber a faixa' : `${g}º grau`} linha={exig[g]} aoMudar={(l) => setExig(exig.map((x, i) => (i === g ? l : x)))} />
+            <Exigido key={g} titulo={g === 0 ? peca('Receber a faixa') : `${g}º grau`} linha={exig[g]} aoMudar={(l) => setExig(exig.map((x, i) => (i === g ? l : x)))} />
           ))}
         </Cartao>
       </Secao>
       {t.idade_max !== null && outras.length > 0 && (
-        <Secao titulo="Ao passar da idade" texto={`Quem passa dos ${t.idade_max} anos com esta faixa pode ir para:`}>
+        <Secao titulo="Ao passar da idade" texto={peca(`Quem passa dos ${t.idade_max} anos com esta faixa pode ir para:`)}>
           {outras.map((o) => (
             <View key={o.id} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.xs }}>
               {o.niveis
@@ -117,23 +118,23 @@ function Editor({ trilha: t, nivel: n, trilhas }: { trilha: Trilha; nivel: Nivel
           {erro}
         </Texto>
       )}
-      <Botao titulo="Salvar faixa" largo carregando={executando} aoTocar={() => void salvar()} />
+      <Botao titulo={peca('Salvar faixa')} largo carregando={executando} aoTocar={() => void salvar()} />
       {n && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.xs }}>
           {n.ativo && posicao > 0 && <Botao titulo="Mover para antes" variante="secundario" desativado={executando} aoTocar={() => void acao('subir', 'Ordem atualizada.')} />}
           {n.ativo && posicao < ativas.length - 1 && <Botao titulo="Mover para depois" variante="secundario" desativado={executando} aoTocar={() => void acao('descer', 'Ordem atualizada.')} />}
-          {n.ativo ? <Botao titulo="Retirar faixa" variante="perigo" aoTocar={() => setRetirar(true)} /> : <Botao titulo="Usar de novo" variante="secundario" aoTocar={() => void acao('reativar', 'A faixa voltou à trilha.')} />}
+          {n.ativo ? <Botao titulo={peca('Retirar faixa')} variante="perigo" aoTocar={() => setRetirar(true)} /> : <Botao titulo="Usar de novo" variante="secundario" aoTocar={() => void acao('reativar', peca('A faixa voltou à trilha.'))} />}
         </View>
       )}
       <Confirmacao
         aberta={retirar}
-        titulo={`Retirar a faixa ${f.nome}?`}
-        texto="Se algum aluno já recebeu esta faixa, ela continua no histórico e só deixa de aparecer para novas graduações."
-        acao="Retirar faixa"
+        titulo={peca(`Retirar a faixa ${f.nome}?`)}
+        texto={peca('Se algum aluno já recebeu esta faixa, ela continua no histórico e só deixa de aparecer para novas graduações.')}
+        acao={peca('Retirar faixa')}
         aoFechar={() => setRetirar(false)}
         aoConfirmar={() => {
           setRetirar(false);
-          void acao('apagar', 'Faixa retirada da trilha.').then((ok) => ok && router.replace(voltar));
+          void acao('apagar', peca('Faixa retirada da trilha.')).then((ok) => ok && router.replace(voltar));
         }}
       />
     </>
@@ -142,18 +143,18 @@ function Editor({ trilha: t, nivel: n, trilhas }: { trilha: Trilha; nivel: Nivel
 
 export default function EditarFaixa() {
   const router = useRouter();
-  const { academia, pode } = useAcademia();
+  const { academia, peca, pode } = useAcademia();
   const { trilha: id, faixa } = useLocalSearchParams<{ trilha: string; faixa?: string }>();
   const trilhas = useTrilhas(academia.id);
   const voltar = `/a/${academia.id}/ajustes/graduacao`;
   if (!pode('graduacao.configurar')) return <SemPermissao voltar={() => router.replace(`/a/${academia.id}/ajustes` as Href)} />;
   return (
-    <Pagina estreita titulo={faixa ? 'Editar faixa' : 'Nova faixa'} texto={trilhas.data?.find((t) => t.id === id)?.nome} voltarPara={voltar}>
+    <Pagina estreita titulo={peca(faixa ? 'Editar faixa' : 'Nova faixa')} texto={trilhas.data?.find((t) => t.id === id)?.nome} voltarPara={voltar}>
       <Consulta consulta={trilhas}>
         {(lista) => {
           const t = lista.find((x) => x.id === id);
           const n = t?.niveis.find((x) => x.id === faixa);
-          return t && (n || !faixa) ? <Editor key={faixa ?? 'nova'} trilha={t} nivel={n} trilhas={lista} /> : <Texto>Esta faixa não existe mais.</Texto>;
+          return t && (n || !faixa) ? <Editor key={faixa ?? 'nova'} trilha={t} nivel={n} trilhas={lista} /> : <Texto>{peca('Esta faixa não existe mais.')}</Texto>;
         }}
       </Consulta>
     </Pagina>

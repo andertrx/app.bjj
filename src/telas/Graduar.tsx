@@ -42,7 +42,7 @@ function Certificados({ feitas, pessoas, aoFechar }: { feitas: Feita[]; pessoas:
 
 /** Um aluno: o próximo passo já vem escolhido. Qualquer outro exige justificativa. */
 function Individual({ pessoa: p, trilhas, aoRegistrar }: { pessoa: PessoaGraduar & { informada: true }; trilhas: Trilha[]; aoRegistrar: (f: Feita[]) => void }) {
-  const { academia } = useAcademia();
+  const { academia, peca } = useAcademia();
   const { executar, executando } = useAcao();
   const px = p.proximo;
   const [outra, setOutra] = useState(!px || (px.tipo === 'trilha' && px.opcoes.length === 0));
@@ -70,8 +70,8 @@ function Individual({ pessoa: p, trilhas, aoRegistrar }: { pessoa: PessoaGraduar
         <EscolherFaixa trilhas={trilhas} escolha={escolha} aoMudar={setEscolha} />
       ) : px?.tipo === 'trilha' ? (
         <>
-          <Texto>Pela idade, {p.nome.split(' ')[0]} passa para outra trilha. Escolha a faixa.</Texto>
-          <View role="radiogroup" aria-label="Faixa">
+          <Texto>Pela idade, {p.nome.split(' ')[0]} passa para outra trilha. {peca('Escolha a faixa.')}</Texto>
+          <View role="radiogroup" aria-label={peca('Faixa')}>
             <Cartao semPreenchimento>
               {px.opcoes.map((n, i) => (
                 <Item key={n.id} titulo={maiuscula(n.nome)} inicio={<Amostra faixa={n} />} marcado={n.id === escolha.nivel} aoTocar={() => setEscolha({ ...escolha, nivel: n.id, grau: 0 })} ultimo={i === px.opcoes.length - 1} />
@@ -86,10 +86,10 @@ function Individual({ pessoa: p, trilhas, aoRegistrar }: { pessoa: PessoaGraduar
           </Cartao>
         )
       )}
-      {!outra && <Botao titulo="Escolher outra faixa ou grau" variante="discreto" aoTocar={() => setOutra(true)} />}
+      {!outra && <Botao titulo={peca(trilhas.some((t) => t.niveis.some((n) => n.grausMaximo > 0)) ? 'Escolher outra faixa ou grau' : 'Escolher outra faixa')} variante="discreto" aoTocar={() => setOutra(true)} />}
       {tentou && !escolha.nivel && (
         <Texto cor="perigo" role="alert">
-          Escolha a faixa.
+          {peca('Escolha a faixa.')}
         </Texto>
       )}
       {escolha.nivel && !dentro && (
@@ -154,7 +154,7 @@ export function Graduar({ pessoas, aoFechar }: { pessoas: PessoaGraduar[]; aoFec
 
 /** A faixa com que a pessoa chegou ao sistema. Vale para um aluno ou para vários com a mesma faixa. */
 export function InformarFaixa({ pessoas, aoFechar }: { pessoas: PessoaGraduar[]; aoFechar: () => void }) {
-  const { academia } = useAcademia();
+  const { academia, peca } = useAcademia();
   const consulta = useTrilhas(academia.id);
   const { executar, executando } = useAcao();
   const [escolha, setEscolha] = useState<Escolha>({ trilha: pessoas[0].trilha ?? '', nivel: null, grau: 0 });
@@ -169,28 +169,28 @@ export function InformarFaixa({ pessoas, aoFechar }: { pessoas: PessoaGraduar[];
     setErro(undefined);
     const desde = lerData(d.faixa);
     const itens = pessoas.map((p) => ({ aluno: p.id, nivel: escolha.nivel, grau: escolha.grau, data: lerData(d.grau) ?? (escolha.grau === 0 ? desde : null), faixa_desde: desde, aulas_grau: Number(d.aulas || 0), aulas_faixa: Number(d.aulasFaixa || 0) }));
-    if (await executar(() => chamar('informar_faixas', { p_academia: academia.id, p_itens: itens }), { sucesso: pessoas.length === 1 ? 'Faixa informada.' : `Faixa informada para ${pessoas.length} alunos.`, aoErro: setErro })) aoFechar();
+    if (await executar(() => chamar('informar_faixas', { p_academia: academia.id, p_itens: itens }), { sucesso: pessoas.length === 1 ? peca('Faixa informada.') : peca(`Faixa informada para ${pessoas.length} alunos.`), aoErro: setErro })) aoFechar();
   };
   return (
     <Consulta consulta={consulta}>
       {(trilhas) => (
         <>
-          <Texto cor="textoSuave">{pessoas.length === 1 ? `A faixa que ${pessoas[0].nome.split(' ')[0]} usa hoje.` : `A mesma faixa para ${pessoas.length} alunos: ${pessoas.map((p) => p.nome.split(' ')[0]).join(', ')}.`} Não gera certificado.</Texto>
+          <Texto cor="textoSuave">{pessoas.length === 1 ? `${peca('A faixa')} que ${pessoas[0].nome.split(' ')[0]} usa hoje.` : `${peca('A mesma faixa')} para ${pessoas.length} alunos: ${pessoas.map((p) => p.nome.split(' ')[0]).join(', ')}.`} Não gera certificado.</Texto>
           <EscolherFaixa trilhas={trilhas} escolha={escolha} aoMudar={setEscolha} />
           {escolha.nivel && (
             <>
-              <Campo rotulo="Na faixa desde (opcional)" valor={d.faixa} aoMudar={(v) => setD({ ...d, faixa: mascaraData(v) })} inputMode="numeric" placeholder="dd/mm/aaaa" erro={tentou ? ruim(d.faixa) : undefined} ajuda="Sem a data, vale o início na academia." />
+              <Campo rotulo={peca('Na faixa desde (opcional)')} valor={d.faixa} aoMudar={(v) => setD({ ...d, faixa: mascaraData(v) })} inputMode="numeric" placeholder="dd/mm/aaaa" erro={tentou ? ruim(d.faixa) : undefined} ajuda="Sem a data, vale o início na academia." />
               {escolha.grau > 0 && <Campo rotulo="Último grau em (opcional)" valor={d.grau} aoMudar={(v) => setD({ ...d, grau: mascaraData(v) })} inputMode="numeric" placeholder="dd/mm/aaaa" erro={tentou ? ruim(d.grau) : undefined} />}
-              <Campo rotulo={escolha.grau > 0 ? 'Aulas desde o último grau' : 'Aulas desde que recebeu a faixa'} valor={d.aulas} aoMudar={(v) => setD({ ...d, aulas: numero(v) })} inputMode="numeric" ajuda="Só as de antes do sistema. As presenças confirmadas aqui somam sozinhas." />
-              {escolha.grau > 0 && <Campo rotulo="Aulas desde que recebeu a faixa" valor={d.aulasFaixa} aoMudar={(v) => setD({ ...d, aulasFaixa: numero(v) })} inputMode="numeric" />}
+              <Campo rotulo={escolha.grau > 0 ? 'Aulas desde o último grau' : peca('Aulas desde que recebeu a faixa')} valor={d.aulas} aoMudar={(v) => setD({ ...d, aulas: numero(v) })} inputMode="numeric" ajuda="Só as de antes do sistema. As presenças confirmadas aqui somam sozinhas." />
+              {escolha.grau > 0 && <Campo rotulo={peca('Aulas desde que recebeu a faixa')} valor={d.aulasFaixa} aoMudar={(v) => setD({ ...d, aulasFaixa: numero(v) })} inputMode="numeric" />}
             </>
           )}
           {(erro || (tentou && !escolha.nivel)) && (
             <Texto cor="perigo" role="alert">
-              {erro ?? 'Escolha a faixa.'}
+              {erro ?? peca('Escolha a faixa.')}
             </Texto>
           )}
-          <Botao titulo="Salvar faixa" largo carregando={executando} aoTocar={() => void salvar()} />
+          <Botao titulo={peca('Salvar faixa')} largo carregando={executando} aoTocar={() => void salvar()} />
         </>
       )}
     </Consulta>

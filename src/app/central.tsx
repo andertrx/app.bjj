@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Linking, View } from 'react-native';
 
 import type { Situacao } from '@/dados/acesso';
+import { nomeEsporte } from '@/dados/esportes';
 import { desde, filtrar, useClientes, useResumoCentral, type Cliente, type FiltroCentral } from '@/dados/central';
 import { porMes, useEvolucaoCentral, vazio } from '@/dados/evolucao';
 import { reais } from '@/dados/financeiro';
@@ -195,6 +196,7 @@ function Central() {
                 ...aberta.donos.flatMap((d): [string, string][] => [[aberta.donos.length > 1 ? `Dono: ${d.nome}` : 'Dono', aberta.donos.length > 1 ? d.email : d.nome], ...(aberta.donos.length > 1 ? [] : [['E-mail', d.email] as [string, string]])]),
                 ['Telefone', aberta.telefone ? mascaraTelefone(aberta.telefone) : 'Não informado'],
                 ['CNPJ', aberta.cnpj ? formatarCnpj(aberta.cnpj) : 'Não informado'],
+                ['Esporte', nomeEsporte[aberta.esporte]],
                 ['Cidade', aberta.cidade],
                 ['Cliente desde', new Date(aberta.criado_em).toLocaleDateString('pt-BR')],
                 ['Pessoas com acesso', `${aberta.pessoas}`],

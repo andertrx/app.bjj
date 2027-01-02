@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
+import { comPeca } from './esportes';
 import type { DesenhoFaixa } from '@/ui/Faixa';
 import { chamar } from './supabase';
 import { mostrarData } from './validar';
@@ -34,7 +35,7 @@ export const registrarGraduacoes = (academia: string, itens: ItemGraduar[], data
 /** "3º grau", "faixa azul" ou a passagem para outra trilha. */
 export function nomeDoPasso(p: Proximo): string {
   if (p.tipo === 'trilha') return 'mudança de trilha';
-  return p.tipo === 'faixa' ? `faixa ${p.faixa.nome}` : `${p.grau}º grau`;
+  return p.tipo === 'faixa' ? comPeca(p.faixa.esporte, `faixa ${p.faixa.nome}`) : `${p.grau}º grau`;
 }
 
 /** O que ainda falta, em frases curtas. Vazio quando está apto ou quando nada é exigido. */

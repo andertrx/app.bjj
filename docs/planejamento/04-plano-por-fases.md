@@ -177,6 +177,17 @@ O que testar, passo a passo por perfil; acesso à versão web; resultado dos tes
 
 ## Fora do escopo
 
-Judô e muay thai: aplicativos separados, depois deste.
+### Esportes
+
+Judô e muay thai entraram no mesmo sistema: o dono escolhe o esporte ao criar a academia, e a graduação vem pronta.
+
+- *Judô:* regulamento de faixas e graus da CBJ (edição 2021). Duas trilhas: quem começou criança segue todas as faixas; quem começou com 16 anos ou mais não tem exigência nas básicas. Não coberto: 1 ano de marrom para quem tem mais de 20 (o professor justifica).
+- *Muay thai:* duas escalas, CBMTT (16 khans, com tempo mínimo) e CBMT (11 cordas, sem prazo publicado). Fontes: Wikipédia e guias do setor, não o documento das confederações. Conferir com elas.
+- *Troca:* o dono troca o esporte até informar a primeira graduação.
+- *Falta:* os textos legais ainda falam só em jiu-jitsu (revisão com o advogado).
+
+### Para depois
+
+- Aviso no sino quando entra um pedido pelo formulário de aula experimental (pedido em 02/01/2027).
 
 Não estavam no pedido e não serão feitos sem você pedir: nota fiscal de serviço (NFS-e), comissão de professores, catraca, e chat entre alunos. Nota fiscal e comissão podem entrar depois sem refazer o modelo.

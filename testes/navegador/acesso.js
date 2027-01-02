@@ -42,6 +42,7 @@ const { chromium, fs, SITE, mail, problemas, sql, codigo, abrir, conferir, botao
       await botao(dono, 'Criar minha academia').click();
       await botao(dono, 'Criar academia').click();
       await ver(dono, 'Informe o nome.');
+      await dono.getByRole('checkbox', { name: 'Jiu-jitsu', exact: true }).click();
       await campo(dono, 'Nome da academia').fill('Academia Demonstração');
       await campo(dono, 'Cidade').fill('Recife');
       await campo(dono, 'Telefone da academia').fill('81999990000');

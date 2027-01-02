@@ -24,6 +24,6 @@ export const linkDoTocador = (v: Endereco) =>
   v.origem === 'youtube' ? `https://www.youtube-nocookie.com/embed/${v.codigo}?autoplay=1&rel=0&playsinline=1&hl=pt-BR` : `https://player.vimeo.com/video/${v.codigo}?autoplay=1&dnt=1${v.chave ? `&h=${v.chave}` : ''}`;
 export const capaDoVideo = (v: Endereco) => (v.origem === 'youtube' ? `https://i.ytimg.com/vi/${v.codigo}/hqdefault.jpg` : null);
 
-export const paraQuem = (v: Pick<Video, 'para_todos' | 'faixas'>) => (v.para_todos ? 'Todas as faixas' : v.faixas.length === 0 ? 'Nenhuma faixa' : [...new Set(v.faixas.map((f) => f.nome))].join(', '));
+export const paraQuem = (v: Pick<Video, 'para_todos' | 'faixas'>) => (v.para_todos ? 'Todos os níveis' : v.faixas.length === 0 ? 'Nenhum nível' : [...new Set(v.faixas.map((f) => f.nome))].join(', '));
 export const assuntos = (lista: Pick<Video, 'assunto'>[]) => [...new Set(lista.map((v) => v.assunto))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
 export const maisNovos = (lista: Video[], quantos: number) => lista.filter((v) => v.publicado_em).sort((a, b) => b.publicado_em!.localeCompare(a.publicado_em!)).slice(0, quantos);

@@ -20,6 +20,7 @@ const br = (iso) => iso.split('-').reverse().join('');
       await criarConta(p, 'Dora Dono', mail('agenda'));
       await aceitar(p);
       await botao(p, 'Criar minha academia').click();
+      await p.getByRole('checkbox', { name: 'Jiu-jitsu', exact: true }).click();
       await campo(p, 'Nome da academia').fill('Academia Demonstração');
       await campo(p, 'Cidade').fill('Recife');
       await campo(p, 'Telefone da academia').fill('81999990000');

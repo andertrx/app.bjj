@@ -11,7 +11,7 @@ Situação: **aprovado, fase 1 em andamento.** Etapa 1.1 (design system) pronta 
 
 | Assunto | Decisão |
 |---|---|
-| Modalidade | **Só jiu-jitsu.** Judô e muay thai virão como aplicativos separados, depois; talvez unificados no futuro |
+| Modalidade | **Jiu-jitsu, judô e muay thai no mesmo sistema.** O dono escolhe o esporte ao criar cada academia |
 | Academias | Multi-tenant. Cada academia tem o próprio espaço, isolado, com logo e cor. O dono do sistema acompanha tudo pela central |
 | Pagamento | Começar com Asaas; a escolha final fica para a fase 4 |
 | Servidor | Projeto Supabase novo em São Paulo, criado no início da etapa 1.2 |

@@ -2,7 +2,9 @@ import { useId } from 'react';
 import { View } from 'react-native';
 import Svg, { ClipPath, Defs, G, Line, LinearGradient, Rect, Stop } from 'react-native-svg';
 
+import { comPeca, type Esporte } from '@/dados/esportes';
 import { useTema } from '@/tema/Tema';
+import { Corda } from './Corda';
 
 /** Desenho da faixa. Vem do cadastro da academia, nunca do código. */
 export type DesenhoFaixa = {
@@ -17,6 +19,8 @@ export type DesenhoFaixa = {
   corBordaPonteira?: string;
   corGrau: string;
   grausMaximo: number;
+  /** Sem valor: jiu-jitsu. No judô a ponta vai até o fim, e no muay thai a graduação é uma corda. */
+  esporte?: Esporte;
 };
 
 type Props = {
@@ -36,14 +40,15 @@ const A = 60;
 const PONTA = 74;
 const COSTURAS = [7, 14.5, 22, 30, 38, 45.5, 53];
 
-export function descreverFaixa(d: Pick<DesenhoFaixa, 'nome' | 'grausMaximo'>, graus: number): string {
-  if (d.grausMaximo === 0) return `Faixa ${d.nome}`;
+export function descreverFaixa(d: Pick<DesenhoFaixa, 'nome' | 'grausMaximo' | 'esporte'>, graus: number): string {
+  const peca = comPeca(d.esporte, 'Faixa');
+  if (d.grausMaximo === 0) return `${peca} ${d.nome}`;
   const g = graus === 0 ? 'sem graus' : graus === 1 ? '1 grau' : `${graus} graus`;
-  return `Faixa ${d.nome}, ${g}`;
+  return `${peca} ${d.nome}, ${g}`;
 }
 
 /** O que a pessoa recebeu: a faixa, ou o grau nela. Sem grau, só o nome da faixa. */
-export const nomeGraduacao = (d: Pick<DesenhoFaixa, 'nome' | 'grausMaximo'>, graus: number) => (graus === 0 ? `Faixa ${d.nome}` : descreverFaixa(d, graus));
+export const nomeGraduacao = (d: Pick<DesenhoFaixa, 'nome' | 'grausMaximo' | 'esporte'>, graus: number) => (graus === 0 ? `${comPeca(d.esporte, 'Faixa')} ${d.nome}` : descreverFaixa(d, graus));
 
 export function Faixa({ desenho: d, graus, progresso, altura = 44, sangrada }: Props) {
   const { cores } = useTema();
@@ -51,9 +56,12 @@ export function Faixa({ desenho: d, graus, progresso, altura = 44, sangrada }: P
   const conquistados = Math.max(0, Math.min(graus, d.grausMaximo));
   const parcial = progresso === undefined ? 0 : Math.max(0, Math.min(progresso, 1));
 
+  if (d.esporte === 'muay_thai') return <Corda desenho={d} rotulo={descreverFaixa(d, conquistados)} altura={altura} />;
+
+  const ponta = d.esporte === 'judo' ? 0 : PONTA;
   const passo = 23;
   const larguraPonteira = Math.max(132, d.grausMaximo * passo + 34);
-  const x0 = L - PONTA - larguraPonteira;
+  const x0 = L - ponta - larguraPonteira;
   const inicioGraus = x0 + (larguraPonteira - (d.grausMaximo * passo - 12)) / 2;
 
   return (

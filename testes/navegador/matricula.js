@@ -38,6 +38,7 @@ const { chromium, fs, SITE, mail, sql, problemas, abrir, conferir, botao, campo,
       await criarConta(dona, 'Dora Dono', mail('mdona'));
       await aceitar(dona);
       await botao(dona, 'Criar minha academia').click();
+      await dona.getByRole('checkbox', { name: 'Jiu-jitsu', exact: true }).click();
       await campo(dona, 'Nome da academia').fill('Academia Demonstração');
       await campo(dona, 'Cidade').fill('Recife');
       await campo(dona, 'Telefone da academia').fill('81999990000');

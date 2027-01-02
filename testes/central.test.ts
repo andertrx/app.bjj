@@ -2,7 +2,7 @@ import { desde, filtrar, parada, type Cliente } from '@/dados/central';
 
 const agora = new Date(2027, 5, 30, 12);
 const antes = (dias: number) => new Date(agora.getTime() - dias * 86_400_000).toISOString();
-const c = (p: Partial<Cliente>): Cliente => ({ id: 'x', nome: 'Academia', cidade: 'Recife', telefone: null, cnpj: null, situacao: 'ativa', demonstracao: false, criado_em: antes(90), donos: [], unidades: 1, equipe: 1, alunos: 0, pessoas: 1, ativas: 1, ultimo_acesso: null, ...p });
+const c = (p: Partial<Cliente>): Cliente => ({ id: 'x', nome: 'Academia', cidade: 'Recife', telefone: null, cnpj: null, situacao: 'ativa', demonstracao: false, criado_em: antes(90), donos: [], unidades: 1, equipe: 1, alunos: 0, pessoas: 1, esporte: 'jiu_jitsu', ativas: 1, ultimo_acesso: null, ...p });
 
 test('acha o cliente pelo nome, pela cidade e pelo dono, sem ligar para acento', () => {
   const lista = [c({ id: 'a', nome: 'Tatame Leão' }), c({ id: 'b', cidade: 'São Luís' }), c({ id: 'c', donos: [{ nome: 'José Brandão', email: 'ze@teste.local' }] })];

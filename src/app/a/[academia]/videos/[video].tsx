@@ -32,7 +32,7 @@ export default function VerVideo() {
         {(d) =>
           !v ? (
             <Cartao semPreenchimento>
-              <Mensagem icone={SquarePlay} titulo="Este vídeo não está disponível" texto="Ele pode ter saído do ar ou ser de outra faixa." acao={{ titulo: 'Ver os vídeos', aoTocar: () => router.replace(base as Href) }} />
+              <Mensagem icone={SquarePlay} titulo="Este vídeo não está disponível" texto="Ele pode ter saído do ar ou ser de outro nível." acao={{ titulo: 'Ver os vídeos', aoTocar: () => router.replace(base as Href) }} />
             </Cartao>
           ) : (
             <>

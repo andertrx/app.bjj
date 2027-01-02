@@ -16,7 +16,7 @@ const opcoes: { rota: string; titulo: string; detalhe: string; icone: Icone; per
   { rota: 'unidades', titulo: 'Unidades', detalhe: 'Endereços da academia', icone: MapPin },
   { rota: 'feriados', titulo: 'Feriados e folgas', detalhe: 'Dias sem aula', icone: PartyPopper, permissao: 'turmas.gerenciar' },
   { rota: 'presenca', titulo: 'Presença', detalhe: 'Check-in, atraso e confirmação', icone: CalendarCheck, permissao: 'academia.editar' },
-  { rota: 'graduacao', titulo: 'Faixas e exigências', detalhe: 'Cores, graus e o que cada passo exige', icone: Award, permissao: 'graduacao.configurar' },
+  { rota: 'graduacao', titulo: 'Faixas e exigências', detalhe: 'Esporte, cores e o que cada passo exige', icone: Award, permissao: 'graduacao.configurar' },
   { rota: 'retencao', titulo: 'Aviso de alunos em risco', detalhe: 'Dias sem treinar e mensagens prontas', icone: LifeBuoy, permissao: 'academia.editar' },
   { rota: 'interessados', titulo: 'Mensagens para interessados', detalhe: 'Convite, lembrete e retorno da experimental', icone: UserPlus, permissao: 'academia.editar' },
   { rota: 'lembretes', titulo: 'Lembretes', detalhe: 'Vencimentos, aulas e horário dos envios', icone: BellRing, permissao: 'academia.editar' },
@@ -27,7 +27,7 @@ const opcoes: { rota: string; titulo: string; detalhe: string; icone: Icone; per
   { rota: 'historico', titulo: 'Histórico de alterações', detalhe: 'Quem mudou o quê, e quando', icone: History, permissao: 'auditoria.ver' },
 ];
 const eventos: (typeof opcoes)[number] = { rota: '../eventos', titulo: 'Eventos', detalhe: 'Seminários, encontros e competições', icone: Ticket };
-const videos: (typeof opcoes)[number] = { rota: '../videos', titulo: 'Vídeos', detalhe: 'Aulas para estudar, por faixa', icone: SquarePlay };
+const videos: (typeof opcoes)[number] = { rota: '../videos', titulo: 'Vídeos', detalhe: 'Aulas para estudar, por nível', icone: SquarePlay };
 /** No celular, estas telas não têm aba própria. */
 const soCelular: typeof opcoes = [
   { rota: '../interessados', titulo: 'Interessados', detalhe: 'Quem procurou a academia e a aula experimental', icone: UserPlus, permissao: 'interessados.gerenciar' },
@@ -48,7 +48,7 @@ const comprar: (typeof opcoes)[number] = { rota: '../loja', titulo: 'Comprar na 
 export default function Ajustes() {
   const router = useRouter();
   const { cores } = useTema();
-  const { academia, pode, ehFamilia, ehDono } = useAcademia();
+  const { academia, peca, pode, ehFamilia, ehDono } = useAcademia();
   const celular = useFormato() === 'celular';
   const lojaAberta = useLojaAberta(academia.id, ehFamilia);
   const temEventos = (useEventos(academia.id).data?.length ?? 0) > 0;
@@ -64,7 +64,7 @@ export default function Ajustes() {
     <Pagina titulo={celular ? 'Mais' : 'Ajustes'} texto={academia.nome}>
       <Cartao semPreenchimento>
         {visiveis.map((o, i) => (
-          <Item key={o.rota} titulo={o.titulo} detalhe={o.detalhe} inicio={<o.icone size={24} color={cores.destaqueTexto} />} aoTocar={() => router.push((o.rota.startsWith('../') ? `/a/${academia.id}/${o.rota.slice(3)}` : `/a/${academia.id}/ajustes/${o.rota}`) as Href)} ultimo={i === visiveis.length - 1} />
+          <Item key={o.rota} titulo={peca(o.titulo)} detalhe={o.detalhe} inicio={<o.icone size={24} color={cores.destaqueTexto} />} aoTocar={() => router.push((o.rota.startsWith('../') ? `/a/${academia.id}/${o.rota.slice(3)}` : `/a/${academia.id}/ajustes/${o.rota}`) as Href)} ultimo={i === visiveis.length - 1} />
         ))}
       </Cartao>
     </Pagina>

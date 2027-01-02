@@ -69,9 +69,9 @@ select is((select count(*) from auditoria where academia_id = t.id('A') and tabe
 
 -- ------------------------------------------------------------ faixa de chegada
 select t.entrar('prof');
-select is(t.erro($$ select registrar_graduacoes(t.id('A'), t.item('p_davi', 'Adulto', 'azul', 0), (now() at time zone 'America/Sao_Paulo')::date) $$), 'davi: informe antes a faixa atual.', 'sem faixa informada não gradua');
+select is(t.erro($$ select registrar_graduacoes(t.id('A'), t.item('p_davi', 'Adulto', 'azul', 0), (now() at time zone 'America/Sao_Paulo')::date) $$), 'davi: informe antes a graduação atual.', 'sem faixa informada não gradua');
 select lives_ok($$ select informar_faixas(t.id('A'), jsonb_build_array(jsonb_build_object('aluno', t.id('p_davi'), 'nivel', t.nivel('Adulto', 'branca'), 'grau', 0, 'data', '2026-01-01', 'aulas_grau', 25))) $$, 'o professor informa a faixa de chegada');
-select throws_ok($$ select informar_faixas(t.id('A'), jsonb_build_array(jsonb_build_object('aluno', t.id('p_davi'), 'nivel', t.nivel('Adulto', 'azul'), 'grau', 0))) $$, 'P0001', 'davi já tem faixa registrada.', 'não informa duas vezes');
+select throws_ok($$ select informar_faixas(t.id('A'), jsonb_build_array(jsonb_build_object('aluno', t.id('p_davi'), 'nivel', t.nivel('Adulto', 'azul'), 'grau', 0))) $$, 'P0001', 'davi já tem graduação registrada.', 'não informa duas vezes');
 select throws_ok($$ select informar_faixas(t.id('A'), jsonb_build_array(jsonb_build_object('aluno', t.id('p_eva'), 'nivel', t.nivel('Adulto', 'branca'), 'grau', 0))) $$, '42501', null, 'não informa aluno de outra turma');
 select throws_ok($$ select informar_faixas(t.id('A'), jsonb_build_array(jsonb_build_object('aluno', t.id('p_ana'), 'nivel', t.nivel('Adulto', 'preta'), 'grau', 0))) $$, '42501', null, 'o professor não informa a própria faixa');
 select t.entrar('dono');
@@ -144,7 +144,7 @@ select t.entrar('dono');
 select lives_ok($$ select salvar_nivel((select (x ->> 'id')::uuid from jsonb_array_elements(ver_trilhas(t.id('A'))) x where x ->> 'nome' = 'Adulto'), t.nivel('Adulto', 'branca'), '{"nome": "branca", "cor": "#f3f1ea", "corPonteira": "#17181a", "corGrau": "#f3f1ea", "grausMaximo": 4, "vira": [], "exigencias": [{"grau": 2, "aulas": 99}]}') $$, 'muda a exigência');
 select is(t.px('p_davi') #>> '{exige,aulas}', '99', 'vale para o próximo passo');
 select is(ver_jornada(t.id('p_davi')) ->> 'grau', '1', 'e a graduação continua');
-select throws_ok($$ select salvar_nivel((select (x ->> 'id')::uuid from jsonb_array_elements(ver_trilhas(t.id('A'))) x where x ->> 'nome' = 'Adulto'), t.nivel('Adulto', 'branca'), '{"nome": "branca", "cor": "#f3f1ea", "corPonteira": "#17181a", "corGrau": "#f3f1ea", "grausMaximo": 0, "vira": [], "exigencias": []}') $$, 'P0001', 'Há alunos com mais graus do que isso nesta faixa.', 'não tira grau que alguém usa');
+select throws_ok($$ select salvar_nivel((select (x ->> 'id')::uuid from jsonb_array_elements(ver_trilhas(t.id('A'))) x where x ->> 'nome' = 'Adulto'), t.nivel('Adulto', 'branca'), '{"nome": "branca", "cor": "#f3f1ea", "corPonteira": "#17181a", "corGrau": "#f3f1ea", "grausMaximo": 0, "vira": [], "exigencias": []}') $$, 'P0001', 'Há alunos com mais graus do que isso.', 'não tira grau que alguém usa');
 select lives_ok($$ select mudar_nivel(t.nivel('Adulto', 'branca'), 'apagar') $$, 'retirar faixa usada só a esconde');
 select is(ver_jornada(t.id('p_davi')) #>> '{faixa,nome}', 'branca', 'quem tem a faixa continua com ela');
 select lives_ok($$ select mudar_nivel(t.nivel('Adulto', 'branca'), 'reativar') $$, 'e dá para voltar');

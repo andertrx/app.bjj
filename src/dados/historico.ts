@@ -1,3 +1,4 @@
+import { comPeca, type Esporte } from './esportes';
 import { tipos } from './lembretes';
 import { nomeForma, reais, type Forma } from './financeiro';
 import { nomeColocacao, type Colocacao } from './eventos';
@@ -35,7 +36,7 @@ const regras: Record<string, string> = { abre_min: 'abertura do check-in', atras
 const papel = (v: unknown) => nomePapel[v as Papel] ?? String(v);
 
 /** Transforma o registro técnico em uma frase. `permissoes` traz os títulos do catálogo. */
-export function descrever(r: Registro, permissoes: Record<string, string>): string {
+export function descrever(r: Registro, permissoes: Record<string, string>, esporte?: Esporte): string {
   const novo = r.depois ?? {};
   const alvo = r.alvo ?? 'registro';
   const permissao = () => permissoes[String((r.depois ?? r.antes)?.permissao)] ?? 'permissão';
@@ -140,10 +141,10 @@ export function descrever(r: Registro, permissoes: Record<string, string>): stri
       return `Mudou o aviso de alunos em risco: ${novo.dias} dias sem treinar e mensagens prontas`;
     case 'graduacoes': {
       const g = Number(novo.grau);
-      const faixa = `faixa ${novo.faixa}${Number(novo.graus) === 0 ? '' : g === 0 ? '' : `, ${g} ${g === 1 ? 'grau' : 'graus'}`}`;
+      const faixa = `${comPeca(esporte, 'faixa')} ${novo.faixa}${Number(novo.graus) === 0 ? '' : g === 0 ? '' : `, ${g} ${g === 1 ? 'grau' : 'graus'}`}`;
       const quando = String(novo.data).split('-').reverse().join('/');
       if (r.acao === 'delete') return `Anulou a graduação de ${alvo}: ${faixa}, de ${quando}`;
-      return novo.tipo === 'inicial' ? `Informou a faixa atual de ${alvo}: ${faixa}` : `Graduou ${alvo}: ${faixa}, em ${quando}${novo.fora ? '. Fora das exigências, com justificativa' : ''}`;
+      return novo.tipo === 'inicial' ? `Informou a ${comPeca(esporte, 'faixa')} atual de ${alvo}: ${faixa}` : `Graduou ${alvo}: ${faixa}, em ${quando}${novo.fora ? '. Fora das exigências, com justificativa' : ''}`;
     }
     case 'caixas':
       if (r.acao === 'insert') return `${alvo} abriu o caixa com ${reais(Number(novo.valor))}`;
@@ -190,15 +191,17 @@ export function descrever(r: Registro, permissoes: Record<string, string>): stri
       if (r.acao !== 'update') return `${r.acao === 'insert' ? 'Criou' : 'Apagou'} a trilha de graduação ${alvo}`;
       return `${'conferida_em' in novo ? 'Conferiu' : 'Alterou'} a trilha de graduação ${alvo}`;
     case 'niveis':
-      return `${r.acao === 'insert' ? 'Criou' : r.acao === 'delete' ? 'Apagou' : 'Alterou'} a faixa ${alvo}`;
+      return `${r.acao === 'insert' ? 'Criou' : r.acao === 'delete' ? 'Apagou' : 'Alterou'} a ${comPeca(esporte, 'faixa')} ${alvo}`;
     case 'exigencias':
-      return `Mudou as exigências da faixa ${alvo}`;
+      return `Mudou as exigências da ${comPeca(esporte, 'faixa')} ${alvo}`;
     case 'feriados':
       return `${r.acao === 'delete' ? 'Retirou' : 'Marcou'} o feriado ${alvo}`;
     case 'matriculas':
       return r.acao === 'delete' ? 'Recusou um pedido de matrícula' : `Aprovou a matrícula de ${alvo}`;
     case 'links_matricula':
       return novo.trocou ? 'Trocou o link de matrícula' : `${novo.aberta ? 'Abriu' : 'Fechou'} as matrículas pelo link`;
+    case 'esporte':
+      return `Trocou o esporte da academia: ${novo.nome}`;
     case 'links_experimental':
       return novo.trocou ? 'Trocou o link da aula experimental' : `${novo.aberta ? 'Abriu' : 'Fechou'} o formulário de aula experimental`;
     case 'acessos_pessoa':

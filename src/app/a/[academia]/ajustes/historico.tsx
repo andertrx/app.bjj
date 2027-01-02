@@ -34,7 +34,7 @@ export default function Historico() {
       <Cartao semPreenchimento>
         {!lista && registros.error && <Mensagem icone={CircleAlert} titulo="Não foi possível carregar" texto={mensagemDoErro(registros.error)} acao={{ titulo: 'Tentar de novo', aoTocar: () => void registros.refetch() }} />}
         {!lista && !registros.error && <CarregandoLista linhas={5} />}
-        {lista?.map((r, i) => <Item key={r.id} titulo={descrever(r, titulos)} detalhe={`${r.quem}, ${quando(r.criado_em)}`} ultimo={i === lista.length - 1} />)}
+        {lista?.map((r, i) => <Item key={r.id} titulo={descrever(r, titulos, academia.esporte)} detalhe={`${r.quem}, ${quando(r.criado_em)}`} ultimo={i === lista.length - 1} />)}
       </Cartao>
       {registros.hasNextPage && <Botao titulo="Ver mais antigos" variante="secundario" largo carregando={registros.isFetchingNextPage} aoTocar={() => void registros.fetchNextPage()} />}
     </Pagina>

@@ -12,7 +12,7 @@ Postgres no Supabase. Nomes em português, sem acento.
 6. **Histórico não se apaga.** Graduação, pagamento e auditoria só recebem linhas novas; correção é um novo registro que anula o anterior.
 7. **Regra de negócio mora no servidor.** Aptidão, check-in, baixa e multa são funções do banco, usadas igualmente pela web e pelo celular.
 
-8. **Uma modalidade nesta versão.** O app trata só de jiu-jitsu e não mostra escolha de modalidade. A tabela `modalidades` continua existindo, com um registro por academia: custa pouco agora e permite unir os aplicativos depois sem migrar dados.
+8. **Um esporte por academia.** Quem cria escolhe jiu-jitsu, judô ou muay thai (`academias.esporte`; no muay thai, também a escala, em `sistema`), e recebe a graduação pronta dele. Quem ensina dois cria duas academias, cada uma com a sua mensalidade. A tabela `modalidades` continua existindo, com um registro por academia: custa pouco agora e permite unir os aplicativos depois sem migrar dados.
 
 ## Visão geral
 

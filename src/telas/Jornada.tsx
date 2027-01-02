@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { nomeDoPasso, oQueFalta, useJornada, type Jornada as Dados, type Registro } from '@/dados/graduacao';
+import { useAcademia } from '@/dados/Academia';
 import { chamar } from '@/dados/supabase';
 import { useAcao } from '@/dados/useAcao';
 import { hojeIso, mostrarData } from '@/dados/validar';
@@ -21,10 +22,11 @@ import { Graduar, InformarFaixa } from './Graduar';
 
 /** A faixa de hoje e quanto falta para o próximo passo. */
 export function CartaoFaixa({ j, nome }: { j: Dados; nome?: string }) {
+  const { peca } = useAcademia();
   if (!j.informada)
     return (
       <Cartao>
-        <Texto cor="textoSuave">{nome ? `A faixa de ${nome} ainda não foi informada.` : 'A faixa ainda não foi informada.'} O professor registra.</Texto>
+        <Texto cor="textoSuave">{peca(nome ? `A faixa de ${nome} ainda não foi informada.` : 'A faixa ainda não foi informada.')} O professor registra.</Texto>
       </Cartao>
     );
   const p = j.proximo;
@@ -38,7 +40,7 @@ export function CartaoFaixa({ j, nome }: { j: Dados; nome?: string }) {
         <Texto variante="subtitulo">{descreverFaixa(j.faixa, j.grau)}</Texto>
         <Texto variante="rotulo" cor="textoSuave">
           Desde {mostrarData(j.desde)}
-          {j.grau > 0 && j.faixa_desde !== j.desde ? `. Na faixa desde ${mostrarData(j.faixa_desde)}` : ''}
+          {j.grau > 0 && j.faixa_desde !== j.desde ? peca(`. Na faixa desde ${mostrarData(j.faixa_desde)}`) : ''}
         </Texto>
       </View>
       <Faixa desenho={j.faixa} graus={j.grau} progresso={p?.tipo === 'grau' ? (p.progresso ?? undefined) : undefined} altura={56} sangrada />
@@ -54,7 +56,7 @@ export function CartaoFaixa({ j, nome }: { j: Dados; nome?: string }) {
           {!p
             ? 'Última graduação desta trilha.'
             : p.tipo === 'trilha'
-              ? 'Pela idade, já pode passar para outra trilha. O professor escolhe a faixa.'
+              ? peca('Pela idade, já pode passar para outra trilha. O professor escolhe a faixa.')
               : p.livre
                 ? `Próximo passo: ${passo}. A academia não definiu exigências: o professor decide.`
                 : p.apto
@@ -92,7 +94,7 @@ function Anular({ registro: r, aoFechar }: { registro: Registro; aoFechar: () =>
 }
 
 const detalhe = (r: Registro) =>
-  [mostrarData(r.data), r.tipo === 'inicial' ? 'Faixa informada ao entrar no sistema' : r.por ? `Por ${r.por}` : null, r.observacao, r.justificativa ? `Justificativa: ${r.justificativa}` : null, r.anulada_em ? `Anulada: ${r.anulada_motivo ?? 'sem motivo'}` : null].filter((x) => x !== null)
+  [mostrarData(r.data), r.tipo === 'inicial' ? 'Informada ao entrar no sistema' : r.por ? `Por ${r.por}` : null, r.observacao, r.justificativa ? `Justificativa: ${r.justificativa}` : null, r.anulada_em ? `Anulada: ${r.anulada_motivo ?? 'sem motivo'}` : null].filter((x) => x !== null)
     .map((x) => x.trim())
     // Quem escreve já pode ter terminado a frase.
     .map((x, i, l) => (i === l.length - 1 || /[.!?]$/.test(x) ? x : `${x}.`))
@@ -101,6 +103,7 @@ const detalhe = (r: Registro) =>
 /** Linha do tempo das faixas. `id` e `nome` do aluno; os botões aparecem para quem pode. */
 export function Jornada({ aluno, nome }: { aluno: string; nome: string }) {
   const router = useRouter();
+  const { peca } = useAcademia();
   const jornada = useJornada(aluno);
   const [folha, setFolha] = useState<'graduar' | 'informar' | Registro | null>(null);
   const [visivel, setVisivel] = useState(false);
@@ -120,7 +123,7 @@ export function Jornada({ aluno, nome }: { aluno: string; nome: string }) {
               <CartaoFaixa j={j} />
               {(j.informada ? j.pode || (j.pode_anular && atual) : j.pode_informar) && (
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.xs }}>
-                  {!j.informada && <Botao titulo="Informar a faixa atual" aoTocar={() => abrir('informar')} />}
+                  {!j.informada && <Botao titulo={peca('Informar a faixa atual')} aoTocar={() => abrir('informar')} />}
                   {j.informada && j.pode && <Botao titulo="Graduar" icone={Award} aoTocar={() => abrir('graduar')} />}
                   {j.informada && j.pode_anular && atual && <Botao titulo="Anular a última" variante="secundario" aoTocar={() => abrir(atual)} />}
                 </View>
@@ -139,7 +142,7 @@ export function Jornada({ aluno, nome }: { aluno: string; nome: string }) {
                   ))}
                 </Cartao>
               )}
-              <Folha aberta={visivel} titulo={folha === 'graduar' ? `Graduar ${nome.split(' ')[0]}` : folha === 'informar' ? 'Faixa atual' : 'Anular graduação'} aoFechar={fechar}>
+              <Folha aberta={visivel} titulo={folha === 'graduar' ? `Graduar ${nome.split(' ')[0]}` : folha === 'informar' ? peca('Faixa atual') : 'Anular graduação'} aoFechar={fechar}>
                 {visivel && folha === 'graduar' && <Graduar pessoas={[pessoa]} aoFechar={fechar} />}
                 {visivel && folha === 'informar' && <InformarFaixa pessoas={[pessoa]} aoFechar={fechar} />}
                 {visivel && folha !== null && typeof folha === 'object' && <Anular registro={folha} aoFechar={fechar} />}
