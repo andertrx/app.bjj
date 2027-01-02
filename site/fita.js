@@ -23,7 +23,7 @@ window.criarFita = () => {
   // m: distância em larguras desde o começo, posição de lado a lado (-1 a 1), quanto é borda (0 a 1).
   const F_FITA = `${COMUM}
   in vec3 vP, vN, vT, vM; out vec4 cor; ${LUZ}
-  uniform vec3 uDe, uPara, uSol; uniform float uAvanco, uTotal, uPonta, uGraus, uPx;
+  uniform vec3 uDe, uPara, uSol, uTarja; uniform float uAvanco, uTotal, uPonta, uGraus, uPx;
   float acaso(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
   float ruido(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(acaso(i), acaso(i + vec2(1, 0)), f.x), mix(acaso(i + vec2(0, 1)), acaso(i + 1.), f.x), f.y); }
   // Altura do tecido: gomos entre as costuras, ponto da linha e trama.
@@ -43,7 +43,7 @@ window.criarFita = () => {
     float borda = uAvanco * (uTotal + 1.) - .5 - vM.x + (ruido(vec2(q.x * 3., q.y * 34.)) - .5) * .5 + (ruido(q * 60.) - .5) * .16;
     vec3 base = mix(uDe, uPara, smoothstep(-.09, .09, borda));
     if (uPonta > .5 && falta > .62 && falta < 3.25) {
-      base = vec3(.30, .006, .010);
+      base = uTarja;
       float k = (falta - .95) / .56, g = floor(k), f = fract(k);
       if (g >= 0. && g < 4. && g >= 4. - uGraus) { float e = fwidth(k); liso = smoothstep(0., e * 1.5, f) * (1. - smoothstep(.46, .46 + e * 1.5, f)); base = mix(base, vec3(.80, .79, .75), liso); }
     }
@@ -72,6 +72,40 @@ window.criarFita = () => {
     c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14);
     cor = vec4(pow(clamp(c, 0., 1.), vec3(1. / 2.2)), 1.);
   }`;
+  // Corda do muay thai: três cordões trançados, cada um de fios torcidos. m: distância em grossuras do cordão, ângulo em volta, qual cordão.
+  const F_CORDA = `${COMUM}
+  in vec3 vP, vN, vT, vM; out vec4 cor; ${LUZ}
+  uniform vec3 uDe, uPara, uTrama, uSol; uniform float uAvanco, uTotal, uPx, uGrosso;
+  float acaso(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+  float ruido(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(acaso(i), acaso(i + vec2(1, 0)), f.x), mix(acaso(i + vec2(0, 1)), acaso(i + 1.), f.x), f.y); }
+  // Sete fios torcidos por cordão, e a fibra dentro de cada fio.
+  float altura(vec2 q, float trama) {
+    float k = vM.z > 2.5 ? q.x : q.y * 7. / 6.28318 + q.x * 1.15, d = abs(fract(k) - .5) * 2.;
+    return sqrt(max(0., 1. - d * d * d)) * .17 + sin(k * 44. + q.x * 9.) * .012 * trama + ruido(vec2(q.x * 3., q.y * 2. + vM.z * 9.)) * .03;
+  }
+  void main() {
+    vec2 q = vec2(vM.x, vM.y);
+    float borda = uAvanco * (uTotal + 2.) - 1. - vM.x + (ruido(vec2(q.x * 5., q.y * 9. + vM.z * 7.)) - .5) * 1.1;
+    vec3 base = mix(uDe, vM.z > 1.5 ? uTrama : uPara, vM.z > 2.5 ? uAvanco : smoothstep(-.12, .12, borda));
+    vec3 N = normalize(vN), T = normalize(vT), W = normalize(cross(T, N));
+    float trama = clamp(uPx * .02 - .35, 0., 1.);
+    float e = .02;
+    float h = altura(q, trama), hx = altura(q + vec2(e, 0.), trama), hy = altura(q + vec2(0., e), trama);
+    vec3 B = normalize(N - (T * (hx - h) + W * (hy - h)) / e * .62);
+    float fundo = 1. - clamp(h / .16, 0., 1.);
+    float s = sombra(vP + N * uGrosso * .10, .010, .0022) * smoothstep(-.05, .2, dot(N, uSol));
+    float direta = smoothstep(-.12, 1., dot(B, uSol));
+    vec3 ceu = mix(vec3(.30, .28, .27), vec3(.70, .73, .78), B.y * .5 + .5);
+    // O encontro dos cordões recebe menos luz.
+    float canto = mix(.5, 1., smoothstep(-.1, .8, N.z));
+    vec3 c = base * (ceu * canto * (1. - fundo * .55) + vec3(2.25, 2.14, 1.98) * direta * s * (1. - fundo * .35));
+    c += (base * .35 + .024) * pow(1. - abs(B.z), 3.) * (.25 + .6 * s) * canto;
+    vec3 H = normalize(uSol + vec3(0., 0., 1.));
+    c += pow(max(dot(B, H), 0.), 22.) * .07 * s;
+    c *= .92 + .16 * ruido(q * vec2(14., 11.));
+    c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14);
+    cor = vec4(pow(clamp(c, 0., 1.), vec3(1. / 2.2)), 1.);
+  }`;
   const F_NADA = `${COMUM} void main() {}`;
   // A parede atrás: só recebe a sombra.
   const V_FUNDO = `${COMUM} layout(location=0) in vec2 p; uniform vec3 uCaixa; out vec3 vP; out vec2 vQ; void main() { vQ = p; vP = vec3(p * uCaixa.xy, uCaixa.z); gl_Position = vec4(p, .999, 1.); }`;
@@ -88,7 +122,8 @@ window.criarFita = () => {
   const fita = programa(V_FITA, F_FITA);
   const so = programa(V_FITA, F_NADA);
   const fundo = programa(V_FUNDO, F_FUNDO);
-  if (!fita || !so || !fundo) return null;
+  const trancada = programa(V_FITA, F_CORDA);
+  if (!fita || !so || !fundo || !trancada) return null;
 
   const MAPA = 1024;
   const mapa = gl.createTexture();
@@ -115,14 +150,31 @@ window.criarFita = () => {
   let w = 0;
   for (let i = 0; i < N; i++) for (let j = 0; j < C; j++) { const a = i * C + j; const b = i * C + ((j + 1) % C); indices.set([a, b, a + C, b, b + C, a + C], w); w += 6; }
   for (let j = 1; j < C - 1; j++) { indices.set([(N + 1) * C, (N + 1) * C + j, (N + 1) * C + j + 1], w); w += 3; }
-  const malha = gl.createVertexArray();
-  gl.bindVertexArray(malha);
-  const vertices = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
-  gl.bufferData(gl.ARRAY_BUFFER, dados.byteLength, gl.DYNAMIC_DRAW);
-  for (let i = 0; i < 4; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 48, i * 12); }
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+  const criarMalha = (bytes, quais) => {
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const vertices = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
+    gl.bufferData(gl.ARRAY_BUFFER, bytes, gl.DYNAMIC_DRAW);
+    for (let i = 0; i < 4; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 48, i * 12); }
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, quais, gl.STATIC_DRAW);
+    return { vao, vertices, quantos: quais.length };
+  };
+  const malha = criarMalha(dados.byteLength, indices);
+
+  // A trança: três tubos de 12 lados e o arremate que amarra a ponta. Só é criada quando a página pede uma corda.
+  const NC = 460;
+  const VOLTA = 12;
+  let corda = null;
+  const RODA = Array.from({ length: VOLTA + 1 }, (_, j) => { const g = (j / VOLTA) * Math.PI * 2; return [Math.cos(g), Math.sin(g), g]; });
+  const criarCorda = () => {
+    const quais = new Uint16Array(4 * NC * VOLTA * 6);
+    let k = 0;
+    for (let f = 0; f < 4; f++) for (let i = 0; i < NC; i++) for (let j = 0; j < VOLTA; j++) { const o = f * (NC + 1) * (VOLTA + 1); const a = o + i * (VOLTA + 1) + j; const d = a + VOLTA + 1; quais.set([a, a + 1, d, a + 1, d + 1, d], k); k += 6; }
+    const pontos = new Float32Array(4 * (NC + 1) * (VOLTA + 1) * 12);
+    return { ...criarMalha(pontos.byteLength, quais), dados: pontos };
+  };
   const plano = gl.createVertexArray();
   gl.bindVertexArray(plano);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -138,8 +190,9 @@ window.criarFita = () => {
   const linear = (h) => [1, 3, 5].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255) ** 2.2);
 
   /** pontos: [x, y, z, giro] em px, com y para baixo; z maior fica na frente. */
-  return ({ l, a, escala, pontos, largura, lado, de, para, avanco, ponta, graus, sombra }) => {
+  return ({ l, a, escala, pontos, largura, lado, de, para, avanco, ponta, graus, sombra, tarja, trama }) => {
     if (perdida) return null;
+    const N = trama ? NC : 420;
     const fim = pontos.length - 1;
     const c = [];
     for (let i = 0; i <= N; i++) {
@@ -152,7 +205,6 @@ window.criarFita = () => {
     }
     const s = [0];
     for (let i = 1; i <= N; i++) s.push(s[i - 1] + Math.hypot(c[i][0] - c[i - 1][0], c[i][1] - c[i - 1][1], c[i][2] - c[i - 1][2]));
-    let o = 0;
     const meia = largura / 2;
     // A largura do pano acompanha a curva de ponto em ponto e volta aos poucos para a direção de descanso: dobra sem beliscar.
     let guia = lado;
@@ -164,7 +216,8 @@ window.criarFita = () => {
       guia = um(mais(guia, queda, (vezes(queda, guia) < 0 ? -1 : 1) * 0.05 * vezes(queda, queda)));
       larguras.push(guia);
     }
-    for (let i = 0; i <= N; i++) {
+    let o = 0;
+    if (!trama) for (let i = 0; i <= N; i++) {
       const T = um(mais(c[Math.min(N, i + 1)], c[Math.max(0, i - 1)], -1));
       let W = um(mais(larguras[i], T, -vezes(larguras[i], T)));
       const g = c[i][3];
@@ -176,6 +229,66 @@ window.criarFita = () => {
         o += 12;
       }
       if (i === N) for (let j = 0; j < C; j++) { dados.copyWithin(o, o - C * 12, o - C * 12 + 12); dados.set(T, o + 3); dados[o + 11] = 1; o += 12; }
+    }
+    else {
+      corda ??= criarCorda();
+      const d = corda.dados;
+      const raio = largura * 0.2;
+      // Trança de verdade: cada cordão vai de um lado a outro e passa por cima e por baixo dos vizinhos.
+      const giro = (Math.PI * 2) / (largura * 1.75);
+      // O quarto tubo é o arremate: uma volta de linha perto da ponta. Depois dele os cordões se juntam e fecham.
+      const ate = (x) => { let i = N; while (i > 1 && s[N] - s[i] < x * largura) i--; return i; };
+      const [de0, de1] = [ate(0.95), ate(0.5)];
+      const lados = c.map((_, i) => { const T = um(mais(c[Math.min(N, i + 1)], c[Math.max(0, i - 1)], -1)); const W = um(mais(larguras[i], T, -vezes(larguras[i], T))); return [W, cruz(W, T)]; });
+      for (let f = 0; f < 4; f++) {
+        if (f === 3) {
+          for (let i = 0; i <= N; i++) {
+            const u = de0 + (i / N) * (de1 - de0);
+            const k = Math.min(N - 1, Math.floor(u));
+            const T = um(mais(c[k + 1], c[k], -1));
+            const A = um(mais(larguras[k], T, -vezes(larguras[k], T)));
+            const U = cruz(A, T);
+            const beira = Math.abs((i / N) * 2 - 1);
+            const grosso = largura * 0.47 * Math.sqrt(Math.max(0, 1 - beira ** 8));
+            const meio = mais(c[k], mais(c[k + 1], c[k], -1), u - k);
+            for (let j = 0; j <= VOLTA; j++) {
+              const g = (j / VOLTA) * Math.PI * 2;
+              for (let e = 0; e < 3; e++) { const n = A[e] * Math.cos(g) + U[e] * Math.sin(g) * 0.8; d[o + e] = meio[e] + n * grosso; d[o + 3 + e] = n; d[o + 6 + e] = T[e]; }
+              d[o + 9] = (i / N) * 6; d[o + 10] = g; d[o + 11] = 3;
+              o += 12;
+            }
+          }
+          continue;
+        }
+        const eixo = [];
+        for (let i = 0; i <= N; i++) {
+          const [W, Z] = lados[i];
+          const t = s[i] * giro + (f * Math.PI * 2) / 3;
+          const solta = Math.max(0, Math.min(1, ((s[N] - s[i]) / largura - 0.9) / 0.5));
+          const abre = largura * (0.15 + 0.12 * solta * solta * (3 - 2 * solta));
+          eixo.push(mais(mais(c[i], W, Math.sin(t) * abre), Z, Math.sin(2 * t) * abre * 0.5));
+        }
+        let guiaFio = [0, 0, 1];
+        for (let i = 0; i <= N; i++) {
+          const T = um(mais(eixo[Math.min(N, i + 1)], eixo[Math.max(0, i - 1)], -1));
+          guiaFio = um(mais(guiaFio, T, -vezes(guiaFio, T)));
+          const U = cruz(T, guiaFio);
+          const resta = Math.min(1, (s[N] - s[i]) / (largura * 0.28));
+          const fino = raio * Math.sqrt(1 - (1 - resta) ** 2);
+          const [x, y, z] = eixo[i];
+          const [gx, gy, gz] = guiaFio;
+          for (const [co, se, g] of RODA) {
+            const nx = gx * co + U[0] * se;
+            const ny = gy * co + U[1] * se;
+            const nz = gz * co + U[2] * se;
+            d[o] = x + nx * fino; d[o + 1] = y + ny * fino; d[o + 2] = z + nz * fino;
+            d[o + 3] = nx; d[o + 4] = ny; d[o + 5] = nz;
+            d[o + 6] = T[0]; d[o + 7] = T[1]; d[o + 8] = T[2];
+            d[o + 9] = s[i] / raio; d[o + 10] = g; d[o + 11] = f;
+            o += 12;
+          }
+        }
+      }
     }
 
     const px = Math.round(l * escala);
@@ -189,9 +302,10 @@ window.criarFita = () => {
     const ry = a * 0.5 + 260;
     const luz = new Float32Array([X[0] / rx, Y[0] / ry, -SOL[0] / 2000, 0, X[1] / rx, Y[1] / ry, -SOL[1] / 2000, 0, X[2] / rx, Y[2] / ry, -SOL[2] / 2000, 0, 0, 0, 0, 1]);
 
-    gl.bindVertexArray(malha);
-    gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, dados);
+    const m = trama ? corda : malha;
+    gl.bindVertexArray(m.vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, m.vertices);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, trama ? corda.dados : dados);
     gl.enable(gl.DEPTH_TEST);
     gl.disable(gl.BLEND);
     gl.bindFramebuffer(gl.FRAMEBUFFER, quadroLuz);
@@ -199,25 +313,32 @@ window.criarFita = () => {
     gl.clear(gl.DEPTH_BUFFER_BIT);
     gl.useProgram(so.p);
     gl.uniformMatrix4fv(so.u.uVista, false, luz);
-    gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
+    gl.drawElements(gl.TRIANGLES, m.quantos, gl.UNSIGNED_SHORT, 0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
     gl.viewport(0, 0, px, py);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.bindTexture(gl.TEXTURE_2D, mapa);
-    gl.useProgram(fita.p);
-    gl.uniformMatrix4fv(fita.u.uVista, false, vista);
-    gl.uniformMatrix4fv(fita.u.uLuz, false, luz);
-    gl.uniform3fv(fita.u.uSol, SOL);
-    gl.uniform3fv(fita.u.uDe, linear(de));
-    gl.uniform3fv(fita.u.uPara, linear(para));
-    gl.uniform1f(fita.u.uAvanco, avanco);
-    gl.uniform1f(fita.u.uTotal, s[N] / largura);
-    gl.uniform1f(fita.u.uPonta, ponta ? 1 : 0);
-    gl.uniform1f(fita.u.uGraus, graus);
-    gl.uniform1f(fita.u.uPx, largura * escala);
-    gl.drawElements(gl.TRIANGLES, indices.length, gl.UNSIGNED_SHORT, 0);
+    const qual = trama ? trancada : fita;
+    gl.useProgram(qual.p);
+    gl.uniformMatrix4fv(qual.u.uVista, false, vista);
+    gl.uniformMatrix4fv(qual.u.uLuz, false, luz);
+    gl.uniform3fv(qual.u.uSol, SOL);
+    gl.uniform3fv(qual.u.uDe, linear(de));
+    gl.uniform3fv(qual.u.uPara, linear(para));
+    gl.uniform1f(qual.u.uAvanco, avanco);
+    gl.uniform1f(qual.u.uTotal, s[N] / (trama ? largura * 0.2 : largura));
+    gl.uniform1f(qual.u.uPx, largura * escala);
+    if (trama) {
+      gl.uniform3fv(qual.u.uTrama, linear(trama));
+      gl.uniform1f(qual.u.uGrosso, largura);
+    } else {
+      gl.uniform1f(qual.u.uPonta, ponta ? 1 : 0);
+      gl.uniform1f(qual.u.uGraus, graus);
+      gl.uniform3fv(qual.u.uTarja, linear(tarja ?? '#94191b'));
+    }
+    gl.drawElements(gl.TRIANGLES, m.quantos, gl.UNSIGNED_SHORT, 0);
     if (sombra) {
       gl.bindVertexArray(plano);
       gl.useProgram(fundo.p);

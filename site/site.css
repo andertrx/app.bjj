@@ -19,8 +19,8 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 main:focus { outline: none; }
 ::selection { background: var(--laranja); color: var(--tinta); }
 h1, h2, .palavra, .cifra, .qtd { font-family: Archivo, system-ui, sans-serif; font-stretch: 118%; font-weight: 780; line-height: .98; letter-spacing: -.035em; text-wrap: balance; }
-h1 { font-size: clamp(42px, 7.5vw, 124px); }
-h1 span { display: block; }
+h1 { font-size: clamp(42px, 6.7vw, 112px); }
+h1 span { display: block; } h1 i { font-style: normal; }
 h2 { font-size: clamp(34px, 5vw, 76px); max-width: 15ch; }
 h3 { font: 650 clamp(22px, 2.2vw, 30px)/1.15 Inter, sans-serif; letter-spacing: -.025em; text-wrap: balance; }
 p { text-wrap: pretty; }
@@ -66,6 +66,11 @@ p { text-wrap: pretty; }
 .heroi h1 span:nth-child(2) { animation-delay: 80ms; } .heroi h1 span:nth-child(3) { animation-delay: 160ms; }
 .chamada { margin-top: clamp(24px, 3vw, 40px); max-width: 540px; animation: subir 900ms 260ms var(--curva) both; }
 .chamada > p:first-child { font-size: clamp(18px, 1.5vw, 21px); line-height: 1.5; color: #d6d6dc; }
+.lutas { display: inline-flex; gap: 4px; padding: 5px; margin-top: clamp(24px, 2.6vw, 36px); border: 1.5px solid #6d6d76; border-radius: 31px; background: var(--tinta); animation: subir 900ms 220ms var(--curva) both; }
+.lutas button { min-height: 48px; padding: 0 24px; border: 0; border-radius: 24px; background: none; color: #f4f4f5; font-weight: 600; font-size: 16px; transition: background-color 160ms, color 160ms; }
+.lutas [aria-pressed='true'] { background: #f4f4f5; color: var(--tinta); }
+@media (hover: hover) { .lutas [aria-pressed='false']:hover { background: #2c2c31; } }
+.faixa { transition: opacity 190ms var(--curva); } .trocando { opacity: 0; }
 .acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .heroi .vazado { background: var(--tinta); border-color: #6d6d76; }
 .ja { display: none; margin-top: 20px; color: var(--suave); }
@@ -210,7 +215,8 @@ details p { padding: 0 44px 26px 0; color: var(--suave); max-width: 40em; }
 @media (max-width: 1180px) { .secoes { display: none; } .acessos { margin-left: auto; } }
 @media (max-width: 860px) {
   body { font-size: 16px; }
-  h1 { font-size: min(9.6vw, 72px); } .planilha td { padding: 4px 5px !important; }
+  h1 { font-size: min(11vw, 76px); } h1 i { display: block; }
+  .planilha td { padding: 4px 5px !important; }
   .acessos { display: none; } .abrir { display: block; } .ja { display: block; } .ja a { margin-left: 0; margin-right: 12px; }
   .heroi { padding-top: 112px; } .heroi .acoes .vazado { display: none; } .heroi .grande { width: 100%; }
   .aparelhos { width: 100%; margin-top: 150px; padding-inline: 0; height: 128vw; } .aparelhos .janela { position: absolute; left: 20px; top: 22vw; width: 150vw; } .aparelhos .fone { left: auto; right: 24px; bottom: auto; top: 0; width: 52vw; } .nota { padding-block: 32px 16px; }
@@ -223,7 +229,7 @@ details p { padding: 0 44px 26px 0; color: var(--suave); max-width: 40em; }
   .conta { align-items: start; } .planos { grid-template-columns: 1fr; } .planos li { display: flex; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--fio-escuro); } .planos li::before { right: 0; }
   .fim { min-height: 0; padding-bottom: 330px; } .rodape .caixa { flex-direction: column; align-items: flex-start; }
 }
-@media (max-width: 560px) { .dupla { grid-template-columns: 1fr; } .esportes { display: flex; } .esportes button { flex: 1; padding: 0 6px; font-size: 15px; } }
+@media (max-width: 560px) { .lutas { display: flex; } .lutas button { flex: 1; padding: 0 4px; font-size: 15px; } .dupla { grid-template-columns: 1fr; } .esportes { display: flex; } .esportes button { flex: 1; padding: 0 6px; font-size: 15px; } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

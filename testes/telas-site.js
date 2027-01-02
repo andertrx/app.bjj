@@ -1,4 +1,5 @@
-// Telas reais mostradas na página de venda, tiradas da academia de demonstração. Uso: npm run telas-site
+// Telas reais mostradas na página de venda, tiradas da academia de demonstração. Uso: npm run telas-site (jiu-jitsu), ou npm run telas-site -- judo | muay
+const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { chromium, SITE, mail, sql, abrir, criarConta, aceitar, ver } = require('./navegador/apoio');
@@ -6,6 +7,24 @@ const { chromium, SITE, mail, sql, abrir, criarConta, aceitar, ver } = require('
 const pasta = path.join(__dirname, '../site/telas');
 const BANCO = 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
 const contas = { dona: 'Clara Martins', professor: 'Rafael Costa', familia: 'Paula Andrade', aluna: 'Isabela Rocha' };
+
+// A mesma academia de demonstração, com a graduação de cada luta. Fora do jiu-jitsu, o que conta é tempo: as datas ficam mais espalhadas.
+const esporte = process.argv[2];
+const OUTRAS = {
+  judo: { valor: 'judo', sistema: 'null', trilhas: ['Desde criança', 'Começou com 16 ou mais'], niveis: { cinza: 'cinza', 'cinza e branca': 'branca ponta cinza', amarela: 'azul', 'amarela e branca': 'azul ponta amarela', laranja: 'amarela', branca: 'branca', azul: 'laranja', roxa: 'roxa', marrom: 'marrom', preta: 'preta, 1º dan' } },
+  muay: { valor: 'muay_thai', sistema: "'cbmtt'", trilhas: ['Khan', 'Khan'], niveis: { cinza: 'amarela, 2º khan', 'cinza e branca': 'branca, 1º khan', amarela: 'amarela, 2º khan', 'amarela e branca': 'amarela e branca, 3º khan', laranja: 'verde, 4º khan', branca: 'branca, 1º khan', azul: 'azul, 6º khan', roxa: 'azul e branca, 7º khan', marrom: 'vermelha, 10º khan', preta: 'preta, 12º khan' } },
+};
+const demonstracao = () => {
+  let texto = fs.readFileSync(path.join(__dirname, '../supabase/demonstracao.sql'), 'utf8');
+  const o = OUTRAS[esporte];
+  if (!o) return texto;
+  const trocar = (de, para) => { const novo = texto.replace(de, para); if (novo === texto) throw new Error(`demonstracao.sql mudou: ${de}`); texto = novo; };
+  trocar("'#22b196', 'Unidade Centro')", `'#22b196', 'Unidade Centro', p_esporte => '${o.valor}', p_sistema => ${o.sistema})`);
+  trocar(/'(Infantil|Iniciantes|Avançado|Manhã)', '([^']+)', \d, (\d+)\)/g, (_, turma, nivel, meses) => `'${turma}', '${o.niveis[nivel]}', 0, ${meses})`);
+  trocar("then 'Infantil' else 'Adulto' end", `then '${o.trilhas[0]}' else '${o.trilhas[1]}' end`);
+  trocar('al.n * 17 % 75', 'al.n * 53 % 400');
+  return texto;
+};
 
 (async () => {
   const navegador = await chromium.launch();
@@ -17,7 +36,7 @@ const contas = { dona: 'Clara Martins', professor: 'Rafael Costa', familia: 'Pau
     await aceitar(q);
     await ver(q, /Como você quer começar/);
   }));
-  execFileSync('psql', [BANCO, '-qAt', '-v', 'ON_ERROR_STOP=1', '-c', `select ${['dona', 'professor', 'familia'].map((c) => `set_config('demo.${c}', '${mail(`ts-${c}`)}', false)`).join()}`, '-f', path.join(__dirname, '../supabase/demonstracao.sql')]);
+  execFileSync('psql', [BANCO, '-qAt', '-v', 'ON_ERROR_STOP=1', '-c', `select ${['dona', 'professor', 'familia'].map((c) => `set_config('demo.${c}', '${mail(`ts-${c}`)}', false)`).join()}`, '-f', '-'], { input: demonstracao() });
   const conta = `(select id from contas where email = '${mail('ts-aluna')}')`;
   const ac = sql(`select v.academia_id from vinculos v join contas c on c.id = v.conta_id where c.email = '${mail('ts-dona')}'`);
   const aluna = sql(`select id from pessoas where academia_id = '${ac}' and nome = 'Isabela Rocha'`);
@@ -34,6 +53,7 @@ const contas = { dona: 'Clara Martins', professor: 'Rafael Costa', familia: 'Pau
     ['inicio-aluno', 'aluna', '', 390, 844], ['ficha-aluno', 'aluna', `familia/${aluna}`, 390, 844], ['treinos-aluno', 'aluna', `familia/${aluna}/treinos`, 390, 844],
     ['painel', 'dona', '', 1440, 900], ['financeiro', 'dona', 'financeiro', 1440, 900],
   ];
+  if (esporte) telas.splice(0, telas.length, ...telas.filter(([nome]) => ['ficha-aluno', 'graduacao'].includes(nome)).map(([nome, ...resto]) => [`${nome}-${esporte}`, ...resto]));
   const estados = Object.fromEntries(await Promise.all(Object.entries(p).map(async ([k, q]) => [k, await q.context().storageState()])));
   const fila = [...telas];
   await Promise.all([1, 2, 3, 4].map(async () => {

@@ -40,7 +40,7 @@
   const passo = (n) => {
     ck.dataset.passo = n;
     aluno.querySelector('.rotulo').textContent = ['Fazer check-in', 'Aguardando o professor', 'Presença confirmada'][n];
-    $('ck-estado').textContent = ['A chamada está aberta.', 'Agora confirme no celular do professor.', 'Mais um treino na conta da próxima faixa.'][n];
+    $('ck-estado').textContent = ['A chamada está aberta.', 'Agora confirme no celular do professor.', 'Mais um treino na conta da próxima graduação.'][n];
     $('ck-conta').textContent = n === 2 ? 3 : 2;
     aluno.setAttribute('aria-disabled', n > 0);
     prof.disabled = n !== 1;
@@ -85,7 +85,28 @@
     document.querySelectorAll('[data-esporte]').forEach((x) => x.setAttribute('aria-pressed', x === b));
     pendurar(b.dataset.esporte);
   }));
-  pendurar('jiu');
+
+  // A luta escolhida no topo muda a frase, a faixa, as telas de exemplo e a parede.
+  const LUTAS = { jiu: ['jiu-jitsu', 'Faixas e graus do infantil ao adulto já vêm prontos.'], judo: ['judô', 'As faixas e os dans, na ordem da CBJ, já vêm prontos.'], muay: ['muay thai', 'As cordas da CBMTT e da CBMT já vêm prontas.'] };
+  const ENDERECO = { jiu: 'jiu-jitsu', judo: 'judo', muay: 'muay-thai' };
+  const telas = [...document.querySelectorAll('[data-tela]')].map((img) => ({ img, src: img.getAttribute('src') }));
+  const lutar = (qual) => {
+    document.documentElement.dataset.luta = qual;
+    document.querySelectorAll('[data-luta]:is(button)').forEach((b) => b.setAttribute('aria-pressed', b.dataset.luta === qual));
+    $('de-luta').textContent = `de ${LUTAS[qual][0]},`;
+    $('feito').textContent = LUTAS[qual][1];
+    for (const { img, src } of telas) img.src = qual === 'jiu' ? src : src.replace('.webp', `-${qual}.webp`);
+    document.querySelector(`[data-esporte=${qual}]`).click();
+    document.dispatchEvent(new Event('luta'));
+  };
+  document.querySelectorAll('.lutas button').forEach((b) => b.addEventListener('click', () => {
+    lutar(b.dataset.luta);
+    const u = new URL(location.href);
+    u.searchParams.set('luta', ENDERECO[b.dataset.luta]);
+    history.replaceState(null, '', u);
+  }));
+  const pedida = document.documentElement.dataset.luta;
+  if (pedida) lutar(pedida); else pendurar('jiu');
 
   // Preço: a tabela vem do banco, a mesma que a Central edita.
   const { banco, chave } = document.body.dataset;
