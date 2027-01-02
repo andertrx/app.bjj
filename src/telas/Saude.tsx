@@ -69,7 +69,7 @@ function Respostas({ aluno }: { aluno: string }) {
   );
 }
 
-function Responder({ aluno, aoFechar }: { aluno: string; aoFechar: () => void }) {
+export function Responder({ aluno, aoFechar }: { aluno: string; aoFechar: () => void }) {
   const perguntas = useQuestionario();
   const termo = useTermo('saude');
   const { executar, executando } = useAcao();

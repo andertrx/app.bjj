@@ -84,7 +84,7 @@ function Treinos() {
         <Consulta consulta={treinos} linhas={1}>
           {(lista) =>
             lista.map((t, i) => (
-              <Item key={t.id} titulo={lista.length === 1 ? frequencia(t) : `${t.nome.split(' ')[0]}: ${frequencia(t).toLowerCase()}`} detalhe={t.ultimo ? `Último em ${mostrarData(t.ultimo)}` : 'Nenhuma presença confirmada ainda'} inicio={<CalendarCheck size={24} color={cores.destaqueTexto} />} aoTocar={() => router.push(`/a/${academia.id}/familia/${t.id}` as Href)} ultimo={i === lista.length - 1} />
+              <Item key={t.id} titulo={lista.length === 1 ? frequencia(t) : `${t.nome.split(' ')[0]}: ${frequencia(t).toLowerCase()}`} detalhe={t.ultimo ? `Último em ${mostrarData(t.ultimo)}` : 'Nenhuma presença confirmada ainda'} inicio={<CalendarCheck size={24} color={cores.destaqueTexto} />} aoTocar={() => router.push(`/a/${academia.id}/familia/${t.id}/treinos` as Href)} ultimo={i === lista.length - 1} />
             ))
           }
         </Consulta>
@@ -147,7 +147,7 @@ export function PainelFamilia() {
                     <Texto variante="destaque">Saúde de {p.nome.split(' ')[0]}</Texto>
                     <Texto cor="textoSuave">{p.saude === 'vencida' ? 'As respostas têm mais de um ano.' : 'Faltam perguntas rápidas, que ajudam a treinar com segurança.'}</Texto>
                   </View>
-                  <Botao titulo="Responder" rotulo={`Responder saúde de ${p.nome}`} aoTocar={() => router.push(`/a/${academia.id}/familia/${p.id}` as Href)} />
+                  <Botao titulo="Responder" rotulo={`Responder saúde de ${p.nome}`} aoTocar={() => router.push(`/a/${academia.id}/familia/${p.id}/saude` as Href)} />
                 </Cartao>
               ))}
                 </View>

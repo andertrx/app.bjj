@@ -174,12 +174,22 @@ const { chromium, fs, SITE, mail, sql, problemas, abrir, conferir, botao, campo,
     });
     await passo('a mãe responde a saúde, envia foto e documento e corrige o contato', async () => {
       await botao(mae, 'Responder saúde de Lia Lima').click();
-      await botao(mae, 'Responder agora').click();
+      await mae.waitForURL(/\/familia\/[^/]+\/saude$/);
       await ver(mae, 'Responda pela pessoa que vai treinar.');
       await responderSaude(mae);
       await mae.getByRole('switch', { name: 'Autorizo guardar estas respostas' }).click();
       await conferir(mae, 'familia-saude');
       await botao(mae, 'Guardar respostas').click();
+      await mae.waitForURL(base);
+      await ver(mae, 'Respostas guardadas.');
+      // Quem nunca treinou e toca nos treinos chega aos treinos, não ao cadastro.
+      await mae.getByRole('button', { name: /^Lia: nenhum treino/ }).click();
+      await mae.waitForURL(/\/familia\/[^/]+\/treinos$/);
+      await ver(mae, 'Treinos de Lia');
+      await ver(mae, 'O primeiro treino ainda vem');
+      await ver(mae, 'Presenças');
+      await conferir(mae, 'familia-treinos');
+      await mae.goto(mae.url().replace(/\/treinos$/, ''));
       await ver(mae, 'Questionário respondido.');
       await enviarArquivo(mae, () => botao(mae, 'Colocar foto').click(), arquivo('foto.png', png));
       await mae.getByRole('img', { name: 'Foto de Lia Lima' }).waitFor();
