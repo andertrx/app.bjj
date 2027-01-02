@@ -6,7 +6,7 @@ import { Campo } from '@/ui/Campo';
 import { useAviso } from '@/ui/Sobreposicao';
 import { Texto } from '@/ui/Texto';
 
-/** Confirma o código de 6 números enviado por e-mail. */
+/** Confirma o código enviado por e-mail. O tamanho é definido no painel do Supabase: de 6 a 10 números. */
 export function Codigo({ email, confirmar, reenviar }: { email: string; confirmar: (codigo: string) => Promise<void>; reenviar: () => Promise<void> }) {
   const avisar = useAviso();
   const [codigo, setCodigo] = useState('');
@@ -21,7 +21,7 @@ export function Codigo({ email, confirmar, reenviar }: { email: string; confirma
   }, [espera]);
 
   const enviar = async (c: string) => {
-    if (!/^\d{6}$/.test(c)) return setErro('O código tem 6 números.');
+    if (!/^\d{6,10}$/.test(c)) return setErro('Digite todos os números do código.');
     setErro(undefined);
     setEnviando(true);
     try {
@@ -40,9 +40,10 @@ export function Codigo({ email, confirmar, reenviar }: { email: string; confirma
         rotulo="Código"
         valor={codigo}
         aoMudar={(v) => {
-          const c = v.replace(/\D/g, '').slice(0, 6);
+          const c = v.replace(/\D/g, '').slice(0, 10);
           setCodigo(c);
-          if (c.length === 6 && c !== codigo) void enviar(c);
+          // Colado ou preenchido pelo celular: veio inteiro. Digitado, a pessoa toca em Confirmar.
+          if (c.length - codigo.length >= 6) void enviar(c);
         }}
         inputMode="numeric"
         autoComplete="one-time-code"
