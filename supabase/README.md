@@ -50,3 +50,7 @@ As quatro funções publicadas apontam para o código deste repositório em uma 
 - Sem serviço de e-mail próprio (SMTP), o Supabase só envia para quem é membro da organização. Até lá, crie as contas de teste em Authentication > Users > Add user, com a opção de confirmar o e-mail automaticamente.
 - O app pede um código de 6 números. Em Authentication, ajuste o tamanho do código para 6 (o padrão é 8) e cole `templates/codigo.html` nos modelos de confirmação, troca de senha e entrada por código, com os assuntos do `config.jsonc`.
 - Endereço do site (Site URL): o da Vercel. Senha com pelo menos 8 caracteres e pedido da senha atual para trocar.
+
+### Endereço provisório
+
+`academia.backstageflow.com.br` mostra a publicação de produção na Vercel e abre sem login. Enviar código para o GitHub só atualiza a prévia (também em `bjj.backstageflow.com.br`, protegida): a produção é publicada à parte. Ao trocar pelo domínio final, mude também o Site URL, o remetente do e-mail (SMTP) e a variável `SITE_URL` das funções, e avise que links e QR Codes antigos precisam ser refeitos.
