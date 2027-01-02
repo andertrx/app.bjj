@@ -10,7 +10,7 @@ import { Sino } from '@/telas/Avisos';
 import { EnvioChamadas } from '@/telas/EnvioChamadas';
 import { Porta } from '@/telas/Porta';
 import { TemaAcademia, useFormato } from '@/tema/Tema';
-import { Award, Bell, CalendarDays, ClipboardList, Ellipsis, GraduationCap, HeartHandshake, House, LayoutGrid, LifeBuoy, Megaphone, Settings, ShoppingBag, SquarePlay, Ticket, UserRound, Users, Wallet } from '@/ui/icones';
+import { Award, Bell, CalendarDays, ClipboardList, Ellipsis, GraduationCap, HeartHandshake, House, LayoutGrid, LifeBuoy, Megaphone, Settings, ShoppingBag, SquarePlay, Ticket, UserPlus, UserRound, Users, Wallet } from '@/ui/icones';
 import { Marca } from '@/ui/Marca';
 import { Navegacao, type ItemMenu } from '@/ui/Navegacao';
 import { Texto } from '@/ui/Texto';
@@ -41,6 +41,7 @@ export default function AreaAcademia() {
         const avisos = { href: `${base}/avisos`, titulo: 'Avisos', icone: Bell };
         const comunicados = pode('comunicados.enviar') ? [{ href: `${base}/comunicados`, titulo: 'Comunicados', icone: Megaphone, lado: true }] : [];
         const retencao = pode('retencao.ver') ? [{ href: `${base}/retencao`, titulo: 'Em risco', icone: LifeBuoy, lado: true }] : [];
+        const interessados = pode('interessados.gerenciar') ? [{ href: `${base}/interessados`, titulo: 'Interessados', icone: UserPlus, lado: true }] : [];
         const matriculas = pode('alunos.editar') ? [{ href: `${base}/matriculas`, titulo: 'Matrículas', icone: ClipboardList, lado: true }] : [];
         const loja = pode('loja.vender') || pode('loja.gerenciar') ? [{ href: `${base}/vendas`, titulo: 'Loja', icone: ShoppingBag, lado: true, tambem: daFamilia(academia.papeis) ? undefined : [`${base}/loja`] }] : [];
         const videos = temVideos || pode('videos.publicar') ? [{ href: `${base}/videos`, titulo: 'Vídeos', icone: SquarePlay, lado: true }] : [];
@@ -59,8 +60,8 @@ export default function AreaAcademia() {
           ...(pode('alunos.ver') || academia.papeis.includes('professor') ? [{ href: `${base}/alunos`, titulo: 'Alunos', icone: GraduationCap, tambem: celular ? [`${base}/matriculas`] : undefined }] : []),
           // No celular cabem poucas abas: o resto fica em Mais.
           ...(celular
-            ? [aba, { href: `${base}/ajustes`, titulo: 'Mais', icone: Ellipsis, tambem: [turmas, graduacao, financeiro].map((x) => x.href).filter((h) => h !== aba.href).concat(`${base}/eventos`, `${base}/videos`, `${base}/vendas`, `${base}/loja`, `${base}/retencao`, `${base}/comunicados`, `${base}/equipe`, `${base}/familia`, `${base}/pagamentos`, conta.href) }]
-            : [...matriculas, turmas, ...(pode('graduacao.ver') ? [graduacao] : []), ...(veFinanceiro ? [financeiro] : []), ...loja, ...eventos, ...videos, ...retencao, ...comunicados, ...equipe, ...familia, { href: `${base}/ajustes`, titulo: 'Ajustes', icone: Settings, lado: true }]),
+            ? [aba, { href: `${base}/ajustes`, titulo: 'Mais', icone: Ellipsis, tambem: [turmas, graduacao, financeiro].map((x) => x.href).filter((h) => h !== aba.href).concat(`${base}/eventos`, `${base}/videos`, `${base}/vendas`, `${base}/loja`, `${base}/retencao`, `${base}/interessados`, `${base}/comunicados`, `${base}/equipe`, `${base}/familia`, `${base}/pagamentos`, conta.href) }]
+            : [...interessados, ...matriculas, turmas, ...(pode('graduacao.ver') ? [graduacao] : []), ...(veFinanceiro ? [financeiro] : []), ...loja, ...eventos, ...videos, ...retencao, ...comunicados, ...equipe, ...familia, { href: `${base}/ajustes`, titulo: 'Ajustes', icone: Settings, lado: true }]),
         ];
         return (
           <AcademiaProvider academia={academia}>

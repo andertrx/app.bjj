@@ -207,6 +207,8 @@ export function descrever(r: Registro, permissoes: Record<string, string>): stri
       return `${r.acao === 'delete' ? 'Apagou' : 'Enviou'} um documento de ${alvo}`;
     case 'exclusoes':
       return 'Excluiu os dados pessoais de um aluno';
+    case 'interessados':
+      return 'Apagou um interessado';
     case 'contatos_cobranca':
       return 'Apagou um contato de cobrança que tinha registrado';
     case 'assinaturas':

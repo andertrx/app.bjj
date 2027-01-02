@@ -56,6 +56,10 @@ begin
       'demo-' || al.id
     from al join public.trilhas t on t.academia_id = ac and t.nome = case when al.turma = 'Infantil' then 'Infantil' else 'Adulto' end join public.niveis ni on ni.trilha_id = t.id and ni.nome = al.faixa;
 
+  insert into public.interessados (academia_id, nome, telefone, origem, observacao, experimental_em, experimental_hora, veio, criado_em) values
+    (ac, 'Vitor Campos', '11900000201', 'instagram', 'Quer treinar à noite', hoje, '19:00', null, now() - interval '3 days'), (ac, 'Wanda Reis', '11900000202', 'indicacao', null, null, null, null, now() - interval '1 day'),
+    (ac, 'Yuri Falcão', '11900000203', 'google', null, hoje - 2, '19:30', true, now() - interval '9 days'), (ac, 'Zilda Porto', '11900000204', 'passou', 'Aula para o filho de 8 anos', hoje + 3, '17:30', null, now() - interval '2 days');
+
   insert into public.aulas (academia_id, turma_id, data, hora, duracao, chamada_encerrada_em)
     select ac, tu.id, d::date, hora, duracao, case when d < hoje then (d::date + time '22:00') at time zone 'America/Sao_Paulo' end from tu, generate_series(hoje - 180, hoje + 28, interval '1 day') d where extract(dow from d) = any (dias);
   insert into public.presencas (academia_id, aula_id, aluno_id, situacao, origem, checkin_em)

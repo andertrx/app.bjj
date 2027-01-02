@@ -6,6 +6,7 @@ import { listarPapeis, useAcesso } from '@/dados/acesso';
 import { useAlunos } from '@/dados/alunos';
 import { useAtestados, useAtrasados } from '@/dados/atrasados';
 import { useEquipe, useUnidades } from '@/dados/consultas';
+import { useInteressados } from '@/dados/interessados';
 import { noGrupo, useGraduacao } from '@/dados/graduacao';
 import { reais, useCobrancas, usePlanos, useResumo, type Resumo } from '@/dados/financeiro';
 import { usePedidos } from '@/dados/loja';
@@ -73,7 +74,12 @@ function Pendencias() {
   const separar = usePedidos(academia.id, 'novo', pode('loja.vender')).data?.pages[0].separar ?? 0;
   const promessas = useAtrasados(academia.id, pode('cobrancas.ver')).data?.devedores.filter((d) => d.quebrou).length ?? 0;
   const atestados = useAtestados(academia.id, pode('alunos.contato')).data?.length ?? 0;
+  const interessados = useInteressados(academia.id, pode('interessados.gerenciar')).data?.abertos ?? [];
+  const aulas = interessados.filter((i) => i.hoje);
+  const chamar = interessados.filter((i) => i.falar && !i.hoje).length;
   const itens = [
+    ...(aulas.length > 0 ? [{ titulo: aulas.length === 1 ? '1 aula experimental hoje' : `${aulas.length} aulas experimentais hoje`, detalhe: aulas.map((i) => `${i.nome.split(' ')[0]}${i.experimental_hora ? ` às ${i.experimental_hora}` : ''}`).join(', '), href: 'interessados' }] : []),
+    ...(chamar > 0 ? [{ titulo: chamar === 1 ? '1 interessado para chamar' : `${chamar} interessados para chamar`, detalhe: 'Procuraram a academia', href: 'interessados' }] : []),
     ...(promessas > 0 ? [{ titulo: promessas === 1 ? '1 promessa de pagamento vencida' : `${promessas} promessas de pagamento vencidas`, detalhe: 'O dia combinado passou e não pagou', href: 'financeiro/atrasados' }] : []),
     ...(comprovantes > 0 ? [{ titulo: comprovantes === 1 ? '1 comprovante para conferir' : `${comprovantes} comprovantes para conferir`, detalhe: 'Pagamentos informados pelos alunos', href: 'financeiro?grupo=comprovantes' }] : []),
     ...(separar > 0 ? [{ titulo: separar === 1 ? '1 pedido da loja para separar' : `${separar} pedidos da loja para separar`, detalhe: 'Já estão pagos', href: 'vendas' }] : []),
@@ -86,7 +92,7 @@ function Pendencias() {
     <Secao titulo="Precisa de você">
       <Cartao semPreenchimento>
         {itens.map((x, i) => (
-          <Item key={x.href} titulo={x.titulo} detalhe={x.detalhe} aoTocar={() => router.push(`/a/${academia.id}/${x.href}` as Href)} ultimo={i === itens.length - 1} />
+          <Item key={x.titulo} titulo={x.titulo} detalhe={x.detalhe} aoTocar={() => router.push(`/a/${academia.id}/${x.href}` as Href)} ultimo={i === itens.length - 1} />
         ))}
       </Cartao>
     </Secao>

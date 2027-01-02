@@ -5,6 +5,7 @@ import { View } from 'react-native';
 import { useAcademia } from '@/dados/Academia';
 import type { Aluno } from '@/dados/alunos';
 import type { Unidade } from '@/dados/consultas';
+import type { Interessado } from '@/dados/interessados';
 import { chamar } from '@/dados/supabase';
 import { useAcao } from '@/dados/useAcao';
 import { cpfValido, emailValido, hojeIso, idade, lerData, mascaraCpf, mascaraData, mascaraTelefone, mostrarData, telefoneValido } from '@/dados/validar';
@@ -17,24 +18,26 @@ import { Filtro } from '@/ui/Selecao';
 import { Texto } from '@/ui/Texto';
 import { CamposResponsavel, conferirResponsavel, enviarResponsavel, responsavelVazio } from './CamposResponsavel';
 
-export function FormularioAluno({ aluno, unidades }: { aluno?: Aluno; unidades: Unidade[] }) {
+export function FormularioAluno({ aluno, unidades, interessado }: { aluno?: Aluno; unidades: Unidade[]; interessado?: Interessado }) {
   const router = useRouter();
   const { academia, pode } = useAcademia();
   const { executar, executando } = useAcao();
   const [d, setD] = useState({
-    nome: aluno?.nome ?? '',
+    nome: aluno?.nome ?? interessado?.nome ?? '',
     nome_social: aluno?.nome_social ?? '',
     nascimento: aluno ? mostrarData(aluno.nascimento) : '',
     inicio: mostrarData(aluno?.inicio ?? hojeIso()),
     unidade_id: aluno?.unidade_id ?? unidades.find((u) => u.ativa)?.id ?? '',
-    telefone: mascaraTelefone(aluno?.privado?.telefone ?? ''),
+    telefone: mascaraTelefone(aluno?.privado?.telefone ?? interessado?.telefone ?? ''),
     email: aluno?.privado?.email ?? '',
     cpf: mascaraCpf(aluno?.privado?.cpf ?? ''),
     endereco: aluno?.privado?.endereco ?? '',
     emergencia_nome: aluno?.privado?.emergencia_nome ?? '',
     emergencia_telefone: mascaraTelefone(aluno?.privado?.emergencia_telefone ?? ''),
   });
-  const [resp, setResp] = useState(responsavelVazio);
+  const [resp, setResp] = useState({ ...responsavelVazio, nome: interessado?.nome ?? '', telefone: mascaraTelefone(interessado?.telefone ?? '') });
+  // Some da lista ao ser encerrado; o cadastro em andamento continua com quem começou.
+  const [origem] = useState(interessado?.id);
   const [tentou, setTentou] = useState(false);
   const [erro, setErro] = useState<string>();
   const mudar = (parte: Partial<typeof d>) => setD({ ...d, ...parte });
@@ -75,6 +78,8 @@ export function FormularioAluno({ aluno, unidades }: { aluno?: Aluno; unidades: 
       },
       { sucesso: aluno ? 'Cadastro atualizado.' : 'Aluno cadastrado.', aoErro: setErro },
     );
+    // Separado de propósito: se falhar aqui, o aluno já existe e não pode ser cadastrado duas vezes.
+    if (ok && origem) await executar(() => chamar('encerrar_interessado', { p_interessado: origem, p_fim: 'aluno', p_aluno: id }));
     if (ok) router.replace((pode('alunos.ver') ? `/a/${academia.id}/alunos/${id}` : `/a/${academia.id}`) as Href);
   };
 

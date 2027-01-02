@@ -72,7 +72,7 @@ const GRANDES = ['presencas'];
       };
       const A = `'${ac}'`;
       ['meu_acesso()', `listar_alunos(${A})`, `listar_alunos(${A}, 'aluno 3')`, `pendencias(${A})`, `presencas_do_dia(${A}, current_date - 1)`, `listar_turmas(${A})`, `ver_agenda(${A}, current_date, 7)`, `resumo_financeiro(${A}, current_date)`, `listar_cobrancas(${A}, 'abertas')`, `listar_cobrancas(${A}, 'pagas')`,
-        `ver_relatorio(${A}, current_date)`, `ver_fluxo(${A}, current_date)`, `ver_lancamentos(${A}, current_date)`, `ver_despesas(${A}, current_date)`, `alunos_sem_plano(${A})`, `ver_graduacao(${A})`, `ver_retencao(${A})`, `ver_atrasados(${A})`, `ver_atestados(${A})`, `privado.avaliar_riscos(${A})`, `privado.gerar_cobrancas(${A})`, `privado.lembrar(${A})`, `ver_auditoria(${A})`, `ver_eventos(${A})`, `ver_videos(${A})`,
+        `ver_relatorio(${A}, current_date)`, `ver_fluxo(${A}, current_date)`, `ver_lancamentos(${A}, current_date)`, `ver_despesas(${A}, current_date)`, `alunos_sem_plano(${A})`, `ver_graduacao(${A})`, `ver_retencao(${A})`, `ver_atrasados(${A})`, `ver_interessados(${A})`, `ver_atestados(${A})`, `privado.avaliar_riscos(${A})`, `privado.gerar_cobrancas(${A})`, `privado.lembrar(${A})`, `ver_auditoria(${A})`, `ver_eventos(${A})`, `ver_videos(${A})`,
         `prever_comunicado(${A}, 'todos')`, `ver_aluno('${aluno}')`, `ver_presencas('${aluno}', current_date)`, `ver_jornada('${aluno}')`, `ver_financeiro_aluno('${aluno}')`, `ver_chamada('${aula}')`, `ver_cobranca('${cobranca}')`, 'privado.avaliar_todas()'].forEach(medir);
       lento.forEach((l) => problemas.push(`servidor lento: ${l}`));
     });

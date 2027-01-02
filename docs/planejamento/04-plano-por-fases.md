@@ -135,7 +135,17 @@ Em Financeiro, Cobrar atrasados. Uma linha por quem paga, somando todas as cobra
 - *Lembrete automático:* para enquanto houver promessa de pé e volta quando ela vence.
 - *Quem vê:* quem pode ver cobranças. O telefone exige também a permissão de contato; professor só vê o de quem paga por aluno dele.
 - *Dados pessoais:* as conversas saem na cópia de dados da pessoa e são apagadas com a ficha do aluno.
-- *Precisa de você:* mostra promessas vencidas e atestados vencidos há até 90 dias ou que vencem em 15. O aviso de aula experimental entra na etapa de interessados.
+- *Precisa de você:* mostra promessas vencidas e atestados vencidos há até 90 dias ou que vencem em 15.
+
+## Interessados e aula experimental
+
+Quem procurou a academia e ainda não é aluno: nome, WhatsApp, origem, dia da experimental, observação e quando falar de novo. Sem funil em colunas.
+
+- *Falar agora:* quem nunca foi chamado, quem tem retorno para hoje e quem tem experimental hoje ou sem resposta. Depois da aula, marcar "veio" ou "faltou" traz a pessoa de volta com a mensagem certa.
+- *Fim:* cadastrar como aluno já leva nome e telefone para a ficha; quem não fechou fica com o motivo e pode ser chamado de novo.
+- *De onde vêm:* nos últimos 90 dias, quantos procuraram, fizeram a experimental e viraram alunos, por origem.
+- *Quem vê:* permissão própria. Dono sempre; gestor e recepção já começam com ela; professor, só se o dono liberar.
+- *Dados pessoais:* o telefone sai daqui quando a pessoa vira aluno. Encerrados somem em seis meses e parados há um ano também. Dá para apagar na hora, a pedido.
 
 Testes automáticos são escritos **dentro** de cada fase. A fase 7 revisa o conjunto.
 

@@ -8,7 +8,7 @@ import { useEventos } from '@/dados/eventos';
 import { useVideos } from '@/dados/videos';
 import { useFormato, useTema } from '@/tema/Tema';
 import { Cartao, Item } from '@/ui/Basicos';
-import { Award, BellRing, CalendarCheck, ClipboardList, CreditCard, Gem, HeartHandshake, History, LayoutGrid, LifeBuoy, MapPin, Megaphone, Palette, PartyPopper, ShieldCheck, ShoppingBag, SquarePlay, Ticket, UserRound, Users, Wallet, type Icone } from '@/ui/icones';
+import { Award, BellRing, CalendarCheck, ClipboardList, CreditCard, Gem, HeartHandshake, History, LayoutGrid, LifeBuoy, MapPin, Megaphone, Palette, PartyPopper, ShieldCheck, ShoppingBag, SquarePlay, Ticket, UserPlus, UserRound, Users, Wallet, type Icone } from '@/ui/icones';
 import { Pagina } from '@/ui/Pagina';
 
 const opcoes: { rota: string; titulo: string; detalhe: string; icone: Icone; permissao?: Permissao }[] = [
@@ -18,6 +18,7 @@ const opcoes: { rota: string; titulo: string; detalhe: string; icone: Icone; per
   { rota: 'presenca', titulo: 'Presença', detalhe: 'Check-in, atraso e confirmação', icone: CalendarCheck, permissao: 'academia.editar' },
   { rota: 'graduacao', titulo: 'Faixas e exigências', detalhe: 'Cores, graus e o que cada passo exige', icone: Award, permissao: 'graduacao.configurar' },
   { rota: 'retencao', titulo: 'Aviso de alunos em risco', detalhe: 'Dias sem treinar e mensagens prontas', icone: LifeBuoy, permissao: 'academia.editar' },
+  { rota: 'interessados', titulo: 'Mensagens para interessados', detalhe: 'Convite, lembrete e retorno da experimental', icone: UserPlus, permissao: 'academia.editar' },
   { rota: 'lembretes', titulo: 'Lembretes', detalhe: 'Vencimentos, aulas e horário dos envios', icone: BellRing, permissao: 'academia.editar' },
   { rota: 'cobranca', titulo: 'Cobrança', detalhe: 'Pix, multa, juros e bloqueio', icone: Wallet, permissao: 'financeiro.planos' },
   { rota: 'asaas', titulo: 'Receber pelo app', detalhe: 'Pix, boleto e cartão pela sua conta do Asaas', icone: CreditCard, permissao: 'provedor.conectar' },
@@ -29,6 +30,7 @@ const eventos: (typeof opcoes)[number] = { rota: '../eventos', titulo: 'Eventos'
 const videos: (typeof opcoes)[number] = { rota: '../videos', titulo: 'Vídeos', detalhe: 'Aulas para estudar, por faixa', icone: SquarePlay };
 /** No celular, estas telas não têm aba própria. */
 const soCelular: typeof opcoes = [
+  { rota: '../interessados', titulo: 'Interessados', detalhe: 'Quem procurou a academia e a aula experimental', icone: UserPlus, permissao: 'interessados.gerenciar' },
   { rota: '../matriculas', titulo: 'Matrículas', detalhe: 'Link da academia e pedidos recebidos', icone: ClipboardList, permissao: 'alunos.editar' },
   { rota: '../vendas', titulo: 'Loja', detalhe: 'Pedidos, vendas, produtos e estoque', icone: ShoppingBag, permissao: 'loja.vender' },
   { rota: '../retencao', titulo: 'Alunos em risco', detalhe: 'Quem parou de treinar e os contatos', icone: LifeBuoy, permissao: 'retencao.ver' },
