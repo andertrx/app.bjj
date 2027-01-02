@@ -6,7 +6,7 @@ import { listarPapeis, useAcesso } from '@/dados/acesso';
 import { useAlunos } from '@/dados/alunos';
 import { useEquipe, useUnidades } from '@/dados/consultas';
 import { noGrupo, useGraduacao } from '@/dados/graduacao';
-import { reais, useCobrancas, usePlanos, useResumo } from '@/dados/financeiro';
+import { reais, useCobrancas, usePlanos, useResumo, type Resumo } from '@/dados/financeiro';
 import { usePedidos } from '@/dados/loja';
 import { usePendencias } from '@/dados/matricula';
 import { usePresencasDoDia } from '@/dados/presenca';
@@ -14,16 +14,18 @@ import { useRetencao } from '@/dados/retencao';
 import { useAgenda, useTurmas } from '@/dados/turmas';
 import { hojeIso } from '@/dados/validar';
 import { AulaDaVez } from '@/telas/AulaDaVez';
-import { AvisosNoInicio, Sino } from '@/telas/Avisos';
+import { AvisosNoInicio, SinoNoTitulo } from '@/telas/Avisos';
 import { CheckinHoje } from '@/telas/CheckinHoje';
 import { AvisoChamadas } from '@/telas/EnvioChamadas';
+import { Evolucao, GraficoDoMes } from '@/telas/Graficos';
 import { LinhaAula } from '@/telas/LinhaAula';
 import { PainelFamilia } from '@/telas/PainelFamilia';
 import { useTema } from '@/tema/Tema';
 import { espaco, raio } from '@/tema/tokens';
 import { Cartao, Indicador, Item, Progresso } from '@/ui/Basicos';
+import { Botao } from '@/ui/Botao';
 import { Consulta } from '@/ui/Consulta';
-import { Check, MapPin } from '@/ui/icones';
+import { Award, CalendarCheck, CircleAlert, GraduationCap, LifeBuoy, MapPin, Wallet } from '@/ui/icones';
 import { Pagina, Secao } from '@/ui/Pagina';
 import { Texto } from '@/ui/Texto';
 
@@ -33,29 +35,28 @@ type Passo = { titulo: string; detalhe: string; feito: boolean; href: string };
 function PrimeirosPassos({ passos }: { passos: Passo[] }) {
   const { cores } = useTema();
   const router = useRouter();
-  const feitos = passos.filter((p) => p.feito).length;
-  if (feitos === passos.length) return null;
+  const faltam = passos.filter((p) => !p.feito);
+  const feitos = passos.length - faltam.length;
+  if (faltam.length === 0) return null;
   return (
     <Secao titulo="Deixe a academia pronta">
       <Cartao semPreenchimento>
-        <View style={{ padding: espaco.md, gap: espaco.xs }}>
+        <View style={{ padding: 20, paddingBottom: espaco.sm, gap: espaco.xs }}>
           <Texto variante="rotulo" cor="textoSuave">
             {feitos} de {passos.length} feitos
           </Texto>
           <Progresso valor={feitos / passos.length} rotulo="Primeiros passos" />
         </View>
-        {passos.map((p, i) => (
+        {faltam.map((p, i) => (
           <Item
             key={p.titulo}
             titulo={p.titulo}
-            detalhe={p.feito ? 'Feito' : p.detalhe}
+            detalhe={p.detalhe}
             inicio={
-              <View style={{ width: 28, height: 28, borderRadius: raio.cheio, alignItems: 'center', justifyContent: 'center', borderWidth: p.feito ? 0 : 2, borderColor: cores.bordaControle, backgroundColor: p.feito ? cores.sucessoFundo : 'transparent' }}>
-                {p.feito && <Check size={18} color={cores.sucesso} strokeWidth={2.6} />}
-              </View>
+              <View style={{ width: 24, height: 24, borderRadius: raio.cheio, borderWidth: 2, borderColor: cores.bordaControle }} />
             }
-            aoTocar={p.feito ? undefined : () => router.push(p.href as Href)}
-            ultimo={i === passos.length - 1}
+            aoTocar={() => router.push(p.href as Href)}
+            ultimo={i === faltam.length - 1}
           />
         ))}
       </Cartao>
@@ -93,7 +94,7 @@ export default function Inicio() {
   const { data: acesso } = useAcesso();
   if (ehEquipe) return <InicioAcademia />;
   return (
-    <Pagina titulo={`Olá, ${acesso?.conta.nome.split(' ')[0] ?? ''}`} texto={academia.nome} acao={<Sino />}>
+    <Pagina titulo={`Olá, ${acesso?.conta.nome.split(' ')[0] ?? ''}`} texto={academia.nome} acao={<SinoNoTitulo />}>
       <AvisosNoInicio />
       <PainelFamilia />
     </Pagina>
@@ -135,51 +136,103 @@ function InicioAcademia() {
       ]
     : [];
 
+  const ir = (r: string) => () => router.push(`${base}/${r}` as Href);
+  const mes = `${hojeIso().slice(0, 7)}-01`;
+  const temNumeros = contagem || presentes !== undefined || aptos !== undefined || risco;
+  const coluna = { flexGrow: 1, flexBasis: 280, minWidth: 0, gap: espaco.md } as const;
+
   return (
-    <Pagina titulo={`Olá, ${acesso?.conta.nome.split(' ')[0] ?? ''}`} texto={`${academia.nome}. Sua função: ${listarPapeis(academia.papeis)}.`} acao={<Sino />}>
+    <Pagina titulo={`Olá, ${acesso?.conta.nome.split(' ')[0] ?? ''}`} texto={`${academia.nome}. Sua função: ${listarPapeis(academia.papeis)}.`} acao={<SinoNoTitulo />}>
       <AvisosNoInicio />
       <AvisoChamadas />
       {ehFamilia && <CheckinHoje />}
       {ehProfessor && agenda.data && <AulaDaVez aulas={agenda.data.aulas} />}
-      <Pendencias />
-      <PrimeirosPassos passos={passos} />
-      <Secao titulo={ehProfessor ? 'Suas aulas de hoje' : 'Aulas de hoje'}>
-        <Cartao semPreenchimento>
-          <Consulta consulta={agenda} linhas={2}>
-            {({ aulas }) => {
-              const lista = ehProfessor ? aulas.filter((a) => a.minha) : aulas;
-              return lista.length === 0 ? (
-                <View style={{ padding: espaco.md }}>
-                  <Texto cor="textoSuave">{ehProfessor ? 'Você não tem aula hoje.' : 'Nenhuma aula hoje.'}</Texto>
-                </View>
-              ) : (
-                lista.map((a, i) => <LinhaAula key={a.id} aula={a} ultimo={i === lista.length - 1} comUnidade={(unidades.data?.length ?? 0) > 1} />)
-              );
-            }}
-          </Consulta>
-        </Cartao>
-      </Secao>
-      {(contagem || presentes !== undefined || aptos !== undefined || dinheiro || risco) && (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.sm }}>
-          {presentes !== undefined && <Indicador titulo="Presenças hoje" valor={`${presentes}`} detalhe={esperando > 0 ? `${esperando} esperando confirmação` : undefined} tom="alerta" aoTocar={() => router.push(`${base}/presencas` as Href)} />}
-          {aptos !== undefined && <Indicador titulo="Aptos a graduar" valor={`${aptos}`} aoTocar={() => router.push(`${base}/graduacao` as Href)} />}
-          {risco?.usa_presenca && <Indicador titulo="Em risco" valor={`${risco.abertos.length}`} detalhe={falar > 0 ? `${falar} para falar agora` : undefined} tom="alerta" aoTocar={() => router.push(`${base}/retencao` as Href)} />}
-          {dinheiro && <Indicador titulo="Recebido no mês" valor={reais(dinheiro.recebido)} aoTocar={() => router.push(`${base}/financeiro?grupo=pagas` as Href)} />}
-          {dinheiro && <Indicador titulo="Atrasado" valor={reais(dinheiro.atrasado)} detalhe={dinheiro.devedores > 0 ? (dinheiro.devedores === 1 ? '1 pessoa' : `${dinheiro.devedores} pessoas`) : undefined} tom="perigo" aoTocar={() => router.push(`${base}/financeiro?grupo=atrasadas` as Href)} />}
-          {contagem && <Indicador titulo="Alunos ativos" valor={`${contagem.ativo}`} aoTocar={() => router.push(`${base}/alunos` as Href)} />}
-          {contagem && <Indicador titulo="Trancados" valor={`${contagem.trancado}`} aoTocar={() => router.push(`${base}/alunos?situacao=trancado` as Href)} />}
+      {(temNumeros || dinheiro) && (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.md }}>
+          {dinheiro && <CartaoCaixa r={dinheiro} />}
+          {temNumeros && (
+            <View style={{ ...coluna, flexDirection: 'row', flexWrap: 'wrap', alignContent: 'stretch' }}>
+              {contagem && <Indicador principal titulo="Alunos ativos" valor={`${contagem.ativo}`} detalhe={contagem.trancado > 0 ? `${contagem.trancado} ${contagem.trancado === 1 ? 'trancado' : 'trancados'}` : undefined} icone={GraduationCap} aoTocar={ir('alunos')} />}
+              {presentes !== undefined && <Indicador titulo="Presenças hoje" valor={`${presentes}`} detalhe={esperando > 0 ? `${esperando} esperando confirmação` : undefined} tom="alerta" icone={CalendarCheck} aoTocar={ir('presencas')} />}
+              {aptos !== undefined && <Indicador titulo="Aptos a graduar" valor={`${aptos}`} icone={Award} aoTocar={ir('graduacao')} />}
+              {risco?.usa_presenca && <Indicador titulo="Em risco" valor={`${risco.abertos.length}`} detalhe={falar > 0 ? `${falar} para falar agora` : undefined} tom="alerta" icone={LifeBuoy} aoTocar={ir('retencao')} />}
+            </View>
+          )}
+          <GraficoDoMes mes={mes} />
         </View>
       )}
-      <Secao titulo="Unidades">
-        <Cartao semPreenchimento>
-          <Consulta consulta={unidades} linhas={1}>
-            {(lista) => {
-              const ativas = lista.filter((u) => u.ativa);
-              return ativas.map((u, i) => <Item key={u.id} titulo={u.nome} detalhe={u.endereco ?? 'Endereço ainda não informado'} inicio={<MapPin size={22} color={cores.textoSuave} />} ultimo={i === ativas.length - 1} />);
-            }}
-          </Consulta>
-        </Cartao>
-      </Secao>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.lg, alignItems: 'flex-start' }}>
+        <View style={{ ...coluna, flexGrow: 2, flexBasis: 280, gap: espaco.lg }}>
+          <Secao titulo={ehProfessor ? 'Suas aulas de hoje' : 'Aulas de hoje'}>
+            <Cartao semPreenchimento>
+              <Consulta consulta={agenda} linhas={2}>
+                {({ aulas }) => {
+                  const lista = ehProfessor ? aulas.filter((a) => a.minha) : aulas;
+                  return lista.length === 0 ? (
+                    <View style={{ padding: 20 }}>
+                      <Texto cor="textoSuave">{ehProfessor ? 'Você não tem aula hoje.' : 'Nenhuma aula hoje.'}</Texto>
+                    </View>
+                  ) : (
+                    lista.map((a, i) => <LinhaAula key={a.id} aula={a} ultimo={i === lista.length - 1} comUnidade={(unidades.data?.length ?? 0) > 1} />)
+                  );
+                }}
+              </Consulta>
+            </Cartao>
+          </Secao>
+        </View>
+        <View style={{ ...coluna, gap: espaco.lg }}>
+          <Pendencias />
+          <PrimeirosPassos passos={passos} />
+          <Secao titulo="Unidades">
+            <Cartao semPreenchimento>
+              <Consulta consulta={unidades} linhas={1}>
+                {(lista) => {
+                  const ativas = lista.filter((u) => u.ativa);
+                  return ativas.map((u, i) => <Item key={u.id} titulo={u.nome} detalhe={u.endereco ?? 'Endereço ainda não informado'} inicio={<MapPin size={22} color={cores.textoSuave} />} ultimo={i === ativas.length - 1} />);
+                }}
+              </Consulta>
+            </Cartao>
+          </Secao>
+        </View>
+      </View>
+      {(pode('alunos.ver') || pode('financeiro.ver')) && (
+        <Secao titulo="Evolução">
+          <Evolucao />
+        </Secao>
+      )}
     </Pagina>
+  );
+}
+
+/** O dinheiro do mês em um lugar só: quanto entrou, quanto falta e quem está atrasado. */
+function CartaoCaixa({ r }: { r: Resumo }) {
+  const router = useRouter();
+  const { academia } = useAcademia();
+  const ir = (fim = '') => () => router.push(`/a/${academia.id}/financeiro${fim}` as Href);
+  const esperado = r.recebido + r.a_receber;
+  return (
+    <Cartao style={{ flexGrow: 1, flexBasis: 280 }}>
+      <View style={{ gap: espaco.xxs }}>
+        <Texto variante="rotulo" cor="textoSuave">
+          Recebido no mês
+        </Texto>
+        <Texto variante="numero" style={{ fontSize: 34, lineHeight: 42 }}>
+          {reais(r.recebido)}
+        </Texto>
+      </View>
+      <View style={{ gap: espaco.xs }}>
+        <Progresso valor={esperado > 0 ? r.recebido / esperado : 0} rotulo="Recebido, do esperado no mês" />
+        <Texto variante="legenda" cor="textoSuave">
+          {r.a_receber > 0 ? `Ainda vence ${reais(r.a_receber)} neste mês` : 'Nada mais a vencer neste mês'}
+        </Texto>
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.xs }}>
+        <Botao titulo="Financeiro" icone={Wallet} aoTocar={ir()} />
+        <Botao titulo="Ver pagas" variante="secundario" aoTocar={ir('?grupo=pagas')} />
+      </View>
+      <View style={{ flexDirection: 'row' }}>
+        <Indicador titulo="Atrasado" valor={reais(r.atrasado)} detalhe={r.devedores > 0 ? (r.devedores === 1 ? '1 pessoa' : `${r.devedores} pessoas`) : 'Ninguém em atraso'} tom={r.devedores > 0 ? 'perigo' : 'sucesso'} icone={CircleAlert} aoTocar={ir('?grupo=atrasadas')} />
+      </View>
+    </Cartao>
   );
 }

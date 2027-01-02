@@ -18,11 +18,14 @@ type Props = {
   /** Coluna estreita, para formulários. */
   estreita?: boolean;
   acao?: ReactNode;
+  /** No meio da altura, no computador: para entrar e criar conta. */
+  centrada?: boolean;
 };
 
-export function Pagina({ titulo, texto, children, voltarPara, estreita, acao }: Props) {
+export function Pagina({ titulo, texto, children, voltarPara, estreita, acao, centrada }: Props) {
   const { cores } = useTema();
-  const celular = useFormato() === 'celular';
+  const formato = useFormato();
+  const celular = formato === 'celular';
   const margens = useSafeAreaInsets();
   const router = useRouter();
 
@@ -36,12 +39,13 @@ export function Pagina({ titulo, texto, children, voltarPara, estreita, acao }: 
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           width: '100%',
-          maxWidth: estreita ? 520 : 1040,
+          maxWidth: estreita ? 560 : 1560,
           alignSelf: 'center',
-          padding: celular ? espaco.md : espaco.xl,
-          paddingTop: margens.top + (celular ? espaco.lg : espaco.xl),
+          padding: celular ? espaco.md : espaco.lg,
+          paddingTop: celular ? margens.top + espaco.lg : espaco.lg,
           paddingBottom: margens.bottom + espaco.xxxl,
           gap: espaco.lg,
+          ...(centrada && formato === 'computador' ? { flexGrow: 1, justifyContent: 'center', maxWidth: 440 } : null),
         }}>
         <View style={{ gap: espaco.xs }}>
           {voltarPara && (
@@ -50,7 +54,7 @@ export function Pagina({ titulo, texto, children, voltarPara, estreita, acao }: 
             </View>
           )}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: espaco.sm }}>
-            <Texto variante="titulo" style={{ flexGrow: 1, flexShrink: 1 }}>
+            <Texto variante={formato === 'computador' && !estreita ? 'tituloGrande' : 'titulo'} style={{ flexGrow: 1, flexShrink: 1 }}>
               {titulo}
             </Texto>
             {acao}

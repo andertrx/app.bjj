@@ -37,7 +37,7 @@ function Papel({ c, link }: { c: Certificado; link: string }) {
   const tinta = { color: cores.texto };
   const suave = { color: cores.textoSuave };
   return (
-    <View nativeID="certificado" style={{ backgroundColor: '#ffffff', borderRadius: raio.lg, borderWidth: 1, borderColor: cores.borda, overflow: 'hidden' }}>
+    <View nativeID="certificado" style={{ backgroundColor: '#ffffff', borderRadius: raio.lg, overflow: 'hidden' }}>
       <View style={{ padding: largo ? espaco.xl : espaco.lg, gap: espaco.lg }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: espaco.md }}>
           <Marca nome={c.academia} logo={c.logo} tamanho={56} />

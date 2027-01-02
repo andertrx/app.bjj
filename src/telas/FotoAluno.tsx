@@ -4,23 +4,18 @@ import { View } from 'react-native';
 import { useAcademia } from '@/dados/Academia';
 import { escolherFoto, trocarFoto, useFoto } from '@/dados/arquivos';
 import { useAcao } from '@/dados/useAcao';
-import { useTema } from '@/tema/Tema';
 import { espaco, raio } from '@/tema/tokens';
-import { Avatar } from '@/ui/Basicos';
+import { Anel, Avatar } from '@/ui/Basicos';
 import { Botao } from '@/ui/Botao';
 import { Camera } from '@/ui/icones';
 
 export function FotoAluno({ nome, foto, tamanho = 44, corFaixa }: { nome: string; foto: string | null; tamanho?: number; corFaixa?: string }) {
   const url = useFoto(foto);
-  const { cores } = useTema();
   if (!foto || !url) return <Avatar nome={nome} tamanho={tamanho} corFaixa={corFaixa} />;
-  const imagem = <Image source={{ uri: url, cacheKey: foto }} accessibilityLabel={`Foto de ${nome}`} style={{ width: tamanho, height: tamanho, borderRadius: raio.md }} contentFit="cover" transition={0} />;
-  if (!corFaixa) return imagem;
   return (
-    <View>
-      {imagem}
-      <View aria-hidden style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 6, backgroundColor: corFaixa, borderTopWidth: 1, borderColor: cores.bordaControle, borderBottomLeftRadius: raio.md, borderBottomRightRadius: raio.md }} />
-    </View>
+    <Anel cor={corFaixa} tamanho={tamanho}>
+      {(t) => <Image source={{ uri: url, cacheKey: foto }} accessibilityLabel={`Foto de ${nome}`} style={{ width: t, height: t, borderRadius: raio.cheio }} contentFit="cover" transition={0} />}
+    </Anel>
   );
 }
 

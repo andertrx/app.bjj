@@ -74,7 +74,7 @@ export function CartaoVideo({ v, nomes }: { v: Video; nomes?: string }) {
       onPress={() => router.push(`/a/${academia.id}/videos/${v.id}` as Href)}
       aria-label={[v.titulo, v.publicado_em ? null : 'Rascunho', paraQuem(v), nomes].filter(Boolean).join('. ')}
       fundoSobre={cores.elevado}
-      style={{ flexGrow: 1, flexBasis: 220, maxWidth: 340, borderRadius: raio.lg, borderWidth: 1, borderColor: cores.borda, backgroundColor: cores.superficie, overflow: 'hidden' }}>
+      style={{ flexGrow: 1, flexBasis: 220, maxWidth: 340, borderRadius: raio.lg, backgroundColor: cores.superficie, overflow: 'hidden' }}>
       <Capa video={v} />
       <View style={{ padding: espaco.sm, gap: espaco.xxs }}>
         <Texto variante="destaque" numberOfLines={2}>

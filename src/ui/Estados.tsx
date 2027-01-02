@@ -13,7 +13,7 @@ export function Mensagem({ icone: Icone, titulo, texto, acao }: { icone: TipoIco
   const { cores } = useTema();
   return (
     <View style={{ alignItems: 'center', gap: espaco.xs, padding: espaco.xl }}>
-      <View style={{ width: 56, height: 56, borderRadius: raio.lg, backgroundColor: cores.elevado, alignItems: 'center', justifyContent: 'center', marginBottom: espaco.xs }}>
+      <View style={{ width: 60, height: 60, borderRadius: raio.cheio, backgroundColor: cores.elevado, alignItems: 'center', justifyContent: 'center', marginBottom: espaco.xs }}>
         <Icone size={26} color={cores.textoSuave} />
       </View>
       <Texto variante="subtitulo" centro>
@@ -54,12 +54,12 @@ export function SemInternet({ atualizadoEm }: { atualizadoEm: string }) {
 
 const pulsar = { '0%': { opacity: 0.45 }, '50%': { opacity: 0.9 }, '100%': { opacity: 0.45 } };
 
-function Bloco({ largura, altura }: { largura: number | `${number}%`; altura: number }) {
+function Bloco({ largura, altura, redondo }: { largura: number | `${number}%`; altura: number; redondo?: boolean }) {
   const { cores, semMovimento } = useTema();
   return (
     <Vista
       style={[
-        { width: largura, height: altura, borderRadius: raio.sm, backgroundColor: cores.elevado },
+        { width: largura, height: altura, borderRadius: redondo ? raio.cheio : raio.sm, backgroundColor: cores.elevado },
         !semMovimento && { animationName: pulsar, animationDuration: '1400ms', animationIterationCount: 'infinite', animationTimingFunction: 'ease-in-out' },
       ]}
     />
@@ -71,7 +71,7 @@ export function CarregandoLista({ linhas = 3 }: { linhas?: number }) {
     <View role="status" aria-label="Carregando" aria-busy>
       {Array.from({ length: linhas }, (_, i) => (
         <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: espaco.sm, padding: espaco.md }}>
-          <Bloco largura={44} altura={44} />
+          <Bloco largura={44} altura={44} redondo />
           <View style={{ flex: 1, gap: espaco.xs }}>
             <Bloco largura="62%" altura={14} />
             <Bloco largura="38%" altura={11} />

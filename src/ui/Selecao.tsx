@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import { useTema } from '@/tema/Tema';
 import { espaco, movimento, raio, TOQUE_MINIMO } from '@/tema/tokens';
+import { useDentroDoCartao } from './superficie';
 import { Texto } from './Texto';
 import { Toque } from './Toque';
 import { curva, Vista } from './animado';
@@ -12,8 +13,9 @@ type Opcao<T extends string> = { valor: T; titulo: string };
 /** Escolha única entre poucas opções. */
 export function Segmentado<T extends string>({ rotulo, opcoes, valor, aoMudar }: { rotulo: string; opcoes: Opcao<T>[]; valor: T; aoMudar: (v: T) => void }) {
   const { cores } = useTema();
+  const dentro = useDentroDoCartao();
   return (
-    <View role="radiogroup" aria-label={rotulo} style={{ flexDirection: 'row', backgroundColor: cores.elevado, borderRadius: raio.md, padding: 3 }}>
+    <View role="radiogroup" aria-label={rotulo} style={{ flexDirection: 'row', backgroundColor: dentro ? cores.elevado : cores.superficie, borderRadius: raio.controle, padding: 4 }}>
       {opcoes.map((o) => {
         const ativo = o.valor === valor;
         return (
@@ -28,10 +30,10 @@ export function Segmentado<T extends string>({ rotulo, opcoes, valor, aoMudar }:
               paddingHorizontal: espaco.xs,
               alignItems: 'center',
               justifyContent: 'center',
-              borderRadius: raio.md - 3,
-              backgroundColor: ativo ? cores.superficie : 'transparent',
+              borderRadius: raio.controle - 2,
+              backgroundColor: ativo ? cores.solido : 'transparent',
             }}>
-            <Texto variante="rotulo" cor={ativo ? 'texto' : 'textoSuave'} centro>
+            <Texto variante="rotulo" cor={ativo ? 'sobreSolido' : 'textoSuave'} centro>
               {o.titulo}
             </Texto>
           </Toque>
@@ -44,6 +46,7 @@ export function Segmentado<T extends string>({ rotulo, opcoes, valor, aoMudar }:
 /** Filtro que liga e desliga. */
 export function Filtro({ titulo, rotulo = titulo, ativo, aoMudar, quantidade }: { titulo: string; /** Nome completo para o leitor de tela. */ rotulo?: string; ativo: boolean; aoMudar: (v: boolean) => void; quantidade?: number }) {
   const { cores } = useTema();
+  const dentro = useDentroDoCartao();
   return (
     <Toque
       role="checkbox"
@@ -57,16 +60,14 @@ export function Filtro({ titulo, rotulo = titulo, ativo, aoMudar, quantidade }: 
         minHeight: TOQUE_MINIMO - 4,
         paddingHorizontal: espaco.md,
         borderRadius: raio.cheio,
-        borderWidth: 1,
-        borderColor: ativo ? cores.destaqueTexto : cores.bordaControle,
-        backgroundColor: ativo ? cores.destaqueSuave : 'transparent',
+        backgroundColor: ativo ? cores.solido : dentro ? cores.elevado : cores.superficie,
       }}>
-      {ativo && <Check size={16} color={cores.destaqueTexto} strokeWidth={2.5} />}
-      <Texto variante="rotulo" cor={ativo ? 'destaqueTexto' : 'texto'}>
+      {ativo && <Check size={16} color={cores.sobreSolido} strokeWidth={2.5} />}
+      <Texto variante="rotulo" cor={ativo ? 'sobreSolido' : 'texto'}>
         {titulo}
       </Texto>
       {quantidade !== undefined && (
-        <Texto variante="rotulo" cor={ativo ? 'destaqueTexto' : 'textoSuave'}>
+        <Texto variante="rotulo" cor={ativo ? 'sobreSolido' : 'textoSuave'}>
           {quantidade}
         </Texto>
       )}

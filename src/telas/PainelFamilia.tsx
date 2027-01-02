@@ -27,6 +27,10 @@ import { EventosNoInicio } from './Eventos';
 import { VideosNoInicio } from './Videos';
 import { Pedidos } from './Pedidos';
 
+/** Lado a lado quando cabe; um embaixo do outro no celular. */
+const FILEIRA = { flexDirection: 'row', flexWrap: 'wrap', gap: espaco.md } as const;
+const LADO = { flexGrow: 1, flexBasis: 280 } as const;
+
 const DIAS_A_FRENTE = 7;
 const quandoE = (d: string) => (d === hojeIso() ? 'Hoje' : d === somarDias(hojeIso(), 1) ? 'Amanhã' : `${DIAS[diaDaSemana(d)]}, ${mostrarData(d).slice(0, 5)}`);
 
@@ -132,10 +136,13 @@ export function PainelFamilia() {
           <>
             {pessoas.length > 0 && <CheckinHoje />}
             <AvisoPagamento />
+            {pessoas.some((p) => p.situacao === 'ativo') && (
+              <View style={{ gap: espaco.md }}>
+                <View style={FILEIRA}>
             {pessoas
               .filter((p) => p.cuida && p.saude !== 'respondida' && p.situacao === 'ativo')
               .map((p) => (
-                <Cartao key={p.id}>
+                <Cartao key={p.id} style={LADO}>
                   <View>
                     <Texto variante="destaque">Saúde de {p.nome.split(' ')[0]}</Texto>
                     <Texto cor="textoSuave">{p.saude === 'vencida' ? 'As respostas têm mais de um ano.' : 'Faltam perguntas rápidas, que ajudam a treinar com segurança.'}</Texto>
@@ -143,11 +150,18 @@ export function PainelFamilia() {
                   <Botao titulo="Responder" rotulo={`Responder saúde de ${p.nome}`} aoTocar={() => router.push(`/a/${academia.id}/familia/${p.id}` as Href)} />
                 </Cartao>
               ))}
+                </View>
+                <View style={FILEIRA}>
             {pessoas
               .filter((p) => p.situacao === 'ativo')
               .map((p) => (
-                <FaixaNoInicio key={p.id} aluno={p.id} nome={pessoas.length > 1 ? p.nome : undefined} />
+                <View key={p.id} style={LADO}>
+                  <FaixaNoInicio aluno={p.id} nome={pessoas.length > 1 ? p.nome : undefined} />
+                </View>
               ))}
+                </View>
+              </View>
+            )}
             {pessoas.length > 0 && <Treinos />}
             {pessoas.length > 0 && <Proximas />}
             {pessoas.length > 0 && <EventosNoInicio />}

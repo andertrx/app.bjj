@@ -16,6 +16,7 @@ import { Cartao, Item } from '@/ui/Basicos';
 import { Botao } from '@/ui/Botao';
 import { Consulta } from '@/ui/Consulta';
 import { SemPermissao } from '@/ui/Estados';
+import { BarrasDeitadas } from '@/ui/Grafico';
 import { Download, Printer } from '@/ui/icones';
 import { Pagina, Secao } from '@/ui/Pagina';
 import { Texto } from '@/ui/Texto';
@@ -70,12 +71,16 @@ export default function TelaRelatorio() {
               </Secao>
               {m.formas.length > 0 && (
                 <Secao titulo="Recebido por forma" texto="Antes das devoluções.">
-                  <Lista linhas={m.formas.map((f) => ({ titulo: nomeForma[f.nome as Forma], valor: f.valor }))} />
+                  <Cartao>
+                    <BarrasDeitadas linhas={m.formas.map((f) => ({ nome: nomeForma[f.nome as Forma], valor: f.valor }))} formatar={reais} />
+                  </Cartao>
                 </Secao>
               )}
               {m.categorias.length > 0 && (
                 <Secao titulo="Despesas por categoria">
-                  <Lista linhas={m.categorias.map((c) => ({ titulo: c.nome, valor: c.valor }))} />
+                  <Cartao>
+                    <BarrasDeitadas linhas={m.categorias} formatar={reais} />
+                  </Cartao>
                 </Secao>
               )}
               <Secao titulo="Cobranças com vencimento no mês">

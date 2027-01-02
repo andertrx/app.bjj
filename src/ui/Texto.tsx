@@ -5,7 +5,7 @@ import { tipografia, type Cores, type VarianteTexto } from '@/tema/tokens';
 
 type Props = TextProps & { variante?: VarianteTexto; cor?: keyof Cores; centro?: boolean };
 
-const TITULOS: VarianteTexto[] = ['titulo', 'subtitulo'];
+const TITULOS: VarianteTexto[] = ['titulo', 'tituloGrande', 'subtitulo'];
 
 export function Texto({ variante = 'corpo', cor = 'texto', centro, style, role = TITULOS.includes(variante) ? 'heading' : undefined, ...resto }: Props) {
   const { cores } = useTema();
@@ -13,7 +13,7 @@ export function Texto({ variante = 'corpo', cor = 'texto', centro, style, role =
   return (
     <Text
       role={role}
-      aria-level={role !== 'heading' ? undefined : variante === 'titulo' ? 1 : 2}
+      aria-level={role !== 'heading' ? undefined : variante === 'subtitulo' ? 2 : 1}
       {...resto}
       style={[
         tipografia[variante],

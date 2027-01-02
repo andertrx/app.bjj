@@ -73,3 +73,5 @@ export { default as ShoppingBag } from 'lucide-react-native/icons/shopping-bag';
 export { default as SquarePlay } from 'lucide-react-native/icons/square-play';
 export { default as Trophy } from 'lucide-react-native/icons/trophy';
 export { default as Ticket } from 'lucide-react-native/icons/ticket';
+export { default as Moon } from 'lucide-react-native/icons/moon';
+export { default as Sun } from 'lucide-react-native/icons/sun';

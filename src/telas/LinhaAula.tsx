@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { useAcademia } from '@/dados/Academia';
 import { nomeEstado, type MinhaAula } from '@/dados/familia';
 import { fimDaAula, nomes, ocupacao, type Aula } from '@/dados/turmas';
+import { useFormato } from '@/tema/Tema';
 import { Item, Selo } from '@/ui/Basicos';
 import { Texto } from '@/ui/Texto';
 
@@ -25,6 +26,8 @@ export function seloDaAula(a: Aula) {
 export function LinhaAula({ aula, ultimo, comUnidade, minhas }: { aula: Aula; minhas?: MinhaAula[]; ultimo: boolean; comUnidade: boolean }) {
   const router = useRouter();
   const { academia } = useAcademia();
+  const estreita = useFormato() !== 'computador';
+  const selo = seloDaAula(aula);
   return (
     <Item
       titulo={aula.turma}
@@ -37,7 +40,8 @@ export function LinhaAula({ aula, ultimo, comUnidade, minhas }: { aula: Aula; mi
           </Texto>
         </View>
       }
-      fim={seloDaAula(aula)}
+      fim={estreita ? undefined : selo}
+      abaixo={estreita ? selo : undefined}
       aoTocar={() => router.push(`/a/${academia.id}/agenda/${aula.id}` as Href)}
       ultimo={ultimo}
     />

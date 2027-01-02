@@ -53,7 +53,7 @@ export default function Recuperar() {
     });
 
   return (
-    <Pagina estreita titulo={etapa === 'senha' ? 'Nova senha' : 'Recuperar senha'} texto={etapa === 'email' ? 'Enviaremos um código para o seu e-mail.' : undefined} voltarPara={etapa === 'email' ? '/entrar' : undefined}>
+    <Pagina estreita centrada titulo={etapa === 'senha' ? 'Nova senha' : 'Recuperar senha'} texto={etapa === 'email' ? 'Enviaremos um código para o seu e-mail.' : undefined} voltarPara={etapa === 'email' ? '/entrar' : undefined}>
       {etapa === 'email' && (
         <>
           <Campo rotulo="E-mail" valor={email} aoMudar={setEmail} inputMode="email" autoCapitalize="none" autoCorrect={false} autoComplete="email" erro={erro} onSubmitEditing={() => void enviarEmail()} />

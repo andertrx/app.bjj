@@ -37,11 +37,11 @@ export function Campo({ rotulo, valor, aoMudar, ajuda, erro, tipo = 'texto', lin
           alignItems: 'center',
           minHeight: TOQUE_MINIMO + 2,
           paddingLeft: espaco.md,
-          borderRadius: raio.md,
+          borderRadius: busca ? raio.cheio : raio.md,
           backgroundColor: cores.superficie,
           borderWidth: 1,
-          borderColor: erro ? cores.perigo : foco ? cores.destaqueTexto : cores.bordaControle,
-          boxShadow: foco ? `0 0 0 1px ${erro ? cores.perigo : cores.destaqueTexto}` : undefined,
+          borderColor: erro ? cores.perigo : foco ? cores.texto : cores.bordaControle,
+          boxShadow: foco ? `0 0 0 1px ${erro ? cores.perigo : cores.texto}` : undefined,
         }}>
         {busca && <Search size={20} color={cores.textoSuave} style={{ marginRight: espaco.xs }} />}
         <TextInput

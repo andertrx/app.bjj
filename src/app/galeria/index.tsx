@@ -79,7 +79,7 @@ export default function Base() {
         </View>
       </Secao>
 
-      <Secao titulo="Tipografia" texto="Archivo em quatro pesos. Os números têm largura igual, para não dançar nas tabelas.">
+      <Secao titulo="Tipografia" texto="Inter em quatro pesos. Os números têm largura igual, para não dançar nas tabelas.">
         <Cartao>
           <Texto variante="numeroGigante">1.284</Texto>
           <Texto variante="numero">R$ 18.420</Texto>

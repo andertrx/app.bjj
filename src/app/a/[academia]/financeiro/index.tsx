@@ -8,7 +8,7 @@ import { nomeForma, reais, useCobrancas, useResumo, type GrupoCobranca } from '@
 import { mensagemDoErro } from '@/dados/erros';
 import { hojeIso } from '@/dados/validar';
 import { EscolherMes } from '@/telas/EscolherMes';
-import { Linha } from '@/telas/Linha';
+import { CartaoGrafico, Evolucao, GraficoDoMes } from '@/telas/Graficos';
 import { LinhaCobranca } from '@/telas/LinhaCobranca';
 import { Pendencias } from '@/telas/Pendencias';
 import { useTema } from '@/tema/Tema';
@@ -18,7 +18,8 @@ import { Botao } from '@/ui/Botao';
 import { Campo } from '@/ui/Campo';
 import { Consulta } from '@/ui/Consulta';
 import { CarregandoLista, Mensagem, SemPermissao } from '@/ui/Estados';
-import { BanknoteArrowDown, ChartColumn, TrendingUp, Wallet, type Icone } from '@/ui/icones';
+import { BanknoteArrowDown, ChartColumn, CircleAlert, Clock, TrendingUp, Wallet, type Icone } from '@/ui/icones';
+import { BarrasDeitadas } from '@/ui/Grafico';
 import { Pagina, Secao } from '@/ui/Pagina';
 import { Filtro } from '@/ui/Selecao';
 import { Texto } from '@/ui/Texto';
@@ -65,19 +66,21 @@ function Resumo({ aoFiltrar }: { aoFiltrar: (g: GrupoCobranca) => void }) {
         {(r) => (
           <>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.sm }}>
-              <Indicador titulo="Recebido no mês" valor={reais(r.recebido)} detalhe={r.devolvido > 0 ? `Já sem ${reais(r.devolvido)} devolvidos` : undefined} aoTocar={() => aoFiltrar('pagas')} />
-              <Indicador titulo="A vencer no mês" valor={reais(r.a_receber)} detalhe={`${reais(r.previsto)} cobrados com vencimento no mês`} aoTocar={() => aoFiltrar('abertas')} />
-              <Indicador titulo="Atrasado, no total" valor={reais(r.atrasado)} detalhe={r.devedores > 0 ? (r.devedores === 1 ? '1 pessoa' : `${r.devedores} pessoas`) : undefined} tom="perigo" aoTocar={() => aoFiltrar('atrasadas')} />
-              <Indicador titulo="Despesas pagas" valor={reais(r.despesas)} detalhe={r.despesas_vencidas > 0 ? `${r.despesas_vencidas === 1 ? '1 vencida' : `${r.despesas_vencidas} vencidas`}` : `${reais(r.despesas_abertas)} a pagar no mês`} tom={r.despesas_vencidas > 0 ? 'perigo' : undefined} aoTocar={() => router.push(`/a/${academia.id}/financeiro/despesas` as Href)} />
-              <Indicador titulo="Resultado do mês" valor={reais(r.recebido - r.despesas - r.tarifas)} detalhe={r.tarifas > 0 ? `Já sem ${reais(r.tarifas)} de tarifas do Asaas` : undefined} aoTocar={() => router.push(`/a/${academia.id}/financeiro/relatorio` as Href)} />
+              <Indicador principal icone={Wallet} titulo="Recebido no mês" valor={reais(r.recebido)} detalhe={r.devolvido > 0 ? `Já sem ${reais(r.devolvido)} devolvidos` : undefined} aoTocar={() => aoFiltrar('pagas')} />
+              <Indicador icone={Clock} titulo="A vencer no mês" valor={reais(r.a_receber)} detalhe={`${reais(r.previsto)} cobrados com vencimento no mês`} aoTocar={() => aoFiltrar('abertas')} />
+              <Indicador icone={CircleAlert} titulo="Atrasado, no total" valor={reais(r.atrasado)} detalhe={r.devedores > 0 ? (r.devedores === 1 ? '1 pessoa' : `${r.devedores} pessoas`) : undefined} tom="perigo" aoTocar={() => aoFiltrar('atrasadas')} />
+              <Indicador icone={BanknoteArrowDown} titulo="Despesas pagas" valor={reais(r.despesas)} detalhe={r.despesas_vencidas > 0 ? `${r.despesas_vencidas === 1 ? '1 vencida' : `${r.despesas_vencidas} vencidas`}` : `${reais(r.despesas_abertas)} a pagar no mês`} tom={r.despesas_vencidas > 0 ? 'perigo' : undefined} aoTocar={() => router.push(`/a/${academia.id}/financeiro/despesas` as Href)} />
+              <Indicador icone={TrendingUp} titulo="Resultado do mês" valor={reais(r.recebido - r.despesas - r.tarifas)} detalhe={r.tarifas > 0 ? `Já sem ${reais(r.tarifas)} de tarifas do Asaas` : undefined} aoTocar={() => router.push(`/a/${academia.id}/financeiro/relatorio` as Href)} />
             </View>
-            {r.formas.length > 0 && (
-              <Cartao>
-                {r.formas.map((f) => (
-                  <Linha key={f.forma} rotulo={nomeForma[f.forma]} valor={reais(f.valor)} />
-                ))}
-              </Cartao>
-            )}
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.md }}>
+              <GraficoDoMes mes={mes} style={{ flexGrow: 2 }} />
+              {r.formas.length > 0 && (
+                <CartaoGrafico titulo="Como pagaram" texto="Recebido no mês, antes das devoluções">
+                  <BarrasDeitadas linhas={r.formas.map((f) => ({ nome: nomeForma[f.forma], valor: f.valor }))} formatar={reais} />
+                </CartaoGrafico>
+              )}
+            </View>
+            <Evolucao so="dinheiro" />
             {r.sem_plano > 0 && pode('financeiro.contratos') && (
               <Cartao semPreenchimento>
                 <Item titulo={r.sem_plano === 1 ? '1 aluno ativo sem plano' : `${r.sem_plano} alunos ativos sem plano`} detalhe="Sem plano, a mensalidade não é gerada" aoTocar={() => router.push(`/a/${academia.id}/financeiro/sem-plano` as Href)} ultimo />

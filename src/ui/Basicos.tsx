@@ -2,21 +2,20 @@ import { Check, ChevronRight, CircleAlert, CircleCheck, Clock, Info, type Icone 
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { useTema } from '@/tema/Tema';
-import { espaco, raio, type Cores } from '@/tema/tokens';
+import { useFormato, useTema } from '@/tema/Tema';
+import { espaco, fonte, raio, type Cores } from '@/tema/tokens';
+import { Degrade } from './Degrade';
+import { Riscado } from './Riscado';
+import { Superficie, useDentroDoCartao } from './superficie';
 import { Texto } from './Texto';
 import { Toque } from './Toque';
 
 export function Cartao({ children, style, semPreenchimento }: { children: ReactNode; style?: StyleProp<ViewStyle>; semPreenchimento?: boolean }) {
   const { cores } = useTema();
+  const celular = useFormato() === 'celular';
   return (
-    <View
-      style={[
-        { backgroundColor: cores.superficie, borderRadius: raio.lg, borderWidth: 1, borderColor: cores.borda, overflow: 'hidden' },
-        !semPreenchimento && { padding: espaco.lg, gap: espaco.md },
-        style,
-      ]}>
-      {children}
+    <View style={[{ backgroundColor: cores.superficie, borderRadius: raio.lg, overflow: 'hidden' }, !semPreenchimento && { padding: celular ? 20 : espaco.lg, gap: espaco.md }, style]}>
+      <Superficie value>{children}</Superficie>
     </View>
   );
 }
@@ -36,9 +35,9 @@ export function Selo({ titulo, tom = 'neutro', icone }: { titulo: string; tom?: 
   const { texto, fundo, icone: iconeDoTom } = tons[tom];
   const Icone = icone ?? iconeDoTom;
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 5, paddingHorizontal: 9, paddingVertical: 4, borderRadius: raio.sm, backgroundColor: cores[fundo] }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 5, paddingHorizontal: 10, paddingVertical: 4, borderRadius: raio.cheio, backgroundColor: cores[fundo] }}>
       {Icone && <Icone size={14} color={cores[texto]} strokeWidth={2.4} />}
-      <Texto variante="legenda" cor={texto} style={{ fontFamily: 'Archivo_500Medium' }}>
+      <Texto variante="legenda" cor={texto} style={{ fontFamily: fonte.media }}>
         {titulo}
       </Texto>
     </View>
@@ -52,25 +51,39 @@ export function iniciais(nome: string): string {
   return (letra(p[0]) + (p.length > 1 ? letra(p[p.length - 1]) : '')).toLocaleUpperCase('pt-BR');
 }
 
-/** Iniciais do aluno, com a cor da faixa na base. */
+/** Anel com a cor da faixa em volta da foto ou das iniciais. */
+export function Anel({ cor, tamanho, children }: { cor?: string; tamanho: number; children: (interno: number) => ReactNode }) {
+  const { cores } = useTema();
+  if (!cor) return children(tamanho);
+  return (
+    <View style={{ width: tamanho, height: tamanho, borderRadius: raio.cheio, alignItems: 'center', justifyContent: 'center', backgroundColor: cor, borderWidth: 1, borderColor: cores.bordaControle }}>{children(tamanho - 8)}</View>
+  );
+}
+
+/** Iniciais da pessoa. Com a faixa, ganha o anel da cor dela. */
 export function Avatar({ nome, corFaixa, tamanho = 44 }: { nome: string; corFaixa?: string; tamanho?: number }) {
   const { cores } = useTema();
   return (
-    <View aria-hidden style={{ width: tamanho, height: tamanho, borderRadius: raio.md, overflow: 'hidden', backgroundColor: cores.elevado, alignItems: 'center', justifyContent: 'center', paddingBottom: corFaixa ? 5 : 0 }}>
-      <Texto variante="rotulo" maxFontSizeMultiplier={1.3}>
-        {iniciais(nome)}
-      </Texto>
-      {corFaixa && <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 6, backgroundColor: corFaixa, borderTopWidth: 1, borderColor: cores.bordaControle }} />}
+    <View aria-hidden>
+      <Anel cor={corFaixa} tamanho={tamanho}>
+        {(t) => (
+          <View style={{ width: t, height: t, borderRadius: raio.cheio, backgroundColor: cores.elevado, alignItems: 'center', justifyContent: 'center' }}>
+            <Texto variante="rotulo" maxFontSizeMultiplier={1.3} style={t < 40 && { fontSize: 13 }}>
+              {iniciais(nome)}
+            </Texto>
+          </View>
+        )}
+      </Anel>
     </View>
   );
 }
 
 type ItemProps = {
   /** Opção de uma escolha única: troca a seta pela marca. Use dentro de um radiogroup. */
-  marcado?: boolean; titulo: string; detalhe?: string; inicio?: ReactNode; fim?: ReactNode; aoTocar?: () => void; ultimo?: boolean };
-export function Item({ titulo, detalhe, inicio, fim, aoTocar, ultimo, marcado }: ItemProps) {
+  marcado?: boolean; titulo: string; detalhe?: string; inicio?: ReactNode; fim?: ReactNode; /** Embaixo do texto: para selos, quando a linha é estreita. */ abaixo?: ReactNode; aoTocar?: () => void; ultimo?: boolean };
+export function Item({ titulo, detalhe, inicio, fim, abaixo, aoTocar, ultimo, marcado }: ItemProps) {
   const { cores } = useTema();
-  const estilo: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: espaco.sm, minHeight: 68, paddingVertical: espaco.sm, paddingHorizontal: espaco.md, borderBottomWidth: ultimo ? 0 : 1, borderColor: cores.borda };
+  const estilo: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: espaco.sm, minHeight: 68, paddingVertical: espaco.sm, paddingHorizontal: 20, borderBottomWidth: ultimo ? 0 : 1, borderColor: cores.borda };
   // Só corta quando o toque abre o conteúdo inteiro.
   const linhas = aoTocar ? 2 : undefined;
   const conteudo = (
@@ -85,6 +98,7 @@ export function Item({ titulo, detalhe, inicio, fim, aoTocar, ultimo, marcado }:
             {detalhe}
           </Texto>
         )}
+        {abaixo && <View style={{ marginTop: 6 }}>{abaixo}</View>}
       </View>
       {fim && <View style={{ justifyContent: 'center' }}>{fim}</View>}
       {aoTocar && marcado === undefined && <ChevronRight size={20} color={cores.textoSuave} />}
@@ -100,40 +114,62 @@ export function Item({ titulo, detalhe, inicio, fim, aoTocar, ultimo, marcado }:
   );
 }
 
+type IndicadorProps = {
+  titulo: string;
+  valor: string;
+  detalhe?: string;
+  tom?: 'alerta' | 'perigo' | 'sucesso';
+  icone?: TipoIcone;
+  /** O número mais importante da tela: ganha a cor da academia. Um por tela. */
+  principal?: boolean;
+  aoTocar: () => void;
+};
+
 /** Número do painel. Sempre abre a lista por trás dele. */
-export function Indicador({ titulo, valor, detalhe, tom, aoTocar }: { titulo: string; valor: string; detalhe?: string; tom?: 'alerta' | 'perigo' | 'sucesso'; aoTocar: () => void }) {
+export function Indicador({ titulo, valor, detalhe, tom, icone: Icone = ChevronRight, principal, aoTocar }: IndicadorProps) {
   const { cores } = useTema();
+  const dentro = useDentroDoCartao();
+  const sobre = principal ? cores.sobrePainel : undefined;
   return (
     <Toque
       onPress={aoTocar}
       aria-label={`${titulo}: ${valor}. ${detalhe ?? ''}`}
       accessibilityHint="Abre a lista"
-      fundoSobre={cores.elevado}
-      style={{ flexGrow: 1, flexBasis: valor.length > 8 ? 220 : 156, padding: espaco.md, gap: espaco.xxs, borderRadius: raio.lg, borderWidth: 1, borderColor: cores.borda, backgroundColor: cores.superficie }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: espaco.xs }}>
-        <Texto variante="rotulo" cor="textoSuave" style={{ flex: 1 }}>
+      fundoSobre={principal ? undefined : cores.borda}
+      style={{ flexGrow: 1, flexBasis: valor.length > 8 ? 190 : 140, minHeight: 140, padding: 18, gap: espaco.sm, justifyContent: 'space-between', borderRadius: raio.lg, overflow: 'hidden', backgroundColor: principal ? cores.painelAte : dentro ? cores.elevado : cores.superficie }}>
+      {principal && <Degrade de={cores.painelDe} ate={cores.painelAte} />}
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: espaco.xs }}>
+        <Texto variante="rotulo" cor="textoSuave" style={[{ flex: 1, paddingTop: 6 }, sobre ? { color: sobre } : null]}>
           {titulo}
         </Texto>
-        <ChevronRight size={18} color={cores.textoSuave} />
+        <View aria-hidden style={{ width: 34, height: 34, borderRadius: raio.cheio, alignItems: 'center', justifyContent: 'center', backgroundColor: principal ? cores.painelAte : dentro ? cores.superficie : cores.elevado }}>
+          <Icone size={17} color={sobre ?? cores.texto} strokeWidth={1.9} />
+        </View>
       </View>
-      <Texto variante="numero" numberOfLines={1} adjustsFontSizeToFit>
-        {valor}
-      </Texto>
-      {detalhe && (
-        <Texto variante="legenda" cor={tom ?? 'textoSuave'}>
-          {detalhe}
+      <View style={{ gap: 6 }}>
+        <Texto variante="numero" numberOfLines={1} adjustsFontSizeToFit style={sobre ? { color: sobre } : null}>
+          {valor}
         </Texto>
-      )}
+        {detalhe ? (
+          <View style={tom && !principal ? { alignSelf: 'flex-start', paddingHorizontal: 8, paddingVertical: 2, borderRadius: raio.sm, backgroundColor: cores[`${tom}Fundo`] } : null}>
+            <Texto variante="legenda" cor={tom ?? 'textoSuave'} style={sobre ? { color: sobre } : null}>
+              {detalhe}
+            </Texto>
+          </View>
+        ) : null}
+      </View>
     </Toque>
   );
 }
 
+/** Quanto já foi, na cor da academia; o que falta fica riscado. */
 export function Progresso({ valor, rotulo }: { valor: number; rotulo: string }) {
   const { cores } = useTema();
   const v = Math.round(Math.max(0, Math.min(valor, 1)) * 100);
   return (
-    <View role="progressbar" aria-label={rotulo} aria-valuemin={0} aria-valuemax={100} aria-valuenow={v} style={{ height: 8, borderRadius: 4, backgroundColor: cores.elevado, overflow: 'hidden' }}>
-      <View style={{ width: `${v}%`, height: 8, borderRadius: 4, backgroundColor: cores.destaque }} />
+    <View role="progressbar" aria-label={rotulo} aria-valuemin={0} aria-valuemax={100} aria-valuenow={v} style={{ height: 12, borderRadius: 6, overflow: 'hidden' }}>
+      <Riscado cor={cores.bordaControle} />
+      <View style={{ width: `${v}%`, height: 12, borderRadius: 6, backgroundColor: cores.destaque }} />
     </View>
   );
 }

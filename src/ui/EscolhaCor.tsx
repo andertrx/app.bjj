@@ -10,10 +10,10 @@ import { Texto } from './Texto';
 import { Toque } from './Toque';
 
 const sugestoes = [
-  { cor: DESTAQUE_PADRAO, nome: 'Tatame' },
+  { cor: DESTAQUE_PADRAO, nome: 'Laranja' },
+  { cor: '#22b196', nome: 'Tatame' },
   { cor: '#3d7be0', nome: 'Azul' },
   { cor: '#d9a21b', nome: 'Ouro' },
-  { cor: '#d8492f', nome: 'Brasa' },
   { cor: '#8a5cd6', nome: 'Violeta' },
   { cor: '#dad7cf', nome: 'Kimono' },
 ];
@@ -39,7 +39,7 @@ export function EscolhaCor({ cor, aoMudar }: { cor: string; aoMudar: (c: string)
                 aoMudar(s.cor);
               }}
               style={{ alignItems: 'center', gap: espaco.xxs, width: 64 }}>
-              <View style={{ width: 48, height: 48, borderRadius: raio.md, backgroundColor: s.cor, borderWidth: ativa ? 3 : 1, borderColor: ativa ? cores.texto : cores.bordaControle, alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: 48, height: 48, borderRadius: raio.cheio, backgroundColor: s.cor, borderWidth: ativa ? 3 : 1, borderColor: ativa ? cores.texto : cores.bordaControle, alignItems: 'center', justifyContent: 'center' }}>
                 {ativa && <Check size={22} color={contraste(s.cor, '#000000') > 4.5 ? '#000' : '#fff'} strokeWidth={3} />}
               </View>
               <Texto variante="legenda">{s.nome}</Texto>

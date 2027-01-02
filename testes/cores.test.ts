@@ -30,6 +30,8 @@ describe.each(temas)('tema %s', (tema) => {
       [t, 'superficie', 4.5],
       [t, 'fundo', 4.5],
     ]),
+    ['sobreSolido', 'solido', 4.5],
+    ['solido', 'fundo', 3],
     ['bordaControle', 'superficie', 3],
     ['bordaControle', 'fundo', 3],
   ];
@@ -47,9 +49,10 @@ describe.each(temas)('tema %s', (tema) => {
       const medidas = {
         botao: contraste(k.sobreDestaque, k.destaque) >= 4.5,
         botaoNoFundo: contraste(k.destaque, k.fundo) >= 3 && contraste(k.destaque, k.superficie) >= 3,
+        painel: contraste(k.sobrePainel, k.painelDe) >= 4.5 && contraste(k.sobrePainel, k.painelAte) >= 4.5,
         texto: [k.fundo, k.superficie, k.elevado, k.destaqueSuave].every((f) => contraste(k.destaqueTexto, f) >= 4.5),
       };
-      expect({ cor, ...medidas }).toEqual({ cor, botao: true, botaoNoFundo: true, texto: true });
+      expect({ cor, ...medidas }).toEqual({ cor, botao: true, botaoNoFundo: true, painel: true, texto: true });
     }
   });
 

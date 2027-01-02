@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFormato, useTema } from '@/tema/Tema';
 import { espaco, movimento, raio } from '@/tema/tokens';
 import { Botao, BotaoIcone } from './Botao';
+import { Superficie } from './superficie';
 import { Texto } from './Texto';
 import { Toque } from './Toque';
 import { curva, Vista } from './animado';
@@ -39,25 +40,25 @@ export function Folha({ aberta, titulo, aoFechar, children }: { aberta: boolean;
               maxWidth: celular ? undefined : 480,
               maxHeight: '86%',
               backgroundColor: cores.superficie,
-              borderWidth: 1,
-              borderColor: cores.borda,
-              borderTopLeftRadius: raio.lg,
-              borderTopRightRadius: raio.lg,
-              borderBottomLeftRadius: celular ? 0 : raio.lg,
-              borderBottomRightRadius: celular ? 0 : raio.lg,
+              borderTopLeftRadius: raio.xl,
+              borderTopRightRadius: raio.xl,
+              borderBottomLeftRadius: celular ? 0 : raio.xl,
+              borderBottomRightRadius: celular ? 0 : raio.xl,
               paddingBottom: celular ? margens.bottom : 0,
               boxShadow: cores.sombra,
             },
             entrada,
           ]}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: espaco.lg, paddingRight: espaco.xs, paddingTop: espaco.xs }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: espaco.lg, paddingRight: espaco.sm, paddingTop: espaco.sm }}>
             <Texto variante="subtitulo" style={{ flex: 1 }}>
               {titulo}
             </Texto>
             <BotaoIcone icone={X} rotulo="Fechar" aoTocar={aoFechar} />
           </View>
           {/* Na web, quem usa só o teclado precisa alcançar a área para rolar. */}
-          <ScrollView {...(Platform.OS === 'web' ? { tabIndex: 0 } : null)} contentContainerStyle={{ padding: espaco.lg, paddingTop: espaco.xs, gap: espaco.md }}>{children}</ScrollView>
+          <ScrollView {...(Platform.OS === 'web' ? { tabIndex: 0 } : null)} contentContainerStyle={{ padding: espaco.lg, paddingTop: espaco.xs, gap: espaco.md }}>
+            <Superficie value>{children}</Superficie>
+          </ScrollView>
         </Vista>
       </View>
     </Modal>
@@ -120,7 +121,7 @@ export function AvisoProvider({ children }: { children: ReactNode }) {
           <Vista
             key={aviso.id}
             style={[
-              { flexDirection: 'row', alignItems: 'center', gap: espaco.sm, minHeight: 56, paddingLeft: espaco.md, paddingRight: espaco.xs, borderRadius: raio.md, backgroundColor: cores.texto, boxShadow: cores.sombra, maxWidth: celular ? undefined : 440 },
+              { flexDirection: 'row', alignItems: 'center', gap: espaco.sm, minHeight: 56, paddingLeft: espaco.md, paddingRight: espaco.xs, borderRadius: raio.controle, backgroundColor: cores.texto, boxShadow: cores.sombra, maxWidth: celular ? undefined : 440 },
               entrada,
             ]}>
             <Icone size={20} color={cores.fundo} />

@@ -6,7 +6,7 @@
     "orientation": "default",
     "scheme": "appbjj",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#121416",
+    "backgroundColor": "#f4f4f4",
     "ios": {
       "supportsTablet": true
     },
@@ -21,8 +21,8 @@
     "web": {
       "output": "single",
       "lang": "pt-BR",
-      "themeColor": "#121416",
-      "backgroundColor": "#121416",
+      "themeColor": "#f4f4f4",
+      "backgroundColor": "#f4f4f4",
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
@@ -38,7 +38,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#121416",
+          "backgroundColor": "#f4f4f4",
           "image": "./assets/abertura.png",
           "imageWidth": 180
         }

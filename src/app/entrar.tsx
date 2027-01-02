@@ -56,7 +56,7 @@ export default function Entrar() {
   if (etapa !== 'senha')
     return (
       <SemConta>
-        <Pagina estreita titulo={etapa === 'codigo' ? 'Digite o código' : 'Confirme seu e-mail'}>
+        <Pagina estreita centrada titulo={etapa === 'codigo' ? 'Digite o código' : 'Confirme seu e-mail'}>
           <Codigo
             email={mail}
             confirmar={async (token) => {
@@ -76,7 +76,7 @@ export default function Entrar() {
 
   return (
     <SemConta>
-      <Pagina estreita titulo="Entrar" texto={`Acesse sua academia${identidade.app ? ` no ${identidade.app}` : ''}.`}>
+      <Pagina estreita centrada titulo="Entrar" texto={`Acesse sua academia${identidade.app ? ` no ${identidade.app}` : ''}.`}>
         <Campo rotulo="E-mail" valor={email} aoMudar={setEmail} inputMode="email" autoCapitalize="none" autoCorrect={false} autoComplete="email" erro={erros.email} onSubmitEditing={() => void tentar('senha')} />
         <Campo rotulo="Senha" tipo="senha" valor={senha} aoMudar={setSenha} autoComplete="current-password" erro={erros.senha} onSubmitEditing={() => void tentar('senha')} />
         <View style={{ gap: espaco.xs }}>

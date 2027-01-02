@@ -4,7 +4,7 @@ import { View } from 'react-native';
 
 import { useAcademia } from '@/dados/Academia';
 import { mostrarQuando, useAvisos, useMarcar, type Aviso, type TipoAviso } from '@/dados/avisos';
-import { useTema } from '@/tema/Tema';
+import { useFormato, useTema } from '@/tema/Tema';
 import { espaco, raio, TOQUE_MINIMO } from '@/tema/tokens';
 import { Cartao, Item } from '@/ui/Basicos';
 import { Botao } from '@/ui/Botao';
@@ -17,6 +17,9 @@ import { Toque } from '@/ui/Toque';
 const icones: Record<TipoAviso, Icone> = { comunicado: Megaphone, aula: CalendarX, vaga: UserPlus, graduacao: Award, pagamento: Wallet, vencimento: Wallet, lembrete_aula: Clock, pedido: ShoppingBag, evento: Ticket };
 const irPara: Partial<Record<TipoAviso, string>> = { aula: 'Ver agenda', vaga: 'Ver agenda', graduacao: 'Ver a ficha', pagamento: 'Ver pagamento', vencimento: 'Ver pagamento', lembrete_aula: 'Ver agenda', pedido: 'Ver o pedido', evento: 'Ver o evento' };
 
+/** No celular o sino fica ao lado do título; nas telas grandes, já está no topo do app. */
+export const SinoNoTitulo = () => (useFormato() === 'celular' ? <Sino /> : null);
+
 /** Atalho para os avisos, com a quantidade de novos. */
 export function Sino() {
   const router = useRouter();
@@ -28,9 +31,9 @@ export function Sino() {
       onPress={() => router.push(`/a/${academia.id}/avisos` as Href)}
       aria-label={n === 0 ? 'Avisos' : `Avisos, ${n} ${n === 1 ? 'novo' : 'novos'}`}
       fundoSobre={cores.elevado}
-      style={{ width: TOQUE_MINIMO + 4, height: TOQUE_MINIMO, borderRadius: raio.md, alignItems: 'center', justifyContent: 'center' }}>
+      style={{ width: TOQUE_MINIMO + 4, height: TOQUE_MINIMO, borderRadius: raio.cheio, alignItems: 'center', justifyContent: 'center' }}>
       <View aria-hidden>
-        <Bell size={24} color={cores.texto} />
+        <Bell size={22} color={cores.texto} />
         {n > 0 && (
           <View style={{ position: 'absolute', top: -8, left: 11, minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: raio.cheio, alignItems: 'center', justifyContent: 'center', backgroundColor: cores.perigoSolido }}>
             <Texto variante="legenda" maxFontSizeMultiplier={1.2} style={{ color: '#ffffff', fontSize: 12, lineHeight: 16, letterSpacing: 0 }}>

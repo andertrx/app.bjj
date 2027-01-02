@@ -3,19 +3,23 @@ import { useState } from 'react';
 import { Linking, View } from 'react-native';
 
 import type { Situacao } from '@/dados/acesso';
-import { desde, filtrar, useClientes, useResumoCentral, type FiltroCentral } from '@/dados/central';
+import { desde, filtrar, useClientes, useResumoCentral, type Cliente, type FiltroCentral } from '@/dados/central';
+import { porMes, useEvolucaoCentral, vazio } from '@/dados/evolucao';
 import { chamar } from '@/dados/supabase';
 import { useAcao } from '@/dados/useAcao';
 import { formatarCnpj, mascaraTelefone } from '@/dados/validar';
+import { CartaoGrafico } from '@/telas/Graficos';
 import { Porta } from '@/telas/Porta';
 import { useTema } from '@/tema/Tema';
-import { espaco } from '@/tema/tokens';
+import { espaco, raio } from '@/tema/tokens';
 import { Cartao, Item, Selo, type Tom } from '@/ui/Basicos';
 import { Botao } from '@/ui/Botao';
 import { Campo } from '@/ui/Campo';
 import { Consulta } from '@/ui/Consulta';
+import { Degrade } from '@/ui/Degrade';
 import { Mensagem } from '@/ui/Estados';
-import { Building2, Mail, MessageCircle } from '@/ui/icones';
+import { BarrasDeitadas, Colunas } from '@/ui/Grafico';
+import { Building2, GraduationCap, Mail, MessageCircle, Smartphone, Users, type Icone as TipoIcone } from '@/ui/icones';
 import { Pagina, Secao } from '@/ui/Pagina';
 import { Filtro } from '@/ui/Selecao';
 import { Confirmacao, Folha } from '@/ui/Sobreposicao';
@@ -40,6 +44,53 @@ function Linhas({ itens }: { itens: [string, string][] }) {
   );
 }
 
+function Numero({ titulo, valor, detalhe, icone: Icone, principal }: { titulo: string; valor: number; detalhe: string; icone: TipoIcone; principal?: boolean }) {
+  const { cores } = useTema();
+  const cor = principal ? { color: cores.sobrePainel } : null;
+  return (
+    <View style={{ flexGrow: 1, flexBasis: 150, minHeight: 148, padding: 18, gap: espaco.sm, justifyContent: 'space-between', borderRadius: raio.lg, overflow: 'hidden', backgroundColor: principal ? cores.painelAte : cores.superficie }}>
+      {principal && <Degrade de={cores.painelDe} ate={cores.painelAte} />}
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: espaco.xs }}>
+        <Texto variante="rotulo" cor="textoSuave" style={[{ flex: 1 }, cor]}>
+          {titulo}
+        </Texto>
+        <Icone size={20} color={principal ? cores.sobrePainel : cores.texto} strokeWidth={1.8} />
+      </View>
+      <View>
+        <Texto variante="numero" style={cor}>
+          {valor}
+        </Texto>
+        <Texto variante="legenda" cor="textoSuave" style={cor}>
+          {detalhe}
+        </Texto>
+      </View>
+    </View>
+  );
+}
+
+function GraficosCentral({ clientes }: { clientes: Cliente[] }) {
+  const meses = useEvolucaoCentral().data;
+  const maiores = clientes.filter((c) => c.situacao === 'ativa' && !c.demonstracao && c.alunos > 0).sort((a, b) => b.alunos - a.alunos).slice(0, 6);
+  if (!meses) return null;
+  const crescimento = porMes(meses, (m) => [m.clientes]);
+  const alunos = porMes(meses, (m) => [m.alunos]);
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.md }}>
+      <CartaoGrafico titulo="Crescimento" texto="Academias ativas no fim de cada mês">
+        {vazio(crescimento) ? <Texto cor="textoSuave">Ainda não há clientes.</Texto> : <Colunas rotulo="Academias clientes por mês" series={[{ nome: 'Academias', cor: 'destaque' }]} pontos={crescimento} formatar={(n) => `${n}`} />}
+      </CartaoGrafico>
+      <CartaoGrafico titulo="Novos alunos" texto="Cadastrados por todas as academias">
+        {vazio(alunos) ? <Texto cor="textoSuave">Nenhum aluno cadastrado nos últimos meses.</Texto> : <Colunas rotulo="Alunos cadastrados por mês" series={[{ nome: 'Alunos', cor: 'destaque' }]} pontos={alunos} formatar={(n) => `${n}`} />}
+      </CartaoGrafico>
+      {maiores.length > 0 && (
+        <CartaoGrafico titulo="Maiores academias" texto="Por alunos ativos">
+          <BarrasDeitadas semParte linhas={maiores.map((c) => ({ nome: c.nome, valor: c.alunos }))} formatar={(n) => `${n}`} />
+        </CartaoGrafico>
+      )}
+    </View>
+  );
+}
+
 function Central() {
   const clientes = useClientes();
   const resumo = useResumoCentral();
@@ -55,22 +106,17 @@ function Central() {
   return (
     <Pagina titulo="Central" texto="Seus clientes e quanto eles usam o sistema. Nomes, saúde e pagamentos dos alunos ficam só com cada academia." voltarPara="/">
       <Secao titulo="Uso do sistema" texto="Só academias ativas. As de demonstração ficam de fora.">
-        <Cartao>
-          <Consulta consulta={resumo} linhas={2}>
-            {(r) => (
-              <Linhas
-                itens={[
-                  ['Academias clientes', `${r.academias}`],
-                  ['Novas nos últimos 30 dias', `${r.novas}`],
-                  ['Pessoas com acesso', `${r.pessoas}`],
-                  ['Entraram nos últimos 30 dias', `${r.ativas}`],
-                  ['Entraram hoje', `${r.hoje}`],
-                  ['Alunos ativos', `${r.alunos}`],
-                ]}
-              />
-            )}
-          </Consulta>
-        </Cartao>
+        <Consulta consulta={resumo} linhas={2}>
+          {(r) => (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.md }}>
+              <Numero principal icone={Building2} titulo="Academias clientes" valor={r.academias} detalhe={plural(r.novas, 'nova em 30 dias', 'novas em 30 dias')} />
+              <Numero icone={Users} titulo="Pessoas com acesso" valor={r.pessoas} detalhe={`${plural(r.ativas, 'entrou', 'entraram')} nos últimos 30 dias`} />
+              <Numero icone={Smartphone} titulo="Entraram hoje" valor={r.hoje} detalhe="Pessoas de todas as academias" />
+              <Numero icone={GraduationCap} titulo="Alunos ativos" valor={r.alunos} detalhe="Somando todas as academias" />
+            </View>
+          )}
+        </Consulta>
+        <GraficosCentral clientes={clientes.data ?? []} />
       </Secao>
       <Secao titulo="Clientes">
         <Consulta consulta={clientes}>

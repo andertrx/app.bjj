@@ -7,6 +7,7 @@ import { previsto, useFluxo, type Semana } from '@/dados/caixa';
 import { reais } from '@/dados/financeiro';
 import { hojeIso } from '@/dados/validar';
 import { EscolherMes } from '@/telas/EscolherMes';
+import { GraficoDoMes } from '@/telas/Graficos';
 import { Linha } from '@/telas/Linha';
 import { espaco } from '@/tema/tokens';
 import { Cartao } from '@/ui/Basicos';
@@ -68,6 +69,7 @@ export default function TelaFluxo() {
                 Não inclui o saldo da conta do banco nem mensalidades que ainda não foram geradas.
               </Texto>
             </Cartao>
+            <GraficoDoMes mes={mes} />
             <Secao titulo="Por semana">
               {f.semanas.map((s) => (
                 <CartaoSemana key={s.de} s={s} />

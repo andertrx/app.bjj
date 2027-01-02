@@ -16,7 +16,7 @@ type Contexto = Preferencias & {
 };
 
 const CHAVE = 'preferencias-visuais';
-const inicial: Preferencias = { tema: 'escuro', cor: DESTAQUE_PADRAO, reduzirMovimento: false };
+const inicial: Preferencias = { tema: 'claro', cor: DESTAQUE_PADRAO, reduzirMovimento: false };
 const TemaContexto = createContext<Contexto | null>(null);
 
 function lerPreferencias(texto: string | null): Preferencias {
@@ -24,7 +24,7 @@ function lerPreferencias(texto: string | null): Preferencias {
   try {
     const p = JSON.parse(texto) as Partial<Preferencias>;
     return {
-      tema: p.tema === 'claro' || p.tema === 'sistema' ? p.tema : 'escuro',
+      tema: p.tema === 'escuro' || p.tema === 'sistema' ? p.tema : 'claro',
       cor: p.cor && COR_VALIDA.test(p.cor) ? p.cor : inicial.cor,
       reduzirMovimento: p.reduzirMovimento === true,
     };

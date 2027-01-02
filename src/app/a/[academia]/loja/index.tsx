@@ -28,7 +28,7 @@ function CartaoProduto({ p }: { p: ProdutoVitrine }) {
       onPress={() => router.push(`/a/${academia.id}/loja/${p.id}` as Href)}
       aria-label={`${p.nome}. ${preco}${tem ? '' : '. Esgotado'}`}
       fundoSobre={cores.elevado}
-      style={{ flexGrow: 1, flexBasis: 136, maxWidth: 240, borderRadius: raio.lg, borderWidth: 1, borderColor: cores.borda, backgroundColor: cores.superficie, overflow: 'hidden' }}>
+      style={{ flexGrow: 1, flexBasis: 136, maxWidth: 240, borderRadius: raio.lg, backgroundColor: cores.superficie, overflow: 'hidden' }}>
       <FotoProduto foto={p.foto} />
       <View style={{ padding: espaco.sm, gap: espaco.xxs }}>
         <Texto variante="destaque" numberOfLines={2}>

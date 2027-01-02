@@ -151,7 +151,7 @@ const { chromium, fs, SITE, mail, problemas, sql, codigo, abrir, conferir, botao
       await campo(dono, 'Buscar por academia, cidade ou dono').fill('dora');
       await ver(dono, 'Entraram nos últimos 30 dias');
       await conferir(dono, 'central');
-      await dono.getByText('Academia Demonstração').first().click();
+      await dono.getByRole('button', { name: /^Academia Demonstração/ }).first().click();
       await ver(dono, '(81) 99999-0000');
       await ver(dono, mail('dono'));
       await conferir(dono, 'central-cliente');
@@ -162,7 +162,8 @@ const { chromium, fs, SITE, mail, problemas, sql, codigo, abrir, conferir, botao
       await ver(gestor, /Acesso suspenso/);
       await conferir(gestor, 'suspensa');
       await dono.goto(`${SITE}/central`);
-      await dono.getByText('Academia Demonstração').first().click();
+      await campo(dono, 'Buscar por academia, cidade ou dono').fill('dora');
+      await dono.getByRole('button', { name: /^Academia Demonstração/ }).first().click();
       await botao(dono, 'Reativar academia').click();
       await ver(dono, 'Academia reativada.');
     });

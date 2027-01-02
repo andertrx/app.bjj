@@ -45,7 +45,7 @@ export default function CriarConta() {
   if (aguardando)
     return (
       <SemConta>
-        <Pagina estreita titulo="Confirme seu e-mail">
+        <Pagina estreita centrada titulo="Confirme seu e-mail">
           <Codigo
             email={mail}
             confirmar={async (token) => {
@@ -64,7 +64,7 @@ export default function CriarConta() {
 
   return (
     <SemConta>
-      <Pagina estreita titulo="Criar conta" texto="Uma conta serve para dono, equipe, aluno e responsável." voltarPara="/entrar">
+      <Pagina estreita centrada titulo="Criar conta" texto="Uma conta serve para dono, equipe, aluno e responsável." voltarPara="/entrar">
         <Campo rotulo="Seu nome" valor={nome} aoMudar={setNome} autoComplete="name" maxLength={120} erro={erros.nome} />
         <Campo rotulo="E-mail" valor={email} aoMudar={setEmail} inputMode="email" autoCapitalize="none" autoCorrect={false} autoComplete="email" erro={erros.email} />
         <Campo rotulo="Senha" tipo="senha" valor={senha} aoMudar={setSenha} autoComplete="new-password" ajuda="Pelo menos 8 caracteres." erro={erros.senha} onSubmitEditing={() => void criar()} />

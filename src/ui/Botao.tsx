@@ -3,6 +3,7 @@ import { ActivityIndicator, View } from 'react-native';
 
 import { useTema } from '@/tema/Tema';
 import { espaco, raio, TOQUE_MINIMO, type Cores } from '@/tema/tokens';
+import { useDentroDoCartao } from './superficie';
 import { Texto } from './Texto';
 import { Toque } from './Toque';
 
@@ -21,9 +22,9 @@ type Props = {
   rotulo?: string;
 };
 
-const aparencia: Record<Variante, { fundo?: keyof Cores; texto: keyof Cores | 'branco'; borda?: keyof Cores }> = {
-  primario: { fundo: 'destaque', texto: 'sobreDestaque' },
-  secundario: { fundo: 'superficie', texto: 'texto', borda: 'bordaControle' },
+const aparencia: Record<Variante, { fundo?: keyof Cores | 'suave'; texto: keyof Cores | 'branco' }> = {
+  primario: { fundo: 'solido', texto: 'sobreSolido' },
+  secundario: { fundo: 'suave', texto: 'texto' },
   discreto: { texto: 'destaqueTexto' },
   perigo: { fundo: 'perigoSolido', texto: 'branco' },
 };
@@ -31,6 +32,8 @@ const aparencia: Record<Variante, { fundo?: keyof Cores; texto: keyof Cores | 'b
 export function Botao({ titulo, aoTocar, variante = 'primario', icone: Icone, carregando, desativado, largo, dica, rotulo = titulo }: Props) {
   const { cores } = useTema();
   const a = aparencia[variante];
+  // Cinza dentro do cartão branco; sobre o fundo cinza, branco.
+  const suave = useDentroDoCartao() ? cores.elevado : cores.superficie;
   const parado = desativado || carregando;
   const corTexto = desativado ? cores.textoSuave : a.texto === 'branco' ? '#ffffff' : cores[a.texto];
   return (
@@ -41,20 +44,18 @@ export function Botao({ titulo, aoTocar, variante = 'primario', icone: Icone, ca
       aria-busy={carregando}
       accessibilityHint={dica}
       aria-label={rotulo}
-      fundoSobre={variante === 'discreto' || variante === 'secundario' ? cores.elevado : undefined}
+      fundoSobre={variante === 'discreto' ? cores.elevado : variante === 'secundario' ? cores.borda : undefined}
       style={{
         minHeight: TOQUE_MINIMO,
         paddingHorizontal: variante === 'discreto' ? espaco.sm : espaco.lg,
         paddingVertical: espaco.sm,
-        borderRadius: raio.md,
+        borderRadius: raio.controle,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
         gap: espaco.xs,
         alignSelf: largo ? 'stretch' : 'flex-start',
-        backgroundColor: desativado ? cores.elevado : a.fundo ? cores[a.fundo] : 'transparent',
-        borderWidth: a.borda && !desativado ? 1 : 0,
-        borderColor: a.borda ? cores[a.borda] : undefined,
+        backgroundColor: desativado ? cores.elevado : a.fundo === 'suave' ? suave : a.fundo ? cores[a.fundo] : 'transparent',
       }}>
       {carregando ? (
         <ActivityIndicator size="small" color={corTexto} />
@@ -76,7 +77,7 @@ export function BotaoIcone({ icone: Icone, rotulo, aoTocar, desativado }: { icon
       disabled={desativado}
       aria-label={rotulo}
       fundoSobre={cores.elevado}
-      style={{ width: TOQUE_MINIMO, height: TOQUE_MINIMO, borderRadius: raio.md, alignItems: 'center', justifyContent: 'center', opacity: desativado ? 0.4 : 1 }}>
+      style={{ width: TOQUE_MINIMO, height: TOQUE_MINIMO, borderRadius: raio.cheio, alignItems: 'center', justifyContent: 'center', opacity: desativado ? 0.4 : 1 }}>
       <View aria-hidden>
         <Icone size={22} color={cores.texto} />
       </View>
