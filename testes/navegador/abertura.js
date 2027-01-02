@@ -58,7 +58,7 @@ const visivel = (p) => p.evaluate(() => { const a = document.getElementById('abe
         for (const tema of ['claro', 'escuro']) {
           await q.evaluate((t) => localStorage.setItem('preferencias-visuais', JSON.stringify({ tema: t })), tema);
           await q.route(/_expo.*\.js/, async (r) => { await new Promise((s) => setTimeout(s, 1200)); await r.continue().catch(() => undefined); });
-          await q.goto(`${SITE}/`, { waitUntil: 'commit' });
+          await q.goto(`${SITE}/inicio`, { waitUntil: 'commit' });
           await q.waitForTimeout(1000);
           const nome = await q.locator('#abertura .nome').textContent();
           conferir(nome === sql(`select nome from academias where id = '${ac}'`), `abertura sem o nome da academia: "${nome}"`);

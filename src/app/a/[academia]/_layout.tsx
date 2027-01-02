@@ -45,7 +45,7 @@ export default function AreaAcademia() {
     <Porta>
       {(acesso) => {
         const academia = acesso.academias.find((a) => a.id === id && a.situacao === 'ativa');
-        if (!academia) return <Redirect href="/" />;
+        if (!academia) return <Redirect href="/inicio" />;
         const base = `/a/${id}`;
         const pode = (p: Permissao) => academia.permissoes.includes(p);
         const equipe = pode('equipe.gerenciar') ? [{ href: `${base}/equipe`, titulo: 'Equipe', icone: Users, lado: true }] : [];

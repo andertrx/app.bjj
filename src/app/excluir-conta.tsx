@@ -14,7 +14,7 @@ export default function ExcluirConta() {
   const router = useRouter();
   const { app, empresa, email } = identidade;
   return (
-    <Pagina titulo="Excluir conta e dados" texto={app ? `Como apagar sua conta no ${app}${empresa ? `, de ${empresa}` : ''}.` : 'Como apagar sua conta e seus dados.'} voltarPara="/">
+    <Pagina titulo="Excluir conta e dados" texto={app ? `Como apagar sua conta no ${app}${empresa ? `, de ${empresa}` : ''}.` : 'Como apagar sua conta e seus dados.'} voltarPara="/inicio">
       <Secao titulo="Pelo app ou por este site">
         <TextoLegal texto={'- Entre na sua conta.\n- Abra Minha conta e toque em Excluir minha conta.\n- Digite EXCLUIR para confirmar. A exclusão acontece na hora.'} />
         <Botao titulo="Entrar para excluir" aoTocar={() => router.push('/conta')} />

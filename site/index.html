@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>{{nome}}: sistema para academias de luta</title>
+<meta name="description" content="Aulas, chamada, graduação e mensalidades em um só lugar, para academias de jiu-jitsu, judô e muay thai." />
+{{robos}}
+<meta name="theme-color" content="#0f0f11" />
+<link rel="icon" href="/favicon.ico" />
+<link rel="preload" href="{{base}}/fontes/archivo.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="{{base}}/site.css" />
+<script src="{{base}}/antes.js"></script>
+<script src="{{base}}/faixa.js" defer></script>
+<script src="{{base}}/site.js" defer></script>
+</head>
+<body data-banco="{{banco}}" data-chave="{{chave}}">
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+
+<header class="topo" id="topo">
+  <a class="marca" href="#conteudo" aria-label="{{nome}}, início da página">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="r"><circle cx="50" cy="50" r="50" /></clipPath></defs><g clip-path="url(#r)"><rect width="100" height="100" fill="#ef6537" /><g transform="rotate(-24 50 50)"><rect x="26" y="-30" width="48" height="160" fill="#15181a" /><path d="M32-30v160M43-30v160M54-30v160M65-30v160" stroke="#fff" stroke-width="5" /></g></g></svg>
+    <span>{{nome}}</span>
+  </a>
+  <nav class="secoes" aria-label="Seções"><a href="#tatame">Tatame</a><a href="#graduacao">Graduação</a><a href="#financeiro">Financeiro</a><a href="#preco">Preço</a></nav>
+  <div class="acessos">
+    <a class="botao vazado" href="/entrar?area=aluno">Área do aluno</a>
+    <a class="botao vazado" href="/entrar?area=equipe">Professor e dono</a>
+    <a class="botao cheio" href="/criar-conta?area=dono">Testar grátis</a>
+  </div>
+  <button class="abrir" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+</header>
+<dialog class="menu" id="menu" aria-label="Menu">
+  <button class="fechar" type="button">Fechar</button>
+  <nav aria-label="Seções do menu"><a href="#tatame">Tatame</a><a href="#graduacao">Graduação</a><a href="#financeiro">Financeiro</a><a href="#preco">Preço</a></nav>
+  <div class="menu-acessos"><a class="botao vazado" href="/entrar?area=aluno">Área do aluno</a><a class="botao vazado" href="/entrar?area=equipe">Professor e dono</a><a class="botao cheio" href="/criar-conta?area=dono">Testar grátis</a></div>
+</dialog>
+
+<main id="conteudo" tabindex="-1">
+<section class="heroi escuro">
+  <canvas class="faixa" data-faixa="heroi" aria-hidden="true"></canvas>
+  <div class="caixa">
+    <h1><span>Sua academia,</span> <span>da faixa branca</span> <span>à preta.</span></h1>
+    <div class="chamada">
+      <p>Aulas, chamada, graduação e mensalidades em um só lugar. Feito para jiu-jitsu, judô e muay thai.</p>
+      <div class="acoes"><a class="botao cheio grande" href="/criar-conta?area=dono">Testar grátis</a><a class="botao vazado grande" href="#tatame">Ver como funciona</a></div>
+      <p class="ja">Já usa? <a href="/entrar?area=aluno">Área do aluno</a> <a href="/entrar?area=equipe">Professor e dono</a></p>
+    </div>
+  </div>
+  <div class="aparelhos">
+    <div class="janela"><img src="{{base}}/telas/painel.webp" width="2880" height="1800" alt="Tela inicial do dono no computador: recebido no mês, alunos ativos, aptos a graduar e aulas de hoje." fetchpriority="high" /></div>
+    <div class="fone"><img src="{{base}}/telas/ficha-aluno.webp" width="780" height="1688" alt="Ficha de uma aluna no celular: faixa azul, três graus, 14 de 30 aulas para o próximo grau." /></div>
+  </div>
+  <p class="nota caixa">Telas reais do sistema, com nomes e valores de demonstração.</p>
+</section>
+
+<section class="papeis escuro" data-rolagem aria-labelledby="t-papeis">
+  <div class="palco">
+    <h2 id="t-papeis"><span class="antes">Hoje a academia mora em cinco lugares.</span> <span class="depois">Aqui, mora em um.</span></h2>
+    <div class="mesa" aria-hidden="true">
+      <div class="papel caderno" style="--x:-37;--y:-20;--g:-9"><b>Chamada, terça</b><i>Caio</i><i>Bruna</i><i>Diego ?</i><i>Elisa</i></div>
+      <div class="papel planilha" style="--x:35;--y:-24;--g:6"><b>mensalidades_final_v3</b><table><tr><td>Hugo</td><td>220</td><td>ok</td></tr><tr><td>Gabriela</td><td>220</td><td></td></tr><tr><td>Fábio</td><td>#REF!</td><td></td></tr><tr><td>Sofia</td><td>180</td><td>ok</td></tr></table></div>
+      <div class="papel conversa" style="--x:-31;--y:24;--g:5"><p>Professor, já paguei!</p><p class="meu">Manda o comprovante de novo?</p><p>Qual mês?</p></div>
+      <div class="papel lembrete" style="--x:39;--y:16;--g:-7">Ver quem já pode graduar</div>
+      <div class="papel recibo" style="--x:8;--y:36;--g:10"><b>Comprovante</b><span>Pix R$ 220,00</span><span>de: ?</span></div>
+      <div class="fone"><img loading="lazy" src="{{base}}/telas/inicio-dono.webp" width="780" height="1688" alt="" /></div>
+    </div>
+  </div>
+</section>
+
+<div class="travessia escuro-claro" aria-hidden="true"><span class="palavra">azul</span><canvas class="faixa" data-faixa="azul"></canvas></div>
+
+<section class="tatame claro" id="tatame" aria-labelledby="t-tatame">
+  <div class="caixa duas">
+    <div class="texto">
+      <h2 id="t-tatame">A chamada termina antes do aquecimento.</h2>
+      <p class="guia">O aluno avisa que chegou, o professor confirma. Experimente: os dois celulares conversam.</p>
+      <ul class="fatos">
+        <li><b>Três toques</b> para abrir, confirmar todos e encerrar.</li>
+        <li><b>QR na parede</b> que muda a cada 30 segundos. Foto antiga não vale presença.</li>
+        <li><b>Sem internet</b> a chamada continua e é enviada quando a conexão volta.</li>
+      </ul>
+    </div>
+    <div class="dupla" id="checkin">
+      <div class="mini">
+        <p class="de">Celular do aluno</p>
+        <p class="aula">Avançado<small>Hoje, às 19:30</small></p>
+        <button type="button" class="tocar" id="ck-aluno"><span class="anel" aria-hidden="true"></span><span class="rotulo">Fazer check-in</span></button>
+        <p class="estado" id="ck-estado" role="status">A chamada está aberta.</p>
+      </div>
+      <div class="mini prof">
+        <p class="de">Celular do professor</p>
+        <p class="aula">Chamada: Avançado<small><span id="ck-conta">2</span> presentes</small></p>
+        <ul class="lista"><li><span style="--c:#5b2d86">JV</span>João Vidal<em class="sim">Presente</em></li><li><span style="--c:#1f4fa3">KD</span>Karina Dutra<em class="sim">Presente</em></li><li class="nova" id="ck-linha"><span style="--c:#1f4fa3">IR</span>Isabela Rocha<button type="button" id="ck-prof" disabled>Confirmar</button></li></ul>
+        <button type="button" class="refazer" id="ck-refazer" hidden>Repetir</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="travessia" aria-hidden="true"><span class="palavra">roxa</span><canvas class="faixa" data-faixa="roxa"></canvas></div>
+
+<section class="graduacao claro" id="graduacao" aria-labelledby="t-grad">
+  <div class="caixa">
+    <div class="cabeca">
+      <h2 id="t-grad">Todo aluno sabe o que falta para a próxima faixa.</h2>
+      <p class="guia">O sistema conta aulas e tempo, e mostra ao professor quem já cumpre as exigências. Quem gradua é sempre o professor.</p>
+    </div>
+    <div class="esportes" role="group" aria-label="Escolha o esporte"><button type="button" data-esporte="jiu" aria-pressed="true">Jiu-jitsu</button><button type="button" data-esporte="judo" aria-pressed="false">Judô</button><button type="button" data-esporte="muay" aria-pressed="false">Muay thai</button></div>
+    <div class="parede">
+      <div class="varal" id="varal"></div>
+      <p class="legenda" role="status"><b id="nivel"></b> <span id="nota-esporte"></span></p>
+    </div>
+    <div class="aptos">
+      <div class="fone"><img loading="lazy" src="{{base}}/telas/graduacao.webp" width="780" height="1688" alt="Tela de graduação do professor, com a lista de alunos aptos." /></div>
+      <div class="colado">
+        <h3>A lista de quem está pronto já vem feita.</h3>
+        <p>Aptos, quase lá e quem falta cadastrar. Na cerimônia, gradue a turma inteira de uma vez, e cada aluno recebe um certificado com endereço próprio para conferir.</p>
+        <p>As exigências são da sua academia: aulas, meses e idade, faixa por faixa.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="travessia" aria-hidden="true"><span class="palavra" style="--corpo: 17vw">marrom</span><canvas class="faixa" data-faixa="marrom"></canvas></div>
+
+<section class="financeiro claro" id="financeiro" aria-labelledby="t-fin">
+  <div class="caixa">
+    <h2 id="t-fin">O dinheiro cai na conta da academia. O controle fica aqui.</h2>
+  </div>
+  <div class="inclina" data-rolagem><div class="janela"><img loading="lazy" src="{{base}}/telas/financeiro.webp" width="2880" height="1800" alt="Tela do financeiro: recebido, a vencer, atrasado, despesas, resultado do mês e gráfico de entradas e saídas." /></div></div>
+  <div class="caixa tres">
+    <p><b>Pix direto</b>O aluno paga na chave da academia e envia o comprovante pelo sistema. Nenhum valor passa por nós.</p>
+    <p><b>Atrasados em ordem</b>Quem deve, quanto e há quantos dias, com a mensagem pronta para mandar.</p>
+    <p><b>Resultado do mês</b>Mensalidades, loja e despesas na mesma conta, para saber o que sobrou.</p>
+  </div>
+</section>
+
+<section class="crescer claro" aria-labelledby="t-crescer">
+  <div class="caixa duas inverte">
+    <div class="par" data-rolagem>
+      <div class="fone"><img loading="lazy" src="{{base}}/telas/risco.webp" width="780" height="1688" alt="Lista de alunos em risco: quem caiu de 12 para 4 treinos." /></div>
+      <div class="fone"><img loading="lazy" src="{{base}}/telas/interessados.webp" width="780" height="1688" alt="Lista de interessados, com uma aula experimental marcada para hoje." /></div>
+    </div>
+    <div class="texto">
+      <h2 id="t-crescer">Ninguém some sem você perceber.</h2>
+      <p class="guia">Quando um aluno para de treinar ou treina bem menos, o nome aparece. Dá para chamar antes que ele cancele.</p>
+      <ul class="fatos">
+        <li><b>Aula experimental</b> com formulário próprio para pôr no Instagram. O pedido cai direto na lista.</li>
+        <li><b>Chamada com visitante:</b> o professor marca se a pessoa veio, e a recepção já sabe quem convidar.</li>
+        <li><b>Retorno marcado:</b> você anota o contato e o nome volta no dia certo.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="pessoas claro" aria-labelledby="t-pessoas">
+  <div class="caixa">
+    <h2 id="t-pessoas">Cada um abre e vê só o que é seu.</h2>
+    <div class="trio">
+      <article class="dono"><h3>Dono</h3><p>Resultado do mês, equipe e permissões. Você decide se o professor vê o financeiro.</p><a class="botao vazado" href="/entrar?area=equipe">Entrar como dono</a><div class="fone"><img loading="lazy" src="{{base}}/telas/inicio-dono.webp" width="780" height="1688" alt="Início do dono no celular." /></div></article>
+      <article class="professor"><h3>Professor</h3><p>Próxima aula, chamada, plano de aula e quem está pronto para graduar.</p><a class="botao vazado" href="/entrar?area=equipe">Entrar como professor</a><div class="fone"><img loading="lazy" src="{{base}}/telas/inicio-professor.webp" width="780" height="1688" alt="Início do professor no celular." /></div></article>
+      <article class="aluno"><h3>Aluno</h3><p>Check-in, reserva de aula, caminho da faixa, pagamentos e loja da academia.</p><a class="botao vazado" href="/entrar?area=aluno">Entrar como aluno</a><div class="fone"><img loading="lazy" src="{{base}}/telas/inicio-aluno.webp" width="780" height="1688" alt="Início de uma aluna no celular." /></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="preco escuro" id="preco" aria-labelledby="t-preco">
+  <div class="caixa">
+    <h2 id="t-preco">O preço acompanha o tamanho da turma.</h2>
+    <p class="guia">Todas as funções em todos os planos. Só contam alunos ativos.</p>
+    <div class="conta" id="conta" hidden>
+      <div class="medida">
+        <label for="alunos">Quantos alunos ativos você tem?</label>
+        <output class="qtd" id="qtd" for="alunos"></output>
+        <input type="range" id="alunos" min="10" max="500" step="1" value="80" />
+      </div>
+      <div class="valor"><p class="cifra"><small>R$</small><span id="valor"></span></p><p id="por"></p><a class="botao cheio grande" href="/criar-conta?area=dono" id="testar-preco">Testar grátis</a></div>
+      <ol class="planos" id="planos"></ol>
+    </div>
+    <p class="sem-preco" id="sem-preco" hidden>Os preços não carregaram agora. Recarregue a página, ou crie a conta e veja a tabela em Ajustes.</p>
+    <noscript><p>Ative o JavaScript para ver a tabela de preços.</p></noscript>
+  </div>
+</section>
+
+<section class="duvidas escuro" aria-labelledby="t-duvidas">
+  <div class="caixa duas">
+    <h2 id="t-duvidas">Antes de começar</h2>
+    <div class="perguntas">
+      <details><summary>Preciso instalar alguma coisa?</summary><p>Não. Funciona no navegador do celular e do computador, para você, a equipe e os alunos.</p></details>
+      <details><summary>Já tenho meus alunos em uma planilha. Preciso digitar tudo?</summary><p>Não. Você importa a planilha, confere o que o sistema entendeu e só então confirma.</p></details>
+      <details><summary>Ensino mais de uma luta. Como fica?</summary><p>Cada academia no sistema é de um esporte, com as faixas ou cordas dele. Quem ensina duas cria uma para cada, usa o mesmo login e paga por cada uma.</p></details>
+      <details><summary>O dinheiro dos alunos passa por vocês?</summary><p>Não. O aluno paga na chave Pix da própria academia. Aqui fica o registro: quem pagou, quando e quanto falta.</p></details>
+      <details><summary>Outra academia consegue ver meus dados?</summary><p>Não. Cada academia só acessa o que é dela, e a separação é feita no servidor. Respostas de saúde têm acesso restrito, e cada leitura fica registrada.</p></details>
+      <details><summary>E quando o período grátis acaba?</summary><p>Passa a valer o preço da sua quantidade de alunos ativos. Se a turma crescer, o valor só sobe depois de dois meses seguidos na nova faixa.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="fim">
+  <canvas class="faixa" data-faixa="preta" aria-hidden="true"></canvas>
+  <div class="caixa"><h2>Amarre a faixa. O resto fica com a gente.</h2><p>Crie a conta, cadastre a academia e faça a primeira chamada hoje.</p><a class="botao tinta grande" href="/criar-conta?area=dono">Testar grátis</a></div>
+</section>
+</main>
+
+<footer class="rodape escuro"><div class="caixa">
+  <p class="marca"><span>{{nome}}</span></p>
+  <nav aria-label="Acessos"><a href="/entrar?area=aluno">Área do aluno</a><a href="/entrar?area=equipe">Professor e dono</a><a href="/criar-conta?area=dono">Testar grátis</a></nav>
+  <nav aria-label="Documentos"><a href="/documentos/uso">Termos de uso</a><a href="/documentos/privacidade">Privacidade</a><a href="/excluir-conta">Excluir conta e dados</a></nav>
+</div></footer>
+</body>
+</html>

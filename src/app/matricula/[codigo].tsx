@@ -76,7 +76,7 @@ function Preencher({ codigo, pagina, conta }: { codigo: string; pagina: PaginaMa
             setEnviado(null);
           }}
         />
-        <Botao titulo="Concluir" variante="secundario" largo aoTocar={() => router.replace('/')} />
+        <Botao titulo="Concluir" variante="secundario" largo aoTocar={() => router.replace('/inicio')} />
       </Cartao>
     );
   return (
@@ -123,7 +123,7 @@ function Tela({ conta, usuario }: { conta?: Acesso['conta']; usuario: string | n
               </View>
             </TemaAcademia>
           ) : (
-            <Mensagem icone={ClipboardList} titulo="Matrículas fechadas" texto="Este link não está recebendo matrículas agora. Fale com a academia." acao={{ titulo: 'Ir para o início', aoTocar: () => void esquecerDestino().then(() => router.replace('/')) }} />
+            <Mensagem icone={ClipboardList} titulo="Matrículas fechadas" texto="Este link não está recebendo matrículas agora. Fale com a academia." acao={{ titulo: 'Ir para o início', aoTocar: () => void esquecerDestino().then(() => router.replace('/inicio')) }} />
           )
         }
       </Consulta>

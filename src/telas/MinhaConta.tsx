@@ -118,7 +118,7 @@ export function MinhaConta({ acesso, voltarPara, notificacoes }: { acesso: Acess
       <Secao titulo="Acesso">
         <Cartao semPreenchimento>
           <Item titulo="Notificações" detalhe="O que chega por e-mail e no celular" inicio={<Bell {...icone} />} aoTocar={() => router.push(notificacoes as Href)} />
-          {(acesso.academias.length > 1 || acesso.admin) && <Item titulo="Trocar de academia" inicio={<Building2 {...icone} />} aoTocar={() => router.replace('/')} />}
+          {(acesso.academias.length > 1 || acesso.admin) && <Item titulo="Trocar de academia" inicio={<Building2 {...icone} />} aoTocar={() => router.replace('/inicio')} />}
           {acesso.academias.length === 1 && !acesso.admin && daEquipe(acesso.academias[0].papeis) && <Item titulo="Criar outra academia" inicio={<Building2 {...icone} />} aoTocar={() => router.push('/criar-academia')} />}
           <Item titulo="Trocar senha" inicio={<KeyRound {...icone} />} aoTocar={() => setTrocarSenha(true)} />
           <Item titulo="Sair deste aparelho" inicio={<LogOut {...icone} />} aoTocar={() => void sairDaConta()} ultimo />

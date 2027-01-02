@@ -28,7 +28,7 @@ function Conteudo({ codigo, acesso }: { codigo: string; acesso: Acesso }) {
   const anotar = (pessoa: string, e: EstadoCheckin) => cache.setQueryData<AbrirCheckin>(chave, (d) => d && { ...d, pessoas: d.pessoas.map((p) => (p.id === pessoa ? { ...p, ...e } : p)) });
   useEffect(() => void esquecerDestino(), []);
   const academia = acesso.academias.find((a) => a.id === data?.academia);
-  const inicio = () => router.replace((data ? `/a/${data.academia}` : '/') as Href);
+  const inicio = () => router.replace((data ? `/a/${data.academia}` : '/inicio') as Href);
   if (!data && error)
     return semInternet(error) ? (
       <Mensagem icone={WifiOff} titulo="Sem internet" texto="Conecte o celular para fazer o check-in ou fale com o professor." acao={{ titulo: 'Tentar de novo', aoTocar: () => void refetch() }} />

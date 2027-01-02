@@ -10,7 +10,7 @@ export default function NaoEncontrada() {
   const router = useRouter();
   return (
     <View style={{ flex: 1, justifyContent: 'center', backgroundColor: cores.fundo }}>
-      <Mensagem icone={Search} titulo="Página não encontrada" texto="O endereço pode estar errado ou ter mudado." acao={{ titulo: 'Ir para o início', aoTocar: () => router.replace('/') }} />
+      <Mensagem icone={Search} titulo="Página não encontrada" texto="O endereço pode estar errado ou ter mudado." acao={{ titulo: 'Ir para o início', aoTocar: () => router.replace('/inicio') }} />
     </View>
   );
 }

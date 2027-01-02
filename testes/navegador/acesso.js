@@ -11,7 +11,7 @@ const { chromium, fs, SITE, mail, problemas, sql, codigo, abrir, conferir, botao
   let erro;
   try {
     await passo('entrar: erros e código inválido', async () => {
-      await dono.goto(SITE);
+      await dono.goto(`${SITE}/inicio`);
       await botao(dono, 'Entrar').click();
       await ver(dono, 'Informe um e-mail válido.');
       await conferir(dono, 'entrar');

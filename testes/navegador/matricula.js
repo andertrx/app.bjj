@@ -150,7 +150,7 @@ const { chromium, fs, SITE, mail, sql, problemas, abrir, conferir, botao, campo,
     });
     await passo('a mãe reserva a aula dos dois', async () => {
       atual = mae;
-      await mae.goto(SITE);
+      await mae.goto(`${SITE}/inicio`);
       await mae.waitForURL(base);
       await ver(mae, 'Próximas aulas');
       await ver(mae, 'Saúde de Lia');

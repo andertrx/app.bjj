@@ -1,5 +1,8 @@
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 
+import { areaDe, guardarArea } from '@/dados/area';
+import { guardarDestino } from '@/dados/destinoPendente';
 import { mensagemDoErro } from '@/dados/erros';
 import { supabase } from '@/dados/supabase';
 import { emailValido } from '@/dados/validar';
@@ -12,6 +15,8 @@ import { LinksLegais } from '@/telas/TextoLegal';
 import { Texto } from '@/ui/Texto';
 
 export default function CriarConta() {
+  // Veio do "Testar grátis": depois da conta, o próximo passo é a academia.
+  const dono = areaDe(useLocalSearchParams<{ area?: string }>().area) === 'dono';
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
@@ -30,6 +35,7 @@ export default function CriarConta() {
     if (e.nome || e.email || e.senha || enviando) return;
     setEnviando(true);
     try {
+      if (dono) await Promise.all([guardarArea('dono'), guardarDestino('/criar-academia')]);
       const { data, error } = await supabase.auth.signUp({ email: mail, password: senha, options: { data: { nome: nome.trim() } } });
       if (error) throw error;
       // O servidor não acusa erro quando o e-mail já existe; devolve a conta sem identidade.
@@ -64,7 +70,7 @@ export default function CriarConta() {
 
   return (
     <SemConta>
-      <Pagina estreita centrada titulo="Criar conta" texto="Uma conta serve para dono, equipe, aluno e responsável." voltarPara="/entrar">
+      <Pagina estreita centrada titulo={dono ? 'Testar grátis' : 'Criar conta'} texto={dono ? 'Primeiro a sua conta. Em seguida, os dados da academia.' : 'Uma conta serve para dono, equipe, aluno e responsável.'} voltarPara="/entrar">
         <Campo rotulo="Seu nome" valor={nome} aoMudar={setNome} autoComplete="name" maxLength={120} erro={erros.nome} />
         <Campo rotulo="E-mail" valor={email} aoMudar={setEmail} inputMode="email" autoCapitalize="none" autoCorrect={false} autoComplete="email" erro={erros.email} />
         <Campo rotulo="Senha" tipo="senha" valor={senha} aoMudar={setSenha} autoComplete="new-password" ajuda="Pelo menos 8 caracteres." erro={erros.senha} onSubmitEditing={() => void criar()} />

@@ -333,9 +333,10 @@ select set_config('role', 'anon', true);
 select throws_ok('select * from academias', '42501', null, 'sem login não lê academias');
 select throws_ok('select meu_acesso()', '42501', null, 'sem login não chama funções');
 select is(ver_convite((select 'codigo-errado')), null, 'código errado não revela nada');
+select is((select string_agg(k, ', ' order by k) from jsonb_object_keys(precos_publicos()) k), 'dias_teste, faixas', 'sem login, os preços vêm sem nada de academia');
 select t.sair();
 select is((select string_agg(proname, ', ' order by proname) from pg_proc p where pronamespace = 'public'::regnamespace and has_function_privilege('anon', p.oid, 'execute') and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')),
-  'pedir_experimental, ver_certificado, ver_convite, ver_experimental, ver_matricula', 'sem login, só estas cinco funções');
+  'pedir_experimental, precos_publicos, ver_certificado, ver_convite, ver_experimental, ver_matricula', 'sem login, só estas seis funções');
 
 -- Arquivos
 select ok(privado.academia_do_arquivo('../x/y') is null and privado.academia_do_arquivo('abc') is null, 'pasta inválida de arquivo é ignorada');

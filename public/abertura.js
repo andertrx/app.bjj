@@ -21,7 +21,7 @@
     if (!tela) return;
     var a = ler('copia:abertura');
     var caminho = location.pathname;
-    var dela = a.id && (caminho.split('/')[2] === a.id || (caminho === '/' && a.unica));
+    var dela = a.id && (caminho.split('/')[2] === a.id || (caminho === '/inicio' && a.unica));
     var cor = dela && /^#[0-9a-f]{6}$/i.test(a.cor) ? a.cor : '';
     tela.style.setProperty('--cor', cor || '#ef6537');
     tela.classList.toggle('dela', Boolean(dela));

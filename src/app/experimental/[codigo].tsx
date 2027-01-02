@@ -123,7 +123,7 @@ export default function AulaExperimental() {
               <Conteudo codigo={codigo} p={p} />
             </TemaAcademia>
           ) : (
-            <Mensagem icone={CalendarDays} titulo="Formulário fechado" texto="Este link não está recebendo pedidos agora. Fale com a academia." acao={{ titulo: 'Ir para o início', aoTocar: () => router.replace('/') }} />
+            <Mensagem icone={CalendarDays} titulo="Formulário fechado" texto="Este link não está recebendo pedidos agora. Fale com a academia." acao={{ titulo: 'Ir para o início', aoTocar: () => router.replace('/inicio') }} />
           )
         }
       </Consulta>

@@ -139,7 +139,7 @@ function Central() {
   const mudar = (suspender: boolean) => chamar('central_mudar_situacao', { p_academia: id, p_suspender: suspender });
 
   return (
-    <Pagina titulo="Central" texto="Seus clientes e quanto eles usam o sistema. Nomes, saúde e pagamentos dos alunos ficam só com cada academia." voltarPara="/">
+    <Pagina titulo="Central" texto="Seus clientes e quanto eles usam o sistema. Nomes, saúde e pagamentos dos alunos ficam só com cada academia." voltarPara="/inicio">
       <Secao titulo="Receita do sistema" texto="O que as academias pagam a você. A cobrança é criada no seu Asaas, fora daqui: esta tela não sabe quem já pagou.">
         <Consulta consulta={precos} espera={<EsperaNumeros cartoes="dnn" minimo={150} altura={148} />}>
           {(p) => <Receita p={p} abrir={abrir} />}
@@ -255,5 +255,5 @@ function Central() {
 }
 
 export default function TelaCentral() {
-  return <Porta>{(acesso) => (acesso.admin ? <Central /> : <Redirect href="/" />)}</Porta>;
+  return <Porta>{(acesso) => (acesso.admin ? <Central /> : <Redirect href="/inicio" />)}</Porta>;
 }

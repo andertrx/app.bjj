@@ -52,15 +52,16 @@
     "web": "expo start --web",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "build:web": "expo export --platform web",
+    "build:web": "expo export --platform web && node scripts/pagina.js",
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "test:banco": "supabase test db && bash supabase/tests/ultima-vaga.sh && bash supabase/tests/ultima-peca.sh && bash supabase/tests/ultima-inscricao.sh",
     "test:servidor": "node testes/servidor.js && node testes/envio.js",
-    "test:navegador": "node testes/navegador/abertura.js && node testes/navegador/acesso.js && node testes/navegador/alunos.js && node testes/navegador/agenda.js && node testes/navegador/matricula.js && node testes/navegador/presenca.js && node testes/navegador/graduacao.js && node testes/navegador/financeiro.js && node testes/navegador/professor.js && node testes/navegador/caixa.js && node testes/navegador/avisos.js && node testes/navegador/retencao.js && node testes/navegador/lembretes.js && node testes/navegador/loja.js && node testes/navegador/videos.js && node testes/navegador/eventos.js && node testes/navegador/asaas.js && node testes/navegador/volume.js",
+    "test:navegador": "node testes/navegador/pagina.js && node testes/navegador/abertura.js && node testes/navegador/acesso.js && node testes/navegador/alunos.js && node testes/navegador/agenda.js && node testes/navegador/matricula.js && node testes/navegador/presenca.js && node testes/navegador/graduacao.js && node testes/navegador/financeiro.js && node testes/navegador/professor.js && node testes/navegador/caixa.js && node testes/navegador/avisos.js && node testes/navegador/retencao.js && node testes/navegador/lembretes.js && node testes/navegador/loja.js && node testes/navegador/videos.js && node testes/navegador/eventos.js && node testes/navegador/asaas.js && node testes/navegador/volume.js",
     "legal": "node scripts/legal.js",
     "icones": "node scripts/icones.js",
-    "capturas": "node testes/capturas.js"
+    "capturas": "node testes/capturas.js",
+    "telas-site": "node testes/telas-site.js"
   },
   "private": true,
   "jest": {

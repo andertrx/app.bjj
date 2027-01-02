@@ -14,7 +14,7 @@ export default function Documento() {
   const termos = useTermos();
   const termo = termos.data?.find((t) => t.tipo === tipo);
   return (
-    <Pagina titulo={termo?.titulo ?? 'Documento'} voltarPara="/">
+    <Pagina titulo={termo?.titulo ?? 'Documento'} voltarPara="/inicio">
       <Consulta consulta={termos}>
         {() => (termo ? (
           <>

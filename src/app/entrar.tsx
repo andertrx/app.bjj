@@ -1,7 +1,8 @@
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
+import { areaDe, guardarArea, type Area } from '@/dados/area';
 import { mensagemDoErro } from '@/dados/erros';
 import { identidade } from '@/dados/identidade';
 import { supabase } from '@/dados/supabase';
@@ -13,6 +14,13 @@ import { Botao } from '@/ui/Botao';
 import { Campo } from '@/ui/Campo';
 import { Pagina } from '@/ui/Pagina';
 import { LinksLegais } from '@/telas/TextoLegal';
+import { Texto } from '@/ui/Texto';
+
+const CHEGADA: Record<Area, { titulo: string; texto: string }> = {
+  aluno: { titulo: 'Área do aluno', texto: 'Suas aulas, sua faixa e seus pagamentos.' },
+  equipe: { titulo: 'Professor e dono', texto: 'A mesma entrada para os dois. Cada um vê o que pode acessar.' },
+  dono: { titulo: 'Entrar', texto: 'Acesse sua academia.' },
+};
 
 type Etapa = 'senha' | 'codigo' | 'confirmar';
 
@@ -23,6 +31,10 @@ export default function Entrar() {
   const [senha, setSenha] = useState('');
   const [erros, setErros] = useState<{ email?: string; senha?: string }>({});
   const [ocupado, setOcupado] = useState<'senha' | 'codigo' | null>(null);
+  const area = areaDe(useLocalSearchParams<{ area?: string }>().area);
+  useEffect(() => {
+    if (area) void guardarArea(area);
+  }, [area]);
   const mail = email.trim().toLowerCase();
 
   const pedirCodigo = async () => {
@@ -76,15 +88,20 @@ export default function Entrar() {
 
   return (
     <SemConta>
-      <Pagina estreita centrada titulo="Entrar" texto={`Acesse sua academia${identidade.app ? ` no ${identidade.app}` : ''}.`}>
+      <Pagina estreita centrada titulo={area ? CHEGADA[area].titulo : 'Entrar'} texto={area ? CHEGADA[area].texto : `Acesse sua academia${identidade.app ? ` no ${identidade.app}` : ''}.`}>
         <Campo rotulo="E-mail" valor={email} aoMudar={setEmail} inputMode="email" autoCapitalize="none" autoCorrect={false} autoComplete="email" erro={erros.email} onSubmitEditing={() => void tentar('senha')} />
         <Campo rotulo="Senha" tipo="senha" valor={senha} aoMudar={setSenha} autoComplete="current-password" erro={erros.senha} onSubmitEditing={() => void tentar('senha')} />
         <View style={{ gap: espaco.xs }}>
           <Botao titulo="Entrar" largo carregando={ocupado === 'senha'} aoTocar={() => void tentar('senha')} />
           <Botao titulo="Entrar com código por e-mail" variante="secundario" largo carregando={ocupado === 'codigo'} aoTocar={() => void tentar('codigo')} />
           <Botao titulo="Esqueci minha senha" variante="discreto" largo aoTocar={() => router.push('/recuperar')} />
-          <Botao titulo="Criar conta" variante="discreto" largo aoTocar={() => router.push('/criar-conta')} />
+          {area !== 'aluno' && <Botao titulo="Criar conta" variante="discreto" largo aoTocar={() => router.push('/criar-conta')} />}
         </View>
+        {area === 'aluno' && (
+          <Texto variante="legenda" cor="textoSuave" centro>
+            Primeira vez? Abra o link de matrícula ou o convite da sua academia. Sem ele, peça na recepção.
+          </Texto>
+        )}
         <LinksLegais />
       </Pagina>
     </SemConta>

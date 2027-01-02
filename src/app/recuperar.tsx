@@ -49,7 +49,7 @@ export default function Recuperar() {
       // Quem estiver com a senha antiga em outro aparelho sai. A senha já mudou: se isto falhar, não trava a pessoa aqui.
       await sairDosOutros().catch(() => undefined);
       avisar({ texto: 'Senha trocada.' });
-      router.replace('/');
+      router.replace('/inicio');
     });
 
   return (

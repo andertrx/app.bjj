@@ -44,7 +44,7 @@ function Detalhe({ codigo, conta }: { codigo: string; conta?: string }) {
   };
   const ignorar = async () => {
     await esquecerDestino();
-    router.replace('/');
+    router.replace('/inicio');
   };
 
   return (

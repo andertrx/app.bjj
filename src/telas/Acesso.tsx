@@ -27,7 +27,7 @@ export function SemConta({ children }: { children: ReactNode }) {
   const computador = useFormato() === 'computador';
   if (!configurado) return <NaoConectado />;
   if (carregando) return null;
-  if (usuario) return <Redirect href="/" />;
+  if (usuario) return <Redirect href="/inicio" />;
   const branco = { color: cores.sobrePainel };
   return (
     <View style={{ flex: 1, flexDirection: 'row', backgroundColor: cores.fundo }}>

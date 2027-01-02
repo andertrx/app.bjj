@@ -1,0 +1,90 @@
+// Página de venda: leve, sem erro, sem sobra lateral, com os acessos certos e o preço que está no banco.
+const { chromium, SITE, FOTOS, mail, sql, problemas, abrir, acessivel, criarConta, aceitar, ver, passo, fim } = require('./apoio');
+
+const conferir = (certo, texto) => certo || problemas.push(texto);
+
+(async () => {
+  const navegador = await chromium.launch();
+  let erro, p;
+  try {
+    await Promise.all([320, 390, 768, 1366].map((largura) => passo(`página inteira em ${largura}`, async () => {
+      const q = await abrir(navegador, largura, largura < 700 ? 700 : 850);
+      await q.emulateMedia({ reducedMotion: 'reduce' });
+      await q.goto(SITE);
+      await q.locator('#conta').waitFor();
+      const sobra = await q.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      conferir(sobra <= 0, `${largura}: sobra lateral de ${sobra}`);
+      const pequenos = await q.evaluate(() => [...document.querySelectorAll('a, button, summary')].filter((e) => e.offsetWidth && !e.closest('.pular') && getComputedStyle(e).visibility !== 'hidden').map((e) => [e.textContent.trim(), e.getBoundingClientRect()]).filter(([, r]) => r.height < 44).map(([t, r]) => `${t} ${Math.round(r.height)}`));
+      conferir(pequenos.length === 0, `${largura}: alvos baixos: ${pequenos.join(', ')}`);
+      await acessivel(q, `pagina-${largura}`);
+      if (FOTOS) await q.screenshot({ path: `${FOTOS}/pagina-${largura}.png`, fullPage: true });
+      await q.context().close();
+    })));
+    await passo('check-in, esportes e preço respondem ao toque', async () => {
+      p = await abrir(navegador, 390, 844);
+      await p.goto(SITE);
+      await p.locator('#ck-aluno').click();
+      await p.locator('#ck-prof').click();
+      await ver(p, 'Presença confirmada');
+      conferir((await p.locator('#ck-conta').textContent()) === '3', 'a contagem de presentes não subiu');
+      await p.locator('#ck-refazer').click();
+      await ver(p, 'Fazer check-in');
+      for (const [nome, quantas] of [['Judô', 9], ['Muay thai', 16], ['Jiu-jitsu', 9]]) {
+        await p.getByRole('button', { name: nome, exact: true }).click();
+        conferir((await p.locator('#varal button').count()) === quantas, `${nome}: quantidade de faixas`);
+      }
+      for (const linha of sql(`select de || '|' || valor from faixas_preco order by de`).split('\n')) {
+        const [de, valor] = linha.split('|').map(Number);
+        await p.locator('#alunos').fill(String(Math.max(10, de)));
+        await p.waitForTimeout(450);
+        conferir((await p.locator('#valor').textContent()) === (valor / 100).toLocaleString('pt-BR'), `preço para ${de} alunos`);
+      }
+      await p.getByRole('button', { name: 'Menu' }).click();
+      await p.getByRole('dialog').getByRole('link', { name: 'Área do aluno' }).click();
+      await ver(p, 'Área do aluno');
+      conferir((await p.getByRole('button', { name: 'Criar conta' }).count()) === 0, 'a área do aluno oferece criar conta');
+    });
+    await passo('professor e dono entram pelo mesmo lugar', async () => {
+      const q = await abrir(navegador, 1366, 800);
+      await q.goto(SITE);
+      await q.getByRole('banner').getByRole('link', { name: 'Professor e dono' }).click();
+      await ver(q, 'A mesma entrada para os dois. Cada um vê o que pode acessar.');
+      await q.context().close();
+    });
+    await passo('testar grátis leva da conta ao cadastro da academia, e quem entrou não volta para a página de venda', async () => {
+      await p.goto(SITE);
+      await p.locator('.heroi').getByRole('link', { name: 'Testar grátis' }).click();
+      await ver(p, 'Primeiro a sua conta. Em seguida, os dados da academia.');
+      await criarConta(p, 'Nova Dona', mail('pg-dona'));
+      await aceitar(p);
+      await p.waitForURL(/\/criar-academia$/);
+      await p.goto(SITE);
+      await p.waitForURL(/\/inicio$/);
+      await p.goto(`${SITE}/?site`);
+      await ver(p, 'Sua academia,');
+    });
+    await passo('aluno sem academia não vê a opção de criar uma', async () => {
+      const q = await abrir(navegador, 390, 844);
+      await q.goto(`${SITE}/entrar?area=aluno`);
+      await ver(q, 'Área do aluno');
+      await q.goto(`${SITE}/criar-conta`);
+      await criarConta(q, 'Aluno Novo', mail('pg-aluno'));
+      await aceitar(q);
+      await ver(q, 'Falta ligar sua conta à academia.');
+      conferir((await q.getByRole('button', { name: 'Criar minha academia' }).count()) === 0, 'aluno vê criar academia');
+      await q.context().close();
+    });
+    await passo('sem a tabela, a página avisa em vez de inventar preço', async () => {
+      const c = await navegador.newContext({ locale: 'pt-BR' });
+      const q = await c.newPage();
+      await q.route('**/rpc/precos_publicos', (r) => r.abort());
+      await q.goto(SITE);
+      await q.locator('#sem-preco').waitFor();
+      conferir(!(await q.locator('#conta').isVisible()), 'mostrou preço sem ter a tabela');
+      await c.close();
+    });
+  } catch (e) {
+    erro = e;
+  }
+  await fim(navegador, erro, p);
+})();

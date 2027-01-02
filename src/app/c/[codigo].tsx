@@ -84,13 +84,13 @@ export default function TelaCertificado() {
   useImpressao();
   const link = `${site()}/c/${codigo}`;
   return (
-    <Pagina titulo="Certificado" voltarPara="/">
+    <Pagina titulo="Certificado" voltarPara="/inicio">
       <Consulta consulta={certificado}>
         {(c) =>
           !c ? (
-            <Mensagem icone={Award} titulo="Certificado não encontrado" texto="Confira se o endereço está completo ou fale com a academia." acao={{ titulo: 'Ir para o início', aoTocar: () => router.replace('/') }} />
+            <Mensagem icone={Award} titulo="Certificado não encontrado" texto="Confira se o endereço está completo ou fale com a academia." acao={{ titulo: 'Ir para o início', aoTocar: () => router.replace('/inicio') }} />
           ) : !c.valido ? (
-            <Mensagem icone={Award} titulo="Certificado anulado" texto={`A academia ${c.academia} anulou esta graduação.`} acao={{ titulo: 'Ir para o início', aoTocar: () => router.replace('/') }} />
+            <Mensagem icone={Award} titulo="Certificado anulado" texto={`A academia ${c.academia} anulou esta graduação.`} acao={{ titulo: 'Ir para o início', aoTocar: () => router.replace('/inicio') }} />
           ) : (
             <TemaAcademia cor={c.cor}>
               <View style={{ gap: espaco.lg }}>

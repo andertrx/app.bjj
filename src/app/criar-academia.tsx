@@ -46,7 +46,7 @@ export default function CriarAcademia() {
     <Porta>
       {() => (
         <TemaAcademia cor={cor}>
-          <Pagina estreita titulo="Criar academia" texto="Cada academia é de um esporte e tem a própria mensalidade. Se você ensina mais de um, crie uma para cada." voltarPara="/">
+          <Pagina estreita titulo="Criar academia" texto="Cada academia é de um esporte e tem a própria mensalidade. Se você ensina mais de um, crie uma para cada." voltarPara="/inicio">
             <Cartao>
               <EscolherEsporte escolha={esporte} aoMudar={setEsporte} erro={tentou ? faltaEsporte(esporte) : undefined} />
             </Cartao>

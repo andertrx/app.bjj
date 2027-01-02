@@ -103,7 +103,7 @@ const { chromium, SITE, mail, sql, problemas, abrir, conferir, botao, campo, ver
       await conferir(p, 'esporte-cbmt-cordas');
       await p.goto(`${base}/ajustes/historico`);
       await ver(p, /Trocou o esporte da academia: Muay thai, CBMT/);
-      await p.goto(SITE);
+      await p.goto(`${SITE}/inicio`);
       await ver(p, /^Judô\. Dono/);
       await conferir(p, 'esporte-inicio');
     });
