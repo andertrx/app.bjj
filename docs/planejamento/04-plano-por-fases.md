@@ -116,6 +116,16 @@ O que a 7.1 deixou valendo:
 - *Volume:* cinco academias com 600 alunos e um ano de histórico cada. Toda consulta responde em até meio segundo e toda tela em até quatro, na máquina de testes.
 - *Dependências:* os avisos abertos do `npm audit` estão em ferramentas de montagem e de teste, ou na leitura de SVG em texto, que o app não usa. Rever antes de publicar.
 
+## Preço do sistema para as academias
+
+Todas as funções liberadas; o preço acompanha os alunos ativos. Trancados e inativos não contam.
+
+- *Tabela e período grátis:* ficam na Central e mudam por lá. Começa com R$ 79 (até 49 alunos), R$ 119 (50 a 99), R$ 179 (100 a 199), R$ 279 (200 a 399) e R$ 397 (400 ou mais), com 30 dias grátis.
+- *Mudança de faixa:* sobe só depois de dois meses fechados seguidos acima, e fica na menor das duas faixas. Desce já no primeiro mês menor. Cadastrar aluno nunca é bloqueado.
+- *Exceções por academia:* valor combinado com ou sem prazo, plano anual (paga 10 meses) e isenta. Demonstração e suspensas ficam fora da conta.
+- *Cobrança:* criada à mão no Asaas da plataforma. A Central avisa quando criar, mudar ou encerrar, mas não sabe quem pagou. Automatizar quando o número de academias justificar.
+- *Quem vê:* só a administração vê as academias; cada dono vê o próprio preço, no site. Nos aplicativos das lojas a tela não aparece, por causa das regras de assinatura delas.
+
 Testes automáticos são escritos **dentro** de cada fase. A fase 7 revisa o conjunto.
 
 ## Ao fim de cada fase você recebe
@@ -146,4 +156,4 @@ O que testar, passo a passo por perfil; acesso à versão web; resultado dos tes
 
 Judô e muay thai: aplicativos separados, depois deste.
 
-Não estavam no pedido e não serão feitos sem você pedir: nota fiscal de serviço (NFS-e), comissão de professores, catraca, cobrança da sua assinatura às academias, e chat entre alunos. Nota fiscal e comissão podem entrar depois sem refazer o modelo.
+Não estavam no pedido e não serão feitos sem você pedir: nota fiscal de serviço (NFS-e), comissão de professores, catraca, e chat entre alunos. Nota fiscal e comissão podem entrar depois sem refazer o modelo.

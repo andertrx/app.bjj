@@ -3,6 +3,8 @@ export type { LucideIcon as Icone } from 'lucide-react-native';
 export { default as CalendarX } from 'lucide-react-native/icons/calendar-x';
 export { default as Check } from 'lucide-react-native/icons/check';
 export { default as ChevronRight } from 'lucide-react-native/icons/chevron-right';
+export { default as CalendarClock } from 'lucide-react-native/icons/calendar-clock';
+export { default as Gem } from 'lucide-react-native/icons/gem';
 export { default as CircleAlert } from 'lucide-react-native/icons/circle-alert';
 export { default as CircleCheck } from 'lucide-react-native/icons/circle-check';
 export { default as CircleDashed } from 'lucide-react-native/icons/circle-dashed';

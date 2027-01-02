@@ -1,4 +1,5 @@
 import { useRouter, type Href } from 'expo-router';
+import { Platform } from 'react-native';
 
 import { useAcademia } from '@/dados/Academia';
 import { abreFinanceiro, type Permissao } from '@/dados/acesso';
@@ -7,7 +8,7 @@ import { useEventos } from '@/dados/eventos';
 import { useVideos } from '@/dados/videos';
 import { useFormato, useTema } from '@/tema/Tema';
 import { Cartao, Item } from '@/ui/Basicos';
-import { Award, BellRing, CalendarCheck, ClipboardList, CreditCard, HeartHandshake, History, LayoutGrid, LifeBuoy, MapPin, Megaphone, Palette, PartyPopper, ShieldCheck, ShoppingBag, SquarePlay, Ticket, UserRound, Users, Wallet, type Icone } from '@/ui/icones';
+import { Award, BellRing, CalendarCheck, ClipboardList, CreditCard, Gem, HeartHandshake, History, LayoutGrid, LifeBuoy, MapPin, Megaphone, Palette, PartyPopper, ShieldCheck, ShoppingBag, SquarePlay, Ticket, UserRound, Users, Wallet, type Icone } from '@/ui/icones';
 import { Pagina } from '@/ui/Pagina';
 
 const opcoes: { rota: string; titulo: string; detalhe: string; icone: Icone; permissao?: Permissao }[] = [
@@ -36,6 +37,8 @@ const soCelular: typeof opcoes = [
   { rota: '../conta', titulo: 'Minha conta', detalhe: 'Senha, aparência e seus dados', icone: UserRound },
 ];
 
+/** Só no site: nas lojas, preço de assinatura dentro do app tem regras próprias. */
+const plano: (typeof opcoes)[number] = { rota: 'plano', titulo: 'Plano do sistema', detalhe: 'Quanto a academia paga e por quê', icone: Gem };
 const minhaArea: (typeof opcoes)[number] = { rota: '../familia', titulo: 'Minha área', detalhe: 'Suas aulas e as de quem você acompanha', icone: HeartHandshake };
 const meusPagamentos: (typeof opcoes)[number] = { rota: '../pagamentos', titulo: 'Meus pagamentos', detalhe: 'Cobranças no seu nome', icone: Wallet };
 const comprar: (typeof opcoes)[number] = { rota: '../loja', titulo: 'Comprar na loja', detalhe: 'Para você e quem você acompanha', icone: ShoppingBag };
@@ -43,7 +46,7 @@ const comprar: (typeof opcoes)[number] = { rota: '../loja', titulo: 'Comprar na 
 export default function Ajustes() {
   const router = useRouter();
   const { cores } = useTema();
-  const { academia, pode, ehFamilia } = useAcademia();
+  const { academia, pode, ehFamilia, ehDono } = useAcademia();
   const celular = useFormato() === 'celular';
   const lojaAberta = useLojaAberta(academia.id, ehFamilia);
   const temEventos = (useEventos(academia.id).data?.length ?? 0) > 0;
@@ -54,7 +57,7 @@ export default function Ajustes() {
     ...(veFinanceiro || pode('graduacao.registrar') ? [{ rota: '../turmas', titulo: 'Turmas', detalhe: 'Horários, vagas e alunos de cada turma', icone: LayoutGrid }] : []),
     ...(veFinanceiro || !pode('graduacao.registrar') ? [{ rota: '../graduacao', titulo: 'Graduação', detalhe: 'Quem está apto e quem está perto', icone: Award, permissao: 'graduacao.ver' as const }] : []),
   ];
-  const visiveis = [...(ehFamilia ? [...(celular ? [minhaArea] : []), meusPagamentos, ...(lojaAberta ? [comprar] : [])] : []), ...(celular ? [...semAba, ...(temEventos || pode('eventos.publicar') ? [eventos] : []), ...(temVideos || pode('videos.publicar') ? [videos] : []), ...soCelular] : []), ...opcoes].filter((o) => !o.permissao || pode(o.permissao));
+  const visiveis = [...(ehFamilia ? [...(celular ? [minhaArea] : []), meusPagamentos, ...(lojaAberta ? [comprar] : [])] : []), ...(celular ? [...semAba, ...(temEventos || pode('eventos.publicar') ? [eventos] : []), ...(temVideos || pode('videos.publicar') ? [videos] : []), ...soCelular] : []), ...opcoes, ...(ehDono && Platform.OS === 'web' ? [plano] : [])].filter((o) => !o.permissao || pode(o.permissao));
   return (
     <Pagina titulo={celular ? 'Mais' : 'Ajustes'} texto={academia.nome}>
       <Cartao semPreenchimento>

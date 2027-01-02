@@ -49,6 +49,7 @@ select definir_permissao_papel(t.id('B'), 'gestor', 'auditoria.ver', false);
 select t.sair();
 insert into vinculo_permissoes select academia_id, id, 'auditoria.ver', true from vinculos where academia_id = t.id('B');
 insert into acessos (academia_id, conta_id) select academia_id, conta_id from vinculos where academia_id = t.id('B');
+insert into academia_meses values (t.id('B'), '2026-01-01', 1);
 create function t.aluno(ac text, nome text, nasc date, extra jsonb default '{}', resp jsonb default null) returns uuid language sql as $$
   select salvar_aluno(t.id(ac), null, jsonb_build_object('nome', nome, 'nascimento', nasc, 'inicio', '2026-01-10',
     'unidade_id', (select id from unidades where academia_id = t.id(ac) order by criado_em limit 1)) || extra, resp) $$;
@@ -133,7 +134,7 @@ select is_empty($$ select c.relname from pg_class c where c.relnamespace = 'publ
 select is_empty($$ select c.relname from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('v', 'm') $$, 'nenhuma visão contorna a proteção');
 select is_empty($$
   select tablename from pg_tables where schemaname = 'public'
-    and tablename not in ('academias', 'contas', 'administradores_plataforma', 'permissoes', 'permissoes_padrao', 'termos', 'consentimentos', 'questionarios_saude', 'modelos_graduacao', 'preferencias_contato', 'aparelhos_push', 'canais_envio')
+    and tablename not in ('academias', 'contas', 'administradores_plataforma', 'permissoes', 'permissoes_padrao', 'termos', 'consentimentos', 'questionarios_saude', 'modelos_graduacao', 'preferencias_contato', 'aparelhos_push', 'canais_envio', 'faixas_preco', 'ajustes_preco')
     and not exists (select 1 from information_schema.columns c where c.table_schema = 'public' and c.table_name = tablename and c.column_name = 'academia_id')
 $$, 'toda tabela nova tem academia_id ou entra nesta lista de propósito');
 

@@ -167,6 +167,63 @@ const { chromium, fs, SITE, mail, problemas, sql, codigo, abrir, conferir, botao
       await botao(dono, 'Reativar academia').click();
       await ver(dono, 'Academia reativada.');
     });
+    await passo('preço do sistema: fim do teste, cobrança anotada, valor combinado e tabela', async () => {
+      const id = base.split('/a/')[1].split('/')[0];
+      // Academia de demonstração não entra nas contas; aqui ela vira cliente só para o teste.
+      const faixas = sql("select jsonb_agg(f) from faixas_preco f");
+      const abrir = async () => {
+        await dono.goto(`${SITE}/central`);
+        await campo(dono, 'Buscar por academia, cidade ou dono').fill(mail('dono'));
+        await dono.getByRole('button', { name: /^Academia Demonstração, Dora|^Academia Demonstração/ }).last().click();
+      };
+      sql(`update academias set demonstracao = false where id = '${id}'`);
+      try {
+        await dono.goto(`${base}/ajustes`);
+        await dono.getByText('Plano do sistema').click();
+        await ver(dono, /Grátis até/);
+        await ver(dono, 'Sua faixa');
+        await conferir(dono, 'plano');
+        await abrir();
+        await ver(dono, /Depois, R\$\s79,00 por mês/);
+        await botao(dono, 'Mudar preço ou período grátis').click();
+        await botao(dono, 'Encerrar o período grátis agora').click();
+        await conferir(dono, 'preco-academia');
+        await botao(dono, 'Salvar preço').click();
+        await ver(dono, 'Preço salvo.');
+        await ver(dono, /O teste acabou. Crie a cobrança/);
+        await conferir(dono, 'preco-pendente');
+        await botao(dono, /Já cobro/).click();
+        await ver(dono, 'Anotado.');
+        await dono.getByText(/O teste acabou/).first().waitFor({ state: 'hidden' });
+        await botao(dono, 'Mudar preço ou período grátis').click();
+        await dono.getByRole('radio', { name: 'Combinado' }).click();
+        await botao(dono, 'Salvar preço').click();
+        await ver(dono, 'Informe o valor combinado.');
+        await botao(dono, 'Usar plano anual').click();
+        await conferir(dono, 'preco-combinado');
+        await botao(dono, 'Salvar preço').click();
+        await ver(dono, /Mude a cobrança de R\$\s79,00 para R\$\s65,83/);
+        await dono.goto(`${base}/ajustes/plano`);
+        await ver(dono, /Valor combinado até/);
+        await dono.goto(`${SITE}/central`);
+        await ver(dono, 'A receber por mês');
+        await conferir(dono, 'central-precos');
+        await botao(dono, 'Mudar tabela').click();
+        await campo(dono, 'Faixa 2: a partir de quantos alunos').fill('0');
+        await botao(dono, 'Salvar tabela').click();
+        await ver(dono, 'Cada faixa precisa começar com mais alunos que a anterior.');
+        await campo(dono, 'Faixa 2: a partir de quantos alunos').fill('60');
+        await conferir(dono, 'tabela-precos');
+        await botao(dono, 'Salvar tabela').click();
+        await ver(dono, 'Tabela salva.');
+        await ver(dono, '60 a 99 alunos');
+        await gestor.goto(`${base}/ajustes`);
+        await ver(gestor, 'Unidades');
+        if (await gestor.getByText('Plano do sistema').count()) problemas.push('gestor vê o preço do sistema');
+      } finally {
+        sql(`update academias set demonstracao = true where id = '${id}'; delete from faixas_preco; insert into faixas_preco select (f ->> 'de')::int, (f ->> 'valor')::int from jsonb_array_elements('${faixas}') f`);
+      }
+    });
     atual = gestor;
     await passo('minha conta: nome, tema, baixar dados', async () => {
       await gestor.goto(`${base}/conta`);

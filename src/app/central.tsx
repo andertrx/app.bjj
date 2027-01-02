@@ -5,11 +5,14 @@ import { Linking, View } from 'react-native';
 import type { Situacao } from '@/dados/acesso';
 import { desde, filtrar, useClientes, useResumoCentral, type Cliente, type FiltroCentral } from '@/dados/central';
 import { porMes, useEvolucaoCentral, vazio } from '@/dados/evolucao';
+import { reais } from '@/dados/financeiro';
+import { nomeFaixa, pendencia, situacaoPreco, usePrecos, type Precos } from '@/dados/precos';
 import { chamar } from '@/dados/supabase';
 import { useAcao } from '@/dados/useAcao';
-import { formatarCnpj, mascaraTelefone } from '@/dados/validar';
+import { formatarCnpj, mascaraTelefone, mostrarData } from '@/dados/validar';
 import { CartaoGrafico } from '@/telas/Graficos';
 import { Porta } from '@/telas/Porta';
+import { CobrancaPendente, faixaAtual, PrecoDaAcademia, TabelaPrecos } from '@/telas/PrecoCentral';
 import { useTema } from '@/tema/Tema';
 import { espaco, raio } from '@/tema/tokens';
 import { Cartao, Item, Selo, type Tom } from '@/ui/Basicos';
@@ -19,7 +22,7 @@ import { Consulta } from '@/ui/Consulta';
 import { Degrade } from '@/ui/Degrade';
 import { Mensagem } from '@/ui/Estados';
 import { BarrasDeitadas, Colunas } from '@/ui/Grafico';
-import { Building2, GraduationCap, Mail, MessageCircle, Smartphone, Users, type Icone as TipoIcone } from '@/ui/icones';
+import { Building2, CalendarClock, CircleAlert, GraduationCap, Mail, MessageCircle, Smartphone, Users, Wallet, type Icone as TipoIcone } from '@/ui/icones';
 import { Pagina, Secao } from '@/ui/Pagina';
 import { Filtro } from '@/ui/Selecao';
 import { Confirmacao, Folha } from '@/ui/Sobreposicao';
@@ -44,7 +47,7 @@ function Linhas({ itens }: { itens: [string, string][] }) {
   );
 }
 
-function Numero({ titulo, valor, detalhe, icone: Icone, principal }: { titulo: string; valor: number; detalhe: string; icone: TipoIcone; principal?: boolean }) {
+function Numero({ titulo, valor, detalhe, icone: Icone, principal }: { titulo: string; valor: number | string; detalhe: string; icone: TipoIcone; principal?: boolean }) {
   const { cores } = useTema();
   const cor = principal ? { color: cores.sobrePainel } : null;
   return (
@@ -91,25 +94,72 @@ function GraficosCentral({ clientes }: { clientes: Cliente[] }) {
   );
 }
 
+function Receita({ p, abrir }: { p: Precos; abrir: (id: string) => void }) {
+  const resolver = p.academias.flatMap((a) => pendencia(a) ?? []).length;
+  const avisos = p.academias.filter((a) => pendencia(a) || a.subindo !== null);
+  return (
+    <>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.md }}>
+        <Numero principal icone={Wallet} titulo="A receber por mês" valor={reais(p.por_mes)} detalhe={plural(p.pagando, 'academia pagante', 'academias pagantes')} />
+        <Numero icone={CalendarClock} titulo="No período grátis" valor={p.em_teste} detalhe={`Mais ${reais(p.depois_do_teste)} por mês se todas ficarem`} />
+        <Numero icone={CircleAlert} titulo="Cobranças para ajustar" valor={resolver} detalhe={resolver === 0 ? 'Tudo certo' : 'Veja a lista abaixo'} />
+      </View>
+      {avisos.length > 0 && (
+        <Cartao semPreenchimento>
+          {avisos.map((a, i) => (
+            <Item key={a.id} titulo={a.nome} detalhe={pendencia(a) ?? `Está com ${a.alunos} alunos. Se fechar dois meses seguidos assim, passa para ${reais(a.subindo!)}`} fim={pendencia(a) ? <Selo titulo="Ajustar" tom="alerta" /> : <Selo titulo="Crescendo" tom="info" />} aoTocar={() => abrir(a.id)} ultimo={i === avisos.length - 1} />
+          ))}
+        </Cartao>
+      )}
+    </>
+  );
+}
+
+function Tabela({ p, aoEditar }: { p: Precos; aoEditar: () => void }) {
+  return (
+    <Cartao>
+      <Linhas itens={p.faixas.map((f, i): [string, string] => [nomeFaixa(p.faixas, i), reais(f.valor)])} />
+      <Texto variante="legenda" cor="textoSuave">
+        {`${p.dias_teste === 0 ? 'Sem período grátis' : `${plural(p.dias_teste, 'dia grátis', 'dias grátis')} para academia nova`}. Só contam alunos ativos.`}
+      </Texto>
+      <Botao titulo="Mudar tabela" variante="secundario" largo aoTocar={aoEditar} />
+    </Cartao>
+  );
+}
+
 function Central() {
   const clientes = useClientes();
   const resumo = useResumoCentral();
+  const precos = usePrecos();
   const { executar, executando } = useAcao();
   const [busca, setBusca] = useState('');
   const [filtro, setFiltro] = useState<FiltroCentral | null>(null);
   const [id, setId] = useState<string | null>(null);
   const [visivel, setVisivel] = useState(false);
   const [confirmar, setConfirmar] = useState(false);
+  const [editando, setEditando] = useState(false);
+  const [tabela, setTabela] = useState(false);
   const aberta = clientes.data?.find((a) => a.id === id);
+  const preco = precos.data?.academias.find((a) => a.id === id);
+  const abrir = (x: string) => {
+    setId(x);
+    setEditando(false);
+    setVisivel(true);
+  };
   const mudar = (suspender: boolean) => chamar('central_mudar_situacao', { p_academia: id, p_suspender: suspender });
 
   return (
     <Pagina titulo="Central" texto="Seus clientes e quanto eles usam o sistema. Nomes, saúde e pagamentos dos alunos ficam só com cada academia." voltarPara="/">
+      <Secao titulo="Receita do sistema" texto="O que as academias pagam a você. A cobrança é criada no seu Asaas, fora daqui: esta tela não sabe quem já pagou.">
+        <Consulta consulta={precos} linhas={2}>
+          {(p) => <Receita p={p} abrir={abrir} />}
+        </Consulta>
+      </Secao>
       <Secao titulo="Uso do sistema" texto="Só academias ativas. As de demonstração ficam de fora.">
         <Consulta consulta={resumo} linhas={2}>
           {(r) => (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espaco.md }}>
-              <Numero principal icone={Building2} titulo="Academias clientes" valor={r.academias} detalhe={plural(r.novas, 'nova em 30 dias', 'novas em 30 dias')} />
+              <Numero icone={Building2} titulo="Academias clientes" valor={r.academias} detalhe={plural(r.novas, 'nova em 30 dias', 'novas em 30 dias')} />
               <Numero icone={Users} titulo="Pessoas com acesso" valor={r.pessoas} detalhe={`${plural(r.ativas, 'entrou', 'entraram')} nos últimos 30 dias`} />
               <Numero icone={Smartphone} titulo="Entraram hoje" valor={r.hoje} detalhe="Pessoas de todas as academias" />
               <Numero icone={GraduationCap} titulo="Alunos ativos" valor={r.alunos} detalhe="Somando todas as academias" />
@@ -141,10 +191,7 @@ function Central() {
                       titulo={a.nome}
                       detalhe={`${a.donos[0]?.nome ?? 'Sem dono'}, ${a.cidade}. ${plural(a.alunos, 'aluno ativo', 'alunos ativos')}. Último acesso: ${desde(a.ultimo_acesso)}`}
                       fim={a.demonstracao ? <Selo titulo="Demonstração" tom="info" /> : <Selo titulo={selo[a.situacao][0]} tom={selo[a.situacao][1]} />}
-                      aoTocar={() => {
-                        setId(a.id);
-                        setVisivel(true);
-                      }}
+                      aoTocar={() => abrir(a.id)}
                       ultimo={i === achadas.length - 1}
                     />
                   ))}
@@ -154,8 +201,14 @@ function Central() {
           }}
         </Consulta>
       </Secao>
+      {precos.data && (
+        <Secao titulo="Tabela de preços" texto="Por mês, com todas as funções.">
+          <Tabela p={precos.data} aoEditar={() => setTabela(true)} />
+        </Secao>
+      )}
       <Folha aberta={visivel} titulo={aberta?.nome ?? ''} aoFechar={() => setVisivel(false)}>
-        {aberta && (
+        {aberta && preco && precos.data && editando && <PrecoDaAcademia a={preco} precos={precos.data} aoFechar={() => setEditando(false)} />}
+        {aberta && !editando && (
           <>
             <View style={{ flexDirection: 'row', gap: espaco.xs }}>
               <Selo titulo={selo[aberta.situacao][0]} tom={selo[aberta.situacao][1]} />
@@ -174,8 +227,17 @@ function Central() {
                 ['Alunos ativos', `${aberta.alunos}`],
                 ['Equipe', `${aberta.equipe}`],
                 ['Unidades', `${aberta.unidades}`],
+                ...(preco && precos.data
+                  ? ([
+                      ['Preço', situacaoPreco(preco)],
+                      ['Como é calculado', preco.combinado ? `Combinado${preco.combinado.ate ? ` até ${mostrarData(preco.combinado.ate)}` : ''}` : faixaAtual(precos.data, preco)],
+                      ...(preco.combinado?.motivo ? [['Motivo', preco.combinado.motivo]] : []),
+                    ] as [string, string][])
+                  : []),
               ]}
             />
+            {preco && <CobrancaPendente a={preco} />}
+            {preco && <Botao titulo="Mudar preço ou período grátis" icone={Wallet} variante="secundario" largo aoTocar={() => setEditando(true)} />}
             {aberta.telefone && <Botao titulo="Chamar no WhatsApp" icone={MessageCircle} variante="secundario" largo aoTocar={() => void Linking.openURL(`https://wa.me/55${aberta.telefone}`)} />}
             {aberta.donos[0] && <Botao titulo="Enviar e-mail" icone={Mail} variante="secundario" largo aoTocar={() => void Linking.openURL(`mailto:${aberta.donos.map((d) => d.email).join(',')}`)} />}
             {aberta.situacao === 'ativa' && <Botao titulo="Suspender academia" variante="perigo" largo aoTocar={() => setConfirmar(true)} />}
@@ -193,6 +255,9 @@ function Central() {
             void executar(() => mudar(true), { sucesso: 'Academia suspensa.', desfazer: () => mudar(false) }).then((ok) => ok && setVisivel(false));
           }}
         />
+      </Folha>
+      <Folha aberta={tabela} titulo="Tabela de preços" aoFechar={() => setTabela(false)}>
+        {tabela && precos.data && <TabelaPrecos precos={precos.data} aoSalvar={() => setTabela(false)} />}
       </Folha>
     </Pagina>
   );

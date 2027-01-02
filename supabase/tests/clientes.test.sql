@@ -127,5 +127,75 @@ select definir_permissao_pessoa(t.id('v-prof2'), 'alunos.ver', true);
 select t.entrar('prof2');
 select is(jsonb_typeof(ver_evolucao(t.id('A')) -> 'dinheiro'), 'null', 'vendo só alunos, o dinheiro não vem');
 select t.sair();
+
+-- ------------------------------------------------------------ preço por quantidade de alunos
+create function t.preco(campo text, quem text default 'A') returns text language sql as $$ select a ->> campo from jsonb_array_elements(central_precos() -> 'academias') a where a ->> 'id' = t.id(quem)::text $$;
+create function t.meses(antes2 int, antes1 int) returns void language plpgsql as $$
+declare m date := date_trunc('month', privado.hoje_central())::date;
+begin
+  delete from academia_meses where academia_id = t.id('A');
+  insert into academia_meses select t.id('A'), (m - interval '2 months')::date, antes2 where antes2 is not null;
+  insert into academia_meses select t.id('A'), (m - interval '1 month')::date, antes1 where antes1 is not null;
+  update assinaturas set fechado_em = (m - interval '1 month')::date where academia_id = t.id('A');
+  perform privado.avaliar_assinaturas();
+end $$;
+create function t.base() returns int language sql security definer as $$ select base from assinaturas where academia_id = t.id('A') $$;
+grant execute on function t.preco(text, text) to authenticated;
+
+select is((select array_agg(privado.preco_de(n) order by n) from unnest(array[0, 49, 50, 99, 100, 199, 200, 399, 400, 5000]) n), array[7900, 7900, 11900, 11900, 17900, 17900, 27900, 27900, 39700, 39700], 'cada quantidade cai na faixa certa');
+select is((select teste_ate from assinaturas where academia_id = t.id('A')), privado.hoje_central() + 30, 'academia nova começa com 30 dias grátis');
+select t.entrar('dona');
+select throws_ok('select central_precos()', '42501', null, 'dono não vê os preços das outras');
+select throws_ok($$ select central_salvar_precos('[{"de": 0, "valor": 0}]', 30) $$, '42501', null, 'dono não muda a tabela');
+select throws_ok(format('select central_salvar_assinatura(%L, current_date, 0)', t.id('A')), '42501', null, 'dono não se isenta');
+select throws_ok(format('select central_conferir_cobranca(%L, 7900)', t.id('A')), '42501', null, 'nem marca a cobrança');
+select throws_ok('select * from assinaturas', '42501', null, 'ninguém lê a tabela direto');
+select is(ver_assinatura(t.id('A')) ->> 'valor', '7900', 'a dona vê o preço da academia dela');
+select ok((ver_assinatura(t.id('A')) ->> 'em_teste')::boolean, 'e que está no período grátis');
+select t.entrar('prof');
+select throws_ok(format('select ver_assinatura(%L)', t.id('A')), '42501', null, 'professor não vê quanto a academia paga');
+select t.entrar('fora');
+select throws_ok(format('select ver_assinatura(%L)', t.id('A')), '42501', null, 'nem quem é de fora');
+
+select t.entrar('admin');
+select is(central_precos() ->> 'por_mes', '0', 'em teste, nada a receber');
+select is(central_precos() ->> 'depois_do_teste', '7900', 'mas mostra quanto virá; demonstração fica de fora');
+select throws_ok(format('select central_conferir_cobranca(%L, 7900)', t.id('A')), 'P0001', 'Esta academia ainda não é cobrada.', 'no teste não há o que cobrar');
+select lives_ok(format('select central_salvar_assinatura(%L, privado_hoje.d - 1) from (select (now() at time zone %L)::date as d) privado_hoje', t.id('A'), 'America/Sao_Paulo'), 'a administração encerra o teste');
+select is(central_precos() ->> 'por_mes', '7900', 'acabou o teste: entra na receita do mês');
+select is(t.preco('conferido'), null, 'e falta criar a cobrança');
+select throws_ok(format('select central_conferir_cobranca(%L, 100)', t.id('A')), 'P0001', 'O preço mudou. Confira o valor novo.', 'não anota um valor que não é o atual');
+select lives_ok(format('select central_conferir_cobranca(%L, 7900)', t.id('A')), 'anota que já cobra o valor certo');
+select is(t.preco('conferido'), '7900', 'e a pendência some');
+select t.sair();
+
+select t.meses(40, 60); select is(t.base(), 40, 'um mês acima não muda a faixa');
+select t.meses(60, 70); select is(t.base(), 60, 'dois meses seguidos acima, muda');
+select t.entrar('admin'); select is(t.preco('valor') || ' ' || t.preco('conferido'), '11900 7900', 'preço novo, e a cobrança antiga aparece para ajustar'); select t.sair();
+select t.meses(70, 130); select is(t.base(), 70, 'um pico não pula duas faixas');
+select t.meses(130, 30); select is(t.base(), 30, 'diminuiu: a faixa cai no primeiro mês');
+select t.meses(null, 90); select is(t.base(), 30, 'sem o mês anterior, não sobe');
+select t.meses(90, null); select is(t.base(), 30, 'sem mês fechado, fica como está');
+update assinaturas set base = 10 where academia_id = t.id('A'); select privado.avaliar_assinaturas(); select is(t.base(), 10, 'rodar de novo no mesmo mês não muda nada');
+select is((select alunos from academia_meses where academia_id = t.id('A') and mes = date_trunc('month', privado.hoje_central())::date), 1, 'o mês corrente guarda os ativos de hoje');
+select is((select count(*)::int from academia_meses where academia_id = t.id('D')), 0, 'demonstração não é contada');
+
+select t.entrar('admin');
+select central_salvar_assinatura(t.id('A'), t.preco('teste_ate')::date, 0, null, 'Academia do administrador');
+select is(central_precos() ->> 'por_mes' || ' ' || (central_precos() ->> 'pagando'), '0 0', 'isenta não entra na receita');
+select central_salvar_assinatura(t.id('A'), t.preco('teste_ate')::date, 5000, (now() at time zone 'America/Sao_Paulo')::date, 'Primeiras academias');
+select is(t.preco('valor'), '5000', 'valor combinado vale até o último dia');
+select t.sair(); update assinaturas set combinado_ate = privado.hoje_central() - 1 where academia_id = t.id('A'); select t.entrar('admin');
+select is(t.preco('valor'), '7900', 'passou do prazo: volta ao preço da tabela');
+select throws_ok(format('select central_salvar_assinatura(%L, %L, 5000, %L)', t.id('A'), t.preco('teste_ate'), '2020-01-01'), 'P0001', 'O prazo do valor combinado já passou.', 'prazo no passado não entra');
+select throws_ok($$ select central_salvar_precos('[{"de": 10, "valor": 5000}]', 30) $$, 'P0001', 'A primeira faixa começa em zero aluno.', 'a tabela precisa cobrir todo mundo');
+select throws_ok($$ select central_salvar_precos('[{"de": 0, "valor": 5000}, {"de": 50, "valor": 4000}]', 30) $$, 'P0001', 'Uma faixa com mais alunos não pode custar menos que a anterior.', 'preço não cai com mais alunos');
+select throws_ok($$ select central_salvar_precos('[{"de": 0, "valor": 5000}, {"de": 0, "valor": 6000}]', 30) $$, 'P0001', 'Duas faixas começam no mesmo número de alunos.', 'faixa repetida não entra');
+select throws_ok($$ select central_salvar_precos('{}', 30) $$, 'P0001', 'Informe as faixas.', 'nem um formato errado');
+select lives_ok($$ select central_salvar_precos('[{"de": 30, "valor": 9000}, {"de": 0, "valor": 6000}]', 15) $$, 'a administração muda a tabela');
+select is(t.preco('valor') || ' ' || (central_precos() ->> 'dias_teste'), '6000 15', 'e o novo preço vale para quem não tem valor combinado');
+select t.entrar('dona');
+select ok(exists (select 1 from auditoria where academia_id = t.id('A') and tabela = 'assinaturas'), 'mudança de valor fica no histórico da academia');
+select t.sair();
 select * from finish();
 rollback;
