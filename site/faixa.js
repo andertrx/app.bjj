@@ -1,4 +1,4 @@
-// A faixa de tecido que atravessa a página. Uma fita com torção, luz e costura, desenhada em canvas.
+// A faixa de tecido que atravessa a página: caminhos, cores e ritmo. O desenho em 3D fica em fita.js; o plano, aqui embaixo, é a reserva.
 (() => {
   const CORES = { branca: '#f3f1ea', azul: '#1f4fa3', roxa: '#5b2d86', marrom: '#6b4226', preta: '#1b1b1e' };
   const calmo = matchMedia('(prefers-reduced-motion: reduce)');
@@ -13,6 +13,34 @@
     marrom: { de: 'roxa', para: 'marrom', larga: [[-0.1, 0.6], [0.16, 0.66], [0.3, 0.36], [0.46, 0.28], [0.52, 0.56], [0.4, 0.72], [0.34, 0.5], [0.56, 0.34], [0.82, 0.56], [1.1, 0.34]] },
     preta: { de: 'preta', para: 'preta', ponta: true, larga: [[-0.1, 0.9], [0.1, 0.84], [0.34, 0.9], [0.56, 0.84], [0.72, 0.62], [0.86, 0.36], [0.93, 0.1]], alta: [[-0.2, 0.93], [0.14, 0.9], [0.45, 0.95], [0.7, 0.88], [0.86, 0.74], [0.9, 0.62]] },
   };
+
+  // Caminhos em 3D: x, y (fração da área), z (em larguras, maior fica na frente) e giro do pano.
+  const EM_3D = {
+    heroi: { lado: [-0.3, 0.64, 0.7], larga: [[1.14, 0.03, 0, 0], [0.98, 0.07, 0, 0], [0.84, 0.15, 0.1, 0], [0.815, 0.27, 0.3, 0], [0.89, 0.34, 0.9, 0], [0.965, 0.26, 1.5, 0], [0.915, 0.155, 2.1, 0], [0.8, 0.2, 2.4, 0], [0.68, 0.36, 2.2, 0.15], [0.48, 0.45, 1.6, 0.1], [0.2, 0.47, 1, -0.1], [0.02, 0.55, 0.5, 0], [0.03, 0.72, 0.2, 0], [0.2, 0.86, 0, 0], [0.55, 0.91, 0, 0.1], [1.14, 0.84, 0, 0]], alta: [[1.3, 0.43, 0, 0], [0.9, 0.475, 0, 0.1], [0.45, 0.53, 0.2, 0], [0.06, 0.55, 0.6, 0], [-0.02, 0.6, 1, 0], [0.2, 0.64, 1.2, 0], [0.6, 0.63, 1.2, 0], [1.02, 0.68, 0.8, 0], [0.9, 0.8, 0.4, 0], [0.35, 0.86, 0, 0], [-0.3, 0.9, 0, 0]] },
+    azul: { lado: [0.1, 0.72, 0.68], larga: [[-0.14, 0.3, 0, 0], [0.1, 0.36, 0, 0.12], [0.34, 0.6, 0.1, 0], [0.53, 0.68, 0.4, 0], [0.63, 0.46, 0.7, 0], [0.53, 0.24, 1.6, 0], [0.41, 0.36, 2.3, 0], [0.47, 0.6, 2.6, 0.1], [0.68, 0.66, 2.2, 0], [0.88, 0.52, 1.4, -0.12], [1.14, 0.56, 1, 0]] },
+    roxa: { lado: [0.3, 0.76, 0.58], larga: [[1.14, 0.3, 0, 0], [0.88, 0.36, 0.2, 0.2], [0.66, 0.6, 0.5, 0], [0.42, 0.62, 0.7, -0.35], [0.2, 0.4, 0.4, 0], [-0.14, 0.5, 0, 0.1]] },
+    marrom: { lado: [0.1, 0.72, 0.68], larga: [[-0.14, 0.52, 0, 0], [0.14, 0.62, 0, 0.1], [0.38, 0.64, 0.3, 0], [0.52, 0.44, 0.7, 0], [0.43, 0.23, 1.5, 0], [0.31, 0.34, 2.2, 0], [0.36, 0.56, 2.5, 0.1], [0.58, 0.6, 2.2, 0], [0.84, 0.42, 1.4, -0.12], [1.14, 0.48, 1, 0]] },
+    preta: { lado: [0.72, 0.1, 0.68], larga: [[0.6, 1.25, 0, 0], [0.665, 1.02, 0.1, 0.1], [0.73, 0.82, 0.4, 0.05], [0.8, 0.62, 0.8, -0.1], [0.83, 0.42, 1.1, -0.15], [0.875, 0.2, 1, 0]], alta: [[0.12, 1.3, 0, 0], [0.3, 1.02, 0.1, 0.1], [0.52, 0.88, 0.4, 0.05], [0.7, 0.77, 0.8, -0.1], [0.78, 0.65, 1.1, -0.15], [0.87, 0.5, 1, 0]] },
+  };
+  const fita = window.criarFita?.() ?? null;
+  // Aparelho lento: primeiro a faixa perde nitidez; se não bastar, para de ondular sozinha e só se move com a rolagem.
+  let nitidez = 1;
+  let ondula = true;
+  let lentos = 0;
+  let anterior = 0;
+  function desenhar3d(f, tempo) {
+    const { ctx, l, a, escala, d, avanco } = f;
+    const alta = l < 760;
+    const largura = Math.max(62, Math.min(150, l * 0.098));
+    const caminho = EM_3D[f.tela.dataset.faixa];
+    const pontos = ((alta && caminho.alta) || caminho.larga).map(([x, y, z, g], i) => [x * l + Math.sin(tempo * 0.5 + i * 1.7) * largura * 0.07, y * a + Math.cos(tempo * 0.6 + i * 1.3) * largura * 0.1, z * largura, g + Math.sin(tempo * 0.55 + i * 1.1) * 0.07 + (avanco - 0.5) * 0.18]);
+    const imagem = fita({ l, a, escala: escala * nitidez, pontos, largura, lado: caminho.lado, de: CORES[d.de], para: CORES[d.para], avanco: d.de === d.para ? 1 : avanco, ponta: d.ponta, graus: Math.floor(avanco * 5.5), sombra: f.tela.dataset.faixa === 'heroi' ? 0 : d.ponta ? 0.34 : 0.3 });
+    if (!imagem) return false;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, f.tela.width, f.tela.height);
+    ctx.drawImage(imagem, 0, 0, f.tela.width, f.tela.height);
+    return true;
+  }
 
   function curva(p, n) {
     const saida = [];
@@ -142,16 +170,24 @@
   const quadro = (t) => {
     pedido = 0;
     const ativas = faixas.filter((f) => f.visivel && f.l);
+    const passou = t - anterior;
+    anterior = t;
+    if (fita && ondula && passou < 400) {
+      lentos = passou > 42 ? lentos + 1 : Math.max(0, lentos - 0.5);
+      if (lentos > 24) { lentos = 0; if (nitidez > 0.6) nitidez -= 0.25; else ondula = false; }
+    }
     for (const f of ativas) {
       avancar(f);
-      desenhar(f, calmo.matches ? 0 : t / 1000);
+      const tempo = calmo.matches || !ondula ? 0 : t / 1000;
+      if (!fita || !desenhar3d(f, tempo)) desenhar(f, tempo);
     }
-    if (ativas.length && !calmo.matches && !document.hidden) pedir();
+    if (ativas.length && ondula && !calmo.matches && !document.hidden) pedir();
   };
   const pedir = () => { pedido ||= requestAnimationFrame(quadro); };
   const olho = new IntersectionObserver((es) => { for (const e of es) faixas.find((f) => f.tela === e.target).visivel = e.isIntersecting; pedir(); }, { rootMargin: '80px' });
   const regua = new ResizeObserver((es) => { for (const e of es) medir(faixas.find((f) => f.tela === e.target)); pedir(); });
   for (const f of faixas) { olho.observe(f.tela); regua.observe(f.tela); }
   document.addEventListener('visibilitychange', pedir);
+  addEventListener('scroll', () => { if (!ondula) pedir(); }, { passive: true });
   calmo.addEventListener('change', pedir);
 })();

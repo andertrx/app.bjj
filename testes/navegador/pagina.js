@@ -74,6 +74,26 @@ const conferir = (certo, texto) => certo || problemas.push(texto);
       conferir((await q.getByRole('button', { name: 'Criar minha academia' }).count()) === 0, 'aluno vê criar academia');
       await q.context().close();
     });
+    await passo('a faixa em 3D desenha todas as cores, e sem placa de vídeo entra o desenho plano', async () => {
+      const outro = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+      for (const [nav, endereco, em3d] of [[outro, '/?site&faixa=3d', true], [navegador, '/?site', false]]) {
+        const q = await abrir(nav, 390, 844);
+        await q.emulateMedia({ reducedMotion: 'reduce' });
+        await q.goto(SITE + endereco);
+        if (em3d) conferir(await q.evaluate(() => !!window.criarFita()), 'o 3D não abriu');
+        for (const cor of ['heroi', 'azul', 'roxa', 'marrom', 'preta']) {
+          const tela = q.locator(`[data-faixa=${cor}]`);
+          await tela.scrollIntoViewIfNeeded();
+          await q.waitForTimeout(500);
+          const pintados = await tela.evaluate((c) => c.getContext('2d').getImageData(0, 0, c.width, c.height).data.reduce((t, v, i) => t + (i % 4 === 3 && v > 200 ? 1 : 0), 0) / (c.width * c.height));
+          conferir(pintados > 0.02, `faixa ${cor} vazia (${em3d ? '3D' : 'plana'})`);
+        }
+        await q.context().close();
+      }
+      await outro.close();
+      // Aviso do simulador de placa de vídeo usado só aqui; em placa de verdade a imagem não volta para a memória.
+      for (let i = problemas.length - 1; i >= 0; i--) if (problemas[i].includes('GPU stall due to ReadPixels')) problemas.splice(i, 1);
+    });
     await passo('sem a tabela, a página avisa em vez de inventar preço', async () => {
       const c = await navegador.newContext({ locale: 'pt-BR' });
       const q = await c.newPage();
