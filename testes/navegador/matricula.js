@@ -125,6 +125,7 @@ const { chromium, fs, SITE, mail, sql, problemas, abrir, conferir, botao, campo,
       await botao(mae, 'Enviar matrícula').click();
       await botao(mae, 'Concluir').click();
       await ver(mae, 'Matrículas enviadas');
+      if (await botao(mae, 'Criar minha academia').count()) throw new Error('quem se matriculou não deve ver a criação de academia');
       await conferir(mae, 'matriculas-em-analise');
     });
     await passo('a recepção analisa e aprova', async () => {

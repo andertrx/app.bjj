@@ -28,15 +28,20 @@ function Destino({ acesso }: { acesso: Acesso }) {
   const perfil = <BotaoIcone icone={UserRound} rotulo="Minha conta" aoTocar={() => router.push('/conta')} />;
   const primeiro = conta.nome.split(' ')[0];
 
+  // Quem mandou matrícula é aluno ou responsável: só o andamento dela interessa aqui.
+  if (academias.length === 0 && !admin && pedidos.length > 0)
+    return (
+      <Pagina estreita titulo={`Olá, ${primeiro}`} texto={pedidos.some((p) => p.situacao === 'pendente') ? 'Recebemos sua matrícula. Quando a academia aprovar, as aulas e os pagamentos aparecem aqui.' : undefined} acao={perfil}>
+        <Pedidos pedidos={pedidos} />
+      </Pagina>
+    );
+
   if (academias.length === 0 && !admin)
     return (
-      <Pagina estreita titulo={`Olá, ${primeiro}`} texto={pedidos.length > 0 ? undefined : 'Como você quer começar?'} acao={perfil}>
-        <Pedidos pedidos={pedidos} />
-        {pedidos.length === 0 && (
-          <Cartao>
-            <Apresentacao icone={GraduationCap} titulo="Sou aluno ou responsável" texto="Abra o link de matrícula da sua academia. Se já treina lá, peça à recepção o seu acesso." />
-          </Cartao>
-        )}
+      <Pagina estreita titulo={`Olá, ${primeiro}`} texto="Como você quer começar?" acao={perfil}>
+        <Cartao>
+          <Apresentacao icone={GraduationCap} titulo="Sou aluno ou responsável" texto="Abra o link de matrícula da sua academia. Se já treina lá, peça à recepção o seu acesso." />
+        </Cartao>
         <Cartao>
           <Apresentacao icone={Building2} titulo="Tenho uma academia" texto="Cadastre a academia e convide sua equipe. Leva menos de um minuto." />
           <Botao titulo="Criar minha academia" largo aoTocar={() => router.push('/criar-academia')} />
@@ -71,7 +76,9 @@ function Destino({ acesso }: { acesso: Acesso }) {
         </Cartao>
       )}
       <Pedidos pedidos={pedidos} />
-      <Botao titulo={academias.some((a) => daEquipe(a.papeis)) ? 'Criar outra academia' : 'Criar uma academia'} variante="secundario" largo aoTocar={() => router.push('/criar-academia')} />
+      {(admin || academias.some((a) => daEquipe(a.papeis))) && (
+        <Botao titulo={academias.length > 0 ? 'Criar outra academia' : 'Criar uma academia'} variante="secundario" largo aoTocar={() => router.push('/criar-academia')} />
+      )}
     </Pagina>
   );
 }

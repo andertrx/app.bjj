@@ -81,6 +81,11 @@ function Preencher({ codigo, pagina, conta }: { codigo: string; pagina: PaginaMa
     );
   return (
     <>
+      <Cartao>
+        <Texto variante="destaque">Você está na conta {conta.email}</Texto>
+        <Texto cor="textoSuave">A matrícula fica ligada a ela. Se for de outra pessoa adulta, entre com a conta dela.</Texto>
+        <Botao titulo="Usar outra conta" variante="secundario" largo aoTocar={() => void guardarDestino(`/matricula/${codigo}`).then(() => sairDaConta())} />
+      </Cartao>
       <FormularioMatricula
         key={vez}
         codigo={codigo}
@@ -92,12 +97,6 @@ function Preencher({ codigo, pagina, conta }: { codigo: string; pagina: PaginaMa
           setEnviado(nome);
         }}
       />
-      <View>
-        <Texto variante="legenda" cor="textoSuave" centro>
-          Você está na conta {conta.email}.
-        </Texto>
-        <Botao titulo="Usar outra conta" variante="discreto" largo aoTocar={() => void guardarDestino(`/matricula/${codigo}`).then(() => sairDaConta())} />
-      </View>
     </>
   );
 }
